@@ -88,6 +88,7 @@ void main() {
     await tester.pumpWidget(_app(await _prefs(), server));
     await tester.pumpAndSettle();
     expect(find.text(_nameOf('ramadan')), findsOneWidget);
+    expect(find.text(_nameOf('ramadan')), findsOneWidget);
     expect(find.text(_nameOf('eid_adha')), findsNothing);
   });
 
@@ -119,6 +120,7 @@ void main() {
 
     final optional = FakeServer()
       ..config = RemoteConfig.fromJson({'update': {'latestVersion': '2.0.0', 'minSupportedVersion': '0.1.0', 'url': '', 'notes': 'ميزات جديدة'}});
+    await tester.pumpWidget(const SizedBox());
     await tester.pumpWidget(_app(await _prefs(), optional));
     await tester.pumpAndSettle();
     expect(find.text('ميزات جديدة'), findsOneWidget);
@@ -159,29 +161,29 @@ void main() {
 
   testWidgets('offline: cached config is used; with no cache the defaults apply', (tester) async {
     final cache = MemoryConfigCache();
-    await cache.save(RemoteConfigSnapshot(version: 3, updatedAt: 't', config: RemoteConfig.defaults().withThemes(['white', 'ramadan'])));
+    await cache.save(RemoteConfigSnapshot(version: 3, updatedAt: 't', config: RemoteConfig.defaults().withThemes(['white'])));
     final server = FakeServer()..offline = true;
     await tester.pumpWidget(_app(await _prefs(), server, cache: cache));
     await tester.pumpAndSettle();
-    expect(find.text(_nameOf('eid_adha')), findsNothing, reason: 'cached restriction still applies offline');
+    expect(find.text(_nameOf('ramadan')), findsNothing, reason: 'cached restriction still applies offline');
 
     await tester.pumpWidget(const SizedBox());
     await tester.pumpWidget(_app(await _prefs(), server));
     await tester.pumpAndSettle();
     expect(find.text('مِشكاة — مختبر التصميم'), findsOneWidget);
-    expect(find.text(_nameOf('eid_adha')), findsOneWidget);
+    expect(find.text(_nameOf('ramadan')), findsOneWidget);
   });
 
   testWidgets('refresh picks up a later server change (e.g. app resumed)', (tester) async {
     final server = FakeServer();
     await tester.pumpWidget(_app(await _prefs(), server));
     await tester.pumpAndSettle();
-    expect(find.text(_nameOf('eid_adha')), findsOneWidget);
+    expect(find.text(_nameOf('ramadan')), findsOneWidget);
     server.config = RemoteConfig.defaults().withThemes(['white']);
     server.version = 2;
     tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.paused);
     tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
     await tester.pumpAndSettle();
-    expect(find.text(_nameOf('eid_adha')), findsNothing);
+    expect(find.text(_nameOf('ramadan')), findsNothing);
   });
 }
