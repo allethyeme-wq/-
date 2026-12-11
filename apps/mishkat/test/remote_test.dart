@@ -141,7 +141,7 @@ void main() {
     expect(find.text('تنبيه مهم'), findsOneWidget);
     expect(find.text('خبر'), findsOneWidget);
     expect(find.text('مِشكاة — مختبر التصميم'), findsOneWidget);
-    await tester.tap(find.descendant(of: find.byKey(const ValueKey('msg-1')), matching: find.byType(IconButton)));
+    await tester.tap(find.descendant(of: find.byKey(const ValueKey('msg-1')), matching: find.byKey(const ValueKey('dismiss'))));
     await tester.pumpAndSettle();
     expect(find.text('تنبيه مهم'), findsNothing);
     expect(find.text('خبر'), findsOneWidget);

@@ -104,11 +104,16 @@ class _Banner extends StatelessWidget {
             ),
           ),
           if (onDismiss != null)
-            IconButton(
-              tooltip: 'إغلاق',
-              visualDensity: VisualDensity.compact,
-              onPressed: onDismiss,
-              icon: const Icon(Icons.close, size: 18),
+            // Plain tap target (no Tooltip): this widget lives above the Navigator, so there is no Overlay.
+            Semantics(
+              button: true,
+              label: 'إغلاق',
+              child: GestureDetector(
+                key: const ValueKey('dismiss'),
+                behavior: HitTestBehavior.opaque,
+                onTap: onDismiss,
+                child: const Padding(padding: EdgeInsets.all(8), child: Icon(Icons.close, size: 18)),
+              ),
             ),
         ],
       ),
