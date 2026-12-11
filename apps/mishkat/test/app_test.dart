@@ -51,6 +51,9 @@ void main() {
       300,
       scrollable: find.byType(Scrollable).first,
     );
+    // Make sure the button is fully visible (not partly under the nav bar).
+    await tester.ensureVisible(find.text('العودة إلى الهوية البيضاء'));
+    await tester.pumpAndSettle();
     await tester.tap(find.text('العودة إلى الهوية البيضاء'));
     await tester.pumpAndSettle();
     expect(_primary(tester), kBuiltInThemeSpecs.first.palette.primary);
