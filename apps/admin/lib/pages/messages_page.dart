@@ -21,52 +21,11 @@ class _MessagesPageState extends State<MessagesPage> {
   }
 
   Future<void> _edit({Announcement? existing}) async {
-    final title = TextEditingController(text: existing?.title ?? '');
-    final body = TextEditingController(text: existing?.body ?? '');
-    var type = existing?.type ?? 'info';
-    var active = existing?.active ?? true;
-    final ok = await showDialog<bool>(
+    final fields = await showDialog<Map<String, dynamic>>(
       context: context,
-      builder: (c) => StatefulBuilder(
-        builder: (c, setS) => AlertDialog(
-          title: Text(existing == null ? 'رسالة جديدة' : 'تعديل الرسالة'),
-          content: SingleChildScrollView(
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              children: <Widget>[
-                TextField(key: const ValueKey('msg-title'), controller: title, decoration: const InputDecoration(labelText: 'العنوان')),
-                TextField(key: const ValueKey('msg-body'), controller: body, maxLines: 4, decoration: const InputDecoration(labelText: 'النص')),
-                const SizedBox(height: 8),
-                DropdownButtonFormField<String>(
-                  key: const ValueKey('msg-type'),
-                  initialValue: type,
-                  decoration: const InputDecoration(labelText: 'النوع'),
-                  items: <DropdownMenuItem<String>>[
-                    for (final e in kMessageTypeLabels.entries) DropdownMenuItem<String>(value: e.key, child: Text(e.value)),
-                  ],
-                  onChanged: (v) => setS(() => type = v ?? 'info'),
-                ),
-                SwitchListTile(
-                  key: const ValueKey('msg-active'),
-                  contentPadding: EdgeInsets.zero,
-                  title: const Text('مفعّلة'),
-                  value: active,
-                  onChanged: (v) => setS(() => active = v),
-                ),
-              ],
-            ),
-          ),
-          actions: <Widget>[
-            TextButton(onPressed: () => Navigator.pop(c, false), child: const Text('إلغاء')),
-            FilledButton(key: const ValueKey('msg-save'), onPressed: () => Navigator.pop(c, true), child: const Text('حفظ')),
-          ],
-        ),
-      ),
+      builder: (c) => _MessageDialog(existing: existing),
     );
-    final fields = <String, dynamic>{'title': title.text.trim(), 'body': body.text, 'type': type, 'active': active};
-    title.dispose();
-    body.dispose();
-    if (ok != true) return;
+    if (fields == null) return;
     if (existing == null) {
       await widget.controller.createMessage(fields);
     } else {
@@ -113,4 +72,66 @@ class _MessagesPageState extends State<MessagesPage> {
       ),
     );
   }
+}
+
+/// Owns its controllers so they are disposed together with the dialog route (after its exit animation).
+class _MessageDialog extends StatefulWidget {
+  const _MessageDialog({required this.existing});
+  final Announcement? existing;
+
+  @override
+  State<_MessageDialog> createState() => _MessageDialogState();
+}
+
+class _MessageDialogState extends State<_MessageDialog> {
+  late final TextEditingController _title = TextEditingController(text: widget.existing?.title ?? '');
+  late final TextEditingController _body = TextEditingController(text: widget.existing?.body ?? '');
+  late String _type = widget.existing?.type ?? 'info';
+  late bool _active = widget.existing?.active ?? true;
+
+  @override
+  void dispose() {
+    _title.dispose();
+    _body.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => AlertDialog(
+        title: Text(widget.existing == null ? 'رسالة جديدة' : 'تعديل الرسالة'),
+        content: SingleChildScrollView(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: <Widget>[
+              TextField(key: const ValueKey('msg-title'), controller: _title, decoration: const InputDecoration(labelText: 'العنوان')),
+              TextField(key: const ValueKey('msg-body'), controller: _body, maxLines: 4, decoration: const InputDecoration(labelText: 'النص')),
+              const SizedBox(height: 8),
+              DropdownButtonFormField<String>(
+                key: const ValueKey('msg-type'),
+                initialValue: _type,
+                decoration: const InputDecoration(labelText: 'النوع'),
+                items: <DropdownMenuItem<String>>[
+                  for (final e in kMessageTypeLabels.entries) DropdownMenuItem<String>(value: e.key, child: Text(e.value)),
+                ],
+                onChanged: (v) => setState(() => _type = v ?? 'info'),
+              ),
+              SwitchListTile(
+                key: const ValueKey('msg-active'),
+                contentPadding: EdgeInsets.zero,
+                title: const Text('مفعّلة'),
+                value: _active,
+                onChanged: (v) => setState(() => _active = v),
+              ),
+            ],
+          ),
+        ),
+        actions: <Widget>[
+          TextButton(onPressed: () => Navigator.pop(context), child: const Text('إلغاء')),
+          FilledButton(
+            key: const ValueKey('msg-save'),
+            onPressed: () => Navigator.pop(context, <String, dynamic>{'title': _title.text.trim(), 'body': _body.text, 'type': _type, 'active': _active}),
+            child: const Text('حفظ'),
+          ),
+        ],
+      );
 }
