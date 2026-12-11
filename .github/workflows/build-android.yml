@@ -40,7 +40,13 @@ jobs:
         working-directory: apps/${{ inputs.app }}
         run: |
           flutter pub get
-          flutter build apk --release
+          # Maven Central occasionally answers 429 (rate limit); retry with backoff.
+          for attempt in 1 2 3; do
+            flutter build apk --release && exit 0
+            echo "Build attempt $attempt failed; retrying after backoff..." >&2
+            sleep $((attempt * 45))
+          done
+          exit 1
       - name: Name and verify the APK
         run: |
           read_id() { python3 -c "import json,sys;print(json.load(open('apps/${{ inputs.app }}/platform/app_identity.json',encoding='utf-8'))[sys.argv[1]])" "$1"; }
