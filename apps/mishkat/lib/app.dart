@@ -3,21 +3,28 @@ import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:mishkat_shared/mishkat_shared.dart';
 
 import 'design_lab/design_lab_page.dart';
+import 'remote/remote_controller.dart';
+import 'remote/remote_overlay.dart';
 import 'settings/app_preferences.dart';
 
 /// Root widget of the Mishkat user app.
 class MishkatApp extends StatefulWidget {
-  const MishkatApp({super.key, required this.preferences});
+  const MishkatApp({super.key, required this.preferences, this.remoteFactory});
 
   final AppPreferences preferences;
+
+  /// Builds the server connection (null result = run on built-in defaults).
+  /// Injected so tests can use a fake server; production uses [createRemoteController].
+  final RemoteController? Function(ThemeController theme)? remoteFactory;
 
   @override
   State<MishkatApp> createState() => _MishkatAppState();
 }
 
-class _MishkatAppState extends State<MishkatApp> {
+class _MishkatAppState extends State<MishkatApp> with WidgetsBindingObserver {
   late final ThemeController _theme;
   late final MotionSettings _motion;
+  RemoteController? _remote;
 
   @override
   void initState() {
@@ -29,6 +36,19 @@ class _MishkatAppState extends State<MishkatApp> {
       decorativeEffects: prefs.decorativeEffects,
       haptics: prefs.haptics,
     )..addListener(_persistMotion);
+    _remote = widget.remoteFactory?.call(_theme);
+    if (_remote != null) {
+      WidgetsBinding.instance.addObserver(this);
+      _remote!.addListener(_onRemote);
+      _remote!.refresh();
+    }
+  }
+
+  void _onRemote() => setState(() {});
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state == AppLifecycleState.resumed) _remote?.refresh();
   }
 
   void _persistTheme() => widget.preferences.saveThemeId(_theme.current.id);
@@ -37,6 +57,9 @@ class _MishkatAppState extends State<MishkatApp> {
 
   @override
   void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
+    _remote?.removeListener(_onRemote);
+    _remote?.dispose();
     _theme.dispose();
     _motion.dispose();
     super.dispose();
@@ -61,7 +84,11 @@ class _MishkatAppState extends State<MishkatApp> {
             GlobalWidgetsLocalizations.delegate,
             GlobalCupertinoLocalizations.delegate,
           ],
-          builder: (context, child) => MishkatMotionScope(settings: _motion, child: child!),
+          builder: (context, child) => MishkatMotionScope(
+            settings: _motion,
+            remoteOverridesMs: _remote?.motionOverrides ?? const <String, int>{},
+            child: _remote == null ? child! : RemoteOverlay(controller: _remote!, child: child!),
+          ),
           home: DesignLabPage(theme: _theme, motion: _motion),
         );
       },
