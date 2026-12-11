@@ -147,6 +147,14 @@ class RemoteConfig {
       });
   RemoteConfig withMaintenance({required bool enabled, required String message}) =>
       _edit((d) => d['maintenance'] = {'enabled': enabled, 'message': message});
+  RemoteConfig withUpdate({String? latestVersion, String? minSupportedVersion, String? url, String? notes}) =>
+      _edit((d) {
+        final v = d['update'] as Map;
+        if (latestVersion != null) v['latestVersion'] = latestVersion;
+        if (minSupportedVersion != null) v['minSupportedVersion'] = minSupportedVersion;
+        if (url != null) v['url'] = url;
+        if (notes != null) v['notes'] = notes;
+      });
   RemoteConfig withMotionOverride(String key, int? ms) => _edit((d) {
         final o = (d['motion'] as Map)['overrides'] as Map;
         if (ms == null) {
