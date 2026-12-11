@@ -118,3 +118,34 @@ test('repository guards: no secrets or signing files are tracked', () => {
     assert.ok(ignore.split('\n').includes(pattern), `.gitignore must ignore ${pattern}`);
   }
 });
+
+// ---------- verify_ipa.sh (portable checks) ----------
+function makeIpa({ extra = [], bundleId = 'app.test.user', withExe = true } = {}) {
+  const root = mkdtempSync(join(tmpdir(), 'mishkat-ipa-'));
+  const app = join(root, 'Payload/Runner.app');
+  mkdirSync(app, { recursive: true });
+  writeFileSync(join(app, 'Info.plist'),
+    `<?xml version="1.0" encoding="UTF-8"?>\n<plist version="1.0"><dict><key>CFBundleIdentifier</key><string>${bundleId}</string><key>CFBundleExecutable</key><string>Runner</string></dict></plist>\n`);
+  if (withExe) writeFileSync(join(app, 'Runner'), 'bin');
+  for (const f of extra) writeFileSync(join(app, f), 'x');
+  const out = join(root, 'a.ipa');
+  const z = run('zip', ['-qry', out, 'Payload'], { cwd: root });
+  assert.equal(z.status, 0, z.stderr);
+  return out;
+}
+
+test('verify_ipa accepts a well-formed unsigned IPA', () => {
+  const r = run('bash', [join(repo, 'tools/verify_ipa.sh'), makeIpa(), 'app.test.user']);
+  assert.equal(r.status, 0, r.stderr + r.stdout);
+  assert.match(r.stdout, /IPA verification passed/);
+});
+
+test('verify_ipa rejects wrong bundle id, missing executable and signing material', () => {
+  const v = (ipa, id = 'app.test.user') => run('bash', [join(repo, 'tools/verify_ipa.sh'), ipa, id]);
+  assert.notEqual(v(makeIpa(), 'other.id').status, 0);
+  assert.notEqual(v(makeIpa({ withExe: false })).status, 0);
+  const withProfile = v(makeIpa({ extra: ['embedded.mobileprovision'] }));
+  assert.notEqual(withProfile.status, 0);
+  assert.match(withProfile.stderr, /signing\/secret files/);
+  assert.notEqual(v(makeIpa({ extra: ['cert.p12'] })).status, 0);
+});

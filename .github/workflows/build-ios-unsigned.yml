@@ -11,16 +11,27 @@ on:
         default: mishkat
         type: choice
         options: [mishkat, admin]
+      publish:
+        description: "Publish to a GitHub pre-release (user app only)"
+        required: false
+        default: false
+        type: boolean
+
+permissions:
+  contents: read
 
 jobs:
   ipa:
     runs-on: macos-latest
+    permissions:
+      contents: write
     steps:
       - uses: actions/checkout@v4
       - uses: subosito/flutter-action@v2
         with:
           channel: stable
           cache: true
+      - run: flutter --version
       - name: Generate platform folders and apply app identity
         run: tools/bootstrap_platforms.sh apps/${{ inputs.app }}
       - name: Build without code signing
@@ -30,7 +41,25 @@ jobs:
           flutter build ios --release --no-codesign
       - name: Package unsigned IPA
         run: tools/package_unsigned_ipa.sh apps/${{ inputs.app }} dist
+      - name: Verify the IPA
+        run: |
+          read_id() { python3 -c "import json,sys;print(json.load(open('apps/${{ inputs.app }}/platform/app_identity.json',encoding='utf-8'))[sys.argv[1]])" "$1"; }
+          NAME=$(read_id outputBaseName)
+          tools/verify_ipa.sh "dist/${NAME}-unsigned.ipa" "$(read_id iosBundleId)"
+          shasum -a 256 "dist/${NAME}-unsigned.ipa" | tee "dist/${NAME}-unsigned.ipa.sha256"
       - uses: actions/upload-artifact@v4
         with:
           name: ios-unsigned-${{ inputs.app }}
-          path: dist/*.ipa
+          path: dist/*
+      - name: Publish pre-release (user app only; the admin app is never published)
+        if: ${{ inputs.publish && inputs.app == 'mishkat' }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          TAG="phase1-${GITHUB_SHA::7}"
+          gh release view "$TAG" >/dev/null 2>&1 || gh release create "$TAG" --prerelease --target "$GITHUB_SHA" \
+            --title "Mishkat test builds ($TAG)" \
+            --notes "Test builds from commit $GITHUB_SHA. The IPA is UNSIGNED and must be signed with your own certificate. The APK is signed with Flutter's debug key (testing only)." \
+            || gh release view "$TAG" >/dev/null
+          gh release upload "$TAG" dist/* --clobber
+          echo "Release: https://github.com/${GITHUB_REPOSITORY}/releases/tag/$TAG"
