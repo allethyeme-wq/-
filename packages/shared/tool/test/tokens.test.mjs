@@ -3,8 +3,8 @@ import assert from 'node:assert/strict';
 import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import {
-  contrastRatio, generatedDir, loadJson, renderAll,
-  validateIcons, validateMotion, validateThemes, REQUIRED_ICON_KEYS,
+  contrastRatio, generatedDir, loadJson, renderAll, renderEverything,
+  validateIcons, validateMotion, validateRemote, validateThemes, REQUIRED_ICON_KEYS,
 } from '../tokens.mjs';
 
 const themesDoc = loadJson('themes.json');
@@ -119,4 +119,32 @@ test('generated theme file contains all eleven themes', () => {
   const dart = renderAll()['theme_tokens.g.dart'];
   const count = (dart.match(/MishkatThemeSpec\(/g) || []).length;
   assert.equal(count, 11);
+});
+
+test('every generated file (Dart + backend) is in sync with the JSON sources', () => {
+  for (const [path, content] of Object.entries(renderEverything())) {
+    assert.ok(existsSync(path), `${path} not generated`);
+    assert.equal(readFileSync(path, 'utf8'), content, `${path} is stale`);
+  }
+});
+
+test('remote ids and defaults are consistent and reject drift', () => {
+  const ids = loadJson('remote_ids.json');
+  const defaults = loadJson('remote_defaults.json');
+  assert.deepEqual(validateRemote(ids, defaults, themesDoc, motionDoc), []);
+  const bad = structuredClone(defaults);
+  delete bad.sections.quran;
+  bad.features.tafsir = 'yes';
+  bad.texts['Bad Key'] = 'x';
+  const errors = validateRemote(ids, bad, themesDoc, motionDoc);
+  assert.ok(errors.some((e) => e.includes('sections')));
+  assert.ok(errors.some((e) => e.includes('features.tafsir')));
+  assert.ok(errors.some((e) => e.includes('Bad Key')));
+});
+
+test('core sections from the specification exist remotely', () => {
+  const ids = loadJson('remote_ids.json');
+  for (const k of ['quran', 'adhkar', 'tasbih', 'prayer', 'learn', 'poetry', 'publishQuran', 'mediaLibrary', 'settings']) {
+    assert.ok(ids.sections.includes(k), `section ${k} missing`);
+  }
 });

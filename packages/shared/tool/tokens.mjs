@@ -224,3 +224,109 @@ export function renderAll() {
     'icon_registry.g.dart': renderIcons(icons),
   };
 }
+
+// =====================================================================
+// Remote configuration source of truth (ids + safe defaults)
+// =====================================================================
+export const repoRoot = resolve(packageRoot, '..', '..');
+export const backendRemoteDir = join(repoRoot, 'backend', 'src', 'remote-config');
+
+export function validateRemote(ids, defaults, themes, motion) {
+  const errors = [];
+  const listOk = (name, arr, re) => {
+    if (!Array.isArray(arr) || arr.length === 0) { errors.push(`${name} must be a non-empty array`); return; }
+    const seen = new Set();
+    for (const v of arr) {
+      if (typeof v !== 'string' || !re.test(v)) errors.push(`${name}: invalid id "${v}"`);
+      if (seen.has(v)) errors.push(`${name}: duplicate id "${v}"`);
+      seen.add(v);
+    }
+  };
+  listOk('sections', ids.sections, /^[a-zA-Z][a-zA-Z0-9]*$/);
+  listOk('features', ids.features, /^[a-zA-Z][a-zA-Z0-9]*$/);
+  listOk('buttons', ids.buttons, /^[a-zA-Z][a-zA-Z0-9]*(\.[a-zA-Z][a-zA-Z0-9]*)+$/);
+
+  const sameKeys = (label, obj, list) => {
+    const a = Object.keys(obj ?? {}).sort().join(',');
+    const b = [...list].sort().join(',');
+    if (a !== b) errors.push(`defaults.${label} keys must equal remote_ids.${label}`);
+  };
+  sameKeys('sections', defaults.sections, ids.sections);
+  sameKeys('features', defaults.features, ids.features);
+  sameKeys('buttons', defaults.buttons, ids.buttons);
+  for (const [k, v] of Object.entries(defaults.sections ?? {})) if (typeof v?.enabled !== 'boolean') errors.push(`defaults.sections.${k}.enabled must be boolean`);
+  for (const [k, v] of Object.entries(defaults.features ?? {})) if (typeof v !== 'boolean') errors.push(`defaults.features.${k} must be boolean`);
+  for (const [k, v] of Object.entries(defaults.buttons ?? {})) if (typeof v?.visible !== 'boolean') errors.push(`defaults.buttons.${k}.visible must be boolean`);
+  if (defaults.schema !== 1) errors.push('defaults.schema must be 1');
+  if (defaults.themes?.enabled !== null) errors.push('defaults.themes.enabled must be null (all themes enabled)');
+  if (!defaults.texts || typeof defaults.texts !== 'object') errors.push('defaults.texts missing');
+  for (const [k, v] of Object.entries(defaults.texts ?? {})) {
+    if (!/^[a-z][a-zA-Z0-9_.]{0,63}$/.test(k)) errors.push(`defaults.texts key "${k}" invalid`);
+    if (typeof v !== 'string' || v.length > ids.limits.maxTextValueLength) errors.push(`defaults.texts.${k} invalid`);
+  }
+  if (Object.keys(defaults.texts ?? {}).length > ids.limits.maxTexts) errors.push('too many default texts');
+  if (!themes.themes.some((t) => t.kind === 'base')) errors.push('no base theme');
+  for (const k of Object.keys(defaults.motion?.overrides ?? {})) if (!DURATION_KEYS.includes(k)) errors.push(`defaults.motion.overrides.${k} unknown`);
+  return errors;
+}
+
+const tsHeader = (src) => `// GENERATED CODE - DO NOT EDIT BY HAND.
+// Source: ${src}
+// Regenerate with: node packages/shared/tool/generate.mjs
+`;
+
+function loadRemoteSources() {
+  const ids = loadJson('remote_ids.json');
+  const defaults = loadJson('remote_defaults.json');
+  const themes = loadJson('themes.json');
+  const motion = loadJson('motion.json');
+  const errors = validateRemote(ids, defaults, themes, motion);
+  if (errors.length) throw new Error(`Remote config validation failed:\n  - ${errors.join('\n  - ')}`);
+  return { ids, defaults, themes, motion };
+}
+
+export function renderBackendRemote() {
+  const { ids, defaults, themes, motion } = loadRemoteSources();
+  const json = (v) => JSON.stringify(v, null, 2);
+  const ranges = Object.fromEntries(DURATION_KEYS.map((k) => [k, { min: motion.durationsMs[k].min, max: motion.durationsMs[k].max }]));
+  const known = `${tsHeader('design/tokens/remote_ids.json, themes.json, motion.json')}
+export const KNOWN_SECTIONS: readonly string[] = ${json(ids.sections)};
+export const KNOWN_FEATURES: readonly string[] = ${json(ids.features)};
+export const KNOWN_BUTTONS: readonly string[] = ${json(ids.buttons)};
+export const KNOWN_THEME_IDS: readonly string[] = ${json(themes.themes.map((t) => t.id))};
+export const BASE_THEME_ID: string = ${JSON.stringify(themes.defaultThemeId)};
+export const MOTION_RANGES: Readonly<Record<string, { min: number; max: number }>> = ${json(ranges)};
+export const LIMITS = ${json(ids.limits)} as const;
+`;
+  const defs = `${tsHeader('design/tokens/remote_defaults.json')}
+export const REMOTE_DEFAULTS = ${json(defaults)} as const;
+`;
+  return {
+    [join(backendRemoteDir, 'known-ids.generated.ts')]: known,
+    [join(backendRemoteDir, 'defaults.generated.ts')]: defs,
+  };
+}
+
+export function renderDartRemote() {
+  const { ids, defaults } = loadRemoteSources();
+  const list = (arr) => `<String>[${arr.map((v) => dartString(v)).join(', ')}]`;
+  const raw = JSON.stringify(defaults);
+  if (raw.includes("'''")) throw new Error('defaults contain triple quotes');
+  return `${HEADER('design/tokens/remote_ids.json, remote_defaults.json')}
+const List<String> kRemoteSections = ${list(ids.sections)};
+const List<String> kRemoteFeatures = ${list(ids.features)};
+const List<String> kRemoteButtons = ${list(ids.buttons)};
+
+/// Safe defaults used when the server cannot be reached and nothing is cached.
+const String kRemoteDefaultsJson = r'''${raw}''';
+`;
+}
+
+/** Returns { absolutePath: contents } for every generated file owned by the generator. */
+export function renderEverything() {
+  const out = {};
+  for (const [name, content] of Object.entries(renderAll())) out[join(generatedDir, name)] = content;
+  out[join(generatedDir, 'remote_defaults.g.dart')] = renderDartRemote();
+  Object.assign(out, renderBackendRemote());
+  return out;
+}

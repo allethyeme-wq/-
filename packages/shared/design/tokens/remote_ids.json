@@ -1,0 +1,21 @@
+{
+  "version": 1,
+  "sections": ["home", "quran", "adhkar", "namesOfAllah", "tasbih", "prayer", "learn", "poetry", "publishQuran", "mediaLibrary", "settings"],
+  "features": ["tafsir", "recitation", "repeatAyah", "bookmarks", "favorites", "shareImages", "videoCreation", "naturalSounds", "mediaDownloads", "quizzes", "prayerNotifications"],
+  "buttons": [
+    "quran.tafsir", "quran.play", "quran.favorite", "quran.bookmark", "quran.repeat",
+    "adhkar.favorite", "adhkar.share", "tasbih.reset",
+    "poetry.copy", "poetry.share", "poetry.favorite",
+    "publish.create", "publish.save", "publish.download", "publish.share",
+    "settings.contactDeveloper", "settings.themes", "settings.licenses"
+  ],
+  "limits": {
+    "maxTexts": 300,
+    "maxTextKeyLength": 64,
+    "maxTextValueLength": 4000,
+    "maxDeveloperFieldLength": 2000,
+    "maxMessageTitleLength": 120,
+    "maxMessageBodyLength": 4000,
+    "maxNoteLength": 300
+  }
+}
