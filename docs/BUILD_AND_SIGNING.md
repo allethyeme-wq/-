@@ -10,6 +10,10 @@
 
 الأسماء من `apps/*/platform/app_identity.json`. لا يُخلط بين الملفات: لكل تطبيق ناتجه.
 
+## الفحص التلقائي والنشر
+كل بناء يشغّل `tools/verify_apk.sh` أو `tools/verify_ipa.sh` ويطبع النتيجة وبصمة SHA-256 في سجل الـ Action.
+خيار **publish** (للتطبيق الأساسي `mishkat` فقط) ينشر الملفات في GitHub pre-release باسم `phase1-<commit>`. تطبيق لوحة التحكم لا يُنشر أبداً، وملفاته في Artifacts فقط.
+
 ## Android (APK)
 من GitHub: **Actions → Build Android APK → Run workflow**، واختر `mishkat` أو `admin`. ينزل الملف من Artifacts.
 
