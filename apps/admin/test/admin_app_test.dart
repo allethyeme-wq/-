@@ -311,7 +311,7 @@ void main() {
     await _boot(tester, be, signedIn: true);
     await _open(tester, 'الأقسام والميزات والأزرار');
     expect(tester.widget<SwitchListTile>(find.byKey(const ValueKey('section-poetry'))).onChanged, isNull);
-    await tester.pageBack();
+    Navigator.of(tester.element(find.byType(Scaffold).first)).pop();
     await tester.pumpAndSettle();
     await _open(tester, 'الرسائل والإعلانات');
     expect(find.byKey(const ValueKey('msg-add')), findsNothing);
