@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:mishkat_shared/mishkat_shared.dart';
 
 import '../state/admin_controller.dart';
 import 'common.dart';

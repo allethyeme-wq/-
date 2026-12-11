@@ -29,7 +29,6 @@ class FakeBackend {
 
   MockClient get client => MockClient.streaming((req, body) async {
         final text = await utf8.decodeStream(body);
-        final r = http.Request(req.method, req.url)..body = text;
         final res = _handle(req, text.isEmpty ? null : jsonDecode(text));
         return http.StreamedResponse(Stream.value(utf8.encode(res.body)), res.statusCode, headers: res.headers);
       });
