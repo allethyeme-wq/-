@@ -23,6 +23,9 @@ permissions:
 jobs:
   ipa:
     runs-on: macos-latest
+    env:
+      # Backend address compiled into the app (repository variable; empty = built-in safe defaults).
+      API_BASE_URL: ${{ vars.API_BASE_URL }}
     permissions:
       contents: write
     steps:
@@ -38,7 +41,7 @@ jobs:
         working-directory: apps/${{ inputs.app }}
         run: |
           flutter pub get
-          flutter build ios --release --no-codesign
+          flutter build ios --release --no-codesign --dart-define=API_BASE_URL="$API_BASE_URL"
       - name: Package unsigned IPA
         run: tools/package_unsigned_ipa.sh apps/${{ inputs.app }} dist
       - name: Verify the IPA

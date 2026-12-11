@@ -54,6 +54,56 @@ jobs:
       - name: End-to-end tests (real server + PostgreSQL)
         run: npm run test:e2e
 
+  client-server-e2e:
+    # Real Dart clients (the ones both apps use) against the real built backend and PostgreSQL.
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: mishkat
+          POSTGRES_PASSWORD: ci-only-password
+          POSTGRES_DB: mishkat_clients
+        ports: ['5432:5432']
+        options: >-
+          --health-cmd "pg_isready -U mishkat" --health-interval 5s --health-timeout 5s --health-retries 10
+    env:
+      DATABASE_URL: postgres://mishkat:ci-only-password@localhost:5432/mishkat_clients
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+      - name: Build backend
+        working-directory: backend
+        run: |
+          npm install --no-audit --no-fund
+          npm run build
+      - name: Start backend with a test admin
+        working-directory: backend
+        env:
+          ADMIN_USERNAME: owner
+          ADMIN_PASSWORD: Correct-Horse-9-Battery
+          PORT: '3912'
+          NODE_ENV: test
+        run: |
+          node dist/cli.js create-admin
+          nohup node dist/main.js > ../server.log 2>&1 &
+          for i in $(seq 1 60); do curl -fs http://127.0.0.1:3912/health && break; sleep 1; done
+          curl -fs http://127.0.0.1:3912/health
+      - name: Dart clients against the real server
+        working-directory: packages/shared
+        run: |
+          flutter pub get
+          flutter test integration/server_e2e_test.dart --dart-define=E2E_API=http://127.0.0.1:3912
+      - name: Server log (on failure)
+        if: failure()
+        run: cat server.log
+
   flutter:
     runs-on: ubuntu-latest
     strategy:

@@ -21,6 +21,9 @@ permissions:
 jobs:
   apk:
     runs-on: ubuntu-latest
+    env:
+      # Backend address compiled into the app (repository variable; empty = built-in safe defaults).
+      API_BASE_URL: ${{ vars.API_BASE_URL }}
     permissions:
       contents: write
     steps:
@@ -42,7 +45,7 @@ jobs:
           flutter pub get
           # Maven Central occasionally answers 429 (rate limit); retry with backoff.
           for attempt in 1 2 3; do
-            flutter build apk --release && exit 0
+            flutter build apk --release --dart-define=API_BASE_URL="$API_BASE_URL" && exit 0
             echo "Build attempt $attempt failed; retrying after backoff..." >&2
             sleep $((attempt * 45))
           done
