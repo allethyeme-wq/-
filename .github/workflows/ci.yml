@@ -1,0 +1,50 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  tokens-backend-tools:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Design tokens are in sync and valid
+        run: |
+          node packages/shared/tool/generate.mjs --check
+          node --test packages/shared/tool/test/*.test.mjs
+      - name: Backend tests
+        run: node --test backend/test/*.test.ts
+      - name: Build tooling tests
+        run: node --test tools/test/*.test.mjs
+
+  flutter:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+      - name: Shared package
+        working-directory: packages/shared
+        run: |
+          flutter pub get
+          flutter analyze --no-fatal-infos
+          flutter test
+      - name: User app
+        working-directory: apps/mishkat
+        run: |
+          flutter pub get
+          flutter analyze --no-fatal-infos
+          flutter test
+      - name: Admin app
+        working-directory: apps/admin
+        run: |
+          flutter pub get
+          flutter analyze --no-fatal-infos
+          flutter test

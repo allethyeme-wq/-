@@ -1,0 +1,20 @@
+{
+  "version": 1,
+  "durationsMs": {
+    "micro":     { "default": 150, "min": 120, "max": 180 },
+    "button":    { "default": 220, "min": 180, "max": 250 },
+    "page":      { "default": 280, "min": 220, "max": 350 },
+    "overlay":   { "default": 250, "min": 200, "max": 300 },
+    "celebrate": { "default": 400, "min": 300, "max": 500 }
+  },
+  "curves": {
+    "standard": "easeOutCubic",
+    "enter": "easeOut",
+    "exit": "easeIn",
+    "settle": "easeOutBack"
+  },
+  "interaction": {
+    "holdToConfirmMs": { "default": 700, "min": 500, "max": 1500 },
+    "slideConfirmThreshold": { "default": 0.92, "min": 0.8, "max": 0.98 }
+  }
+}

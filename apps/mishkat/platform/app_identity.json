@@ -1,0 +1,9 @@
+{
+  "appName": "مِشكاة",
+  "applicationId": "app.mishkat.user",
+  "iosBundleId": "app.mishkat.user",
+  "androidLabel": "مِشكاة",
+  "iosDisplayName": "مِشكاة",
+  "outputBaseName": "Mishkat-User",
+  "note": "Change the identifiers below to a reverse-domain you own before publishing."
+}

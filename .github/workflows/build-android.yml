@@ -1,0 +1,41 @@
+name: Build Android APK
+
+on:
+  workflow_dispatch:
+    inputs:
+      app:
+        description: "Which app to build"
+        required: true
+        default: mishkat
+        type: choice
+        options: [mishkat, admin]
+
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+      - name: Generate platform folders and apply app identity
+        run: tools/bootstrap_platforms.sh apps/${{ inputs.app }}
+      - name: Build release APK
+        working-directory: apps/${{ inputs.app }}
+        run: |
+          flutter pub get
+          flutter build apk --release
+      - name: Name the artifact
+        run: |
+          NAME=$(python3 -c "import json;print(json.load(open('apps/${{ inputs.app }}/platform/app_identity.json',encoding='utf-8'))['outputBaseName'])")
+          mkdir -p dist
+          cp apps/${{ inputs.app }}/build/app/outputs/flutter-apk/app-release.apk "dist/${NAME}.apk"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: android-${{ inputs.app }}
+          path: dist/*.apk

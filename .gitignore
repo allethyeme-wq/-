@@ -1,0 +1,50 @@
+# Secrets and signing material - must never be committed
+.env
+.env.*
+!.env.example
+*.p12
+*.pfx
+*.cer
+*.mobileprovision
+*.provisionprofile
+*.keystore
+*.jks
+key.properties
+*.pem
+*.key
+google-services.json
+GoogleService-Info.plist
+secrets/
+signing/
+
+# Flutter / Dart
+.dart_tool/
+.flutter-plugins
+.flutter-plugins-dependencies
+.packages
+.pub-cache/
+.pub/
+build/
+pubspec.lock
+# Generated platform folders (created by tools/bootstrap_platforms.sh)
+apps/*/android/
+apps/*/ios/
+*.iml
+.idea/
+.vscode/
+
+# Node / backend
+node_modules/
+dist/
+coverage/
+*.log
+
+# Build outputs
+/dist/
+*.apk
+*.aab
+*.ipa
+
+# OS
+.DS_Store
+Thumbs.db

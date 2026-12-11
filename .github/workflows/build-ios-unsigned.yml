@@ -1,0 +1,36 @@
+name: Build unsigned iOS IPA
+
+# Produces UNSIGNED .ipa files. No Apple certificate, profile or secret is used.
+# You sign them yourself afterwards (see docs/BUILD_AND_SIGNING.md).
+on:
+  workflow_dispatch:
+    inputs:
+      app:
+        description: "Which app to build"
+        required: true
+        default: mishkat
+        type: choice
+        options: [mishkat, admin]
+
+jobs:
+  ipa:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+      - name: Generate platform folders and apply app identity
+        run: tools/bootstrap_platforms.sh apps/${{ inputs.app }}
+      - name: Build without code signing
+        working-directory: apps/${{ inputs.app }}
+        run: |
+          flutter pub get
+          flutter build ios --release --no-codesign
+      - name: Package unsigned IPA
+        run: tools/package_unsigned_ipa.sh apps/${{ inputs.app }} dist
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ios-unsigned-${{ inputs.app }}
+          path: dist/*.ipa

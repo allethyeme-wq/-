@@ -1,0 +1,9 @@
+{
+  "appName": "لوحة تحكم مِشكاة",
+  "applicationId": "app.mishkat.admin",
+  "iosBundleId": "app.mishkat.admin",
+  "androidLabel": "Mishkat Admin",
+  "iosDisplayName": "Mishkat Admin",
+  "outputBaseName": "Mishkat-Admin",
+  "note": "Standalone developer dashboard. Different identity from the user app on purpose."
+}

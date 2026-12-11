@@ -1,0 +1,16 @@
+# Local development database only. Set POSTGRES_PASSWORD in your shell or in a
+# local .env file that is NOT committed.
+services:
+  db:
+    image: postgres:16
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: mishkat
+      POSTGRES_USER: mishkat
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD before starting}
+    ports:
+      - "127.0.0.1:5432:5432"
+    volumes:
+      - mishkat_pgdata:/var/lib/postgresql/data
+volumes:
+  mishkat_pgdata:
