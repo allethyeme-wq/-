@@ -17,7 +17,8 @@ class _MessagesPageState extends State<MessagesPage> {
   @override
   void initState() {
     super.initState();
-    widget.controller.loadMessages();
+    // Not during build: the controller notifies synchronously when it starts loading.
+    WidgetsBinding.instance.addPostFrameCallback((_) => widget.controller.loadMessages());
   }
 
   Future<void> _edit({Announcement? existing}) async {

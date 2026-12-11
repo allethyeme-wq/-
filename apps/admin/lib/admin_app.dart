@@ -25,15 +25,26 @@ class _MishkatAdminAppState extends State<MishkatAdminApp> {
   final MotionSettings _motion = MotionSettings();
   late final ThemeData _theme = buildMishkatTheme(kBuiltInThemeSpecs.first);
   late final AdminController? _controller = widget.api == null ? null : AdminController(widget.api!);
+  final GlobalKey<NavigatorState> _navigator = GlobalKey<NavigatorState>();
+  bool _wasSignedIn = false;
+
+  /// When the session ends (logout, expired, revoked) drop every pushed page so the login page is shown.
+  void _onAuthChange() {
+    final now = _controller!.signedIn;
+    if (_wasSignedIn && !now) _navigator.currentState?.popUntil((r) => r.isFirst);
+    _wasSignedIn = now;
+  }
 
   @override
   void initState() {
     super.initState();
+    _controller?.addListener(_onAuthChange);
     _controller?.start();
   }
 
   @override
   void dispose() {
+    _controller?.removeListener(_onAuthChange);
     _controller?.dispose();
     _motion.dispose();
     super.dispose();
@@ -63,6 +74,7 @@ class _MishkatAdminAppState extends State<MishkatAdminApp> {
   @override
   Widget build(BuildContext context) {
     return MaterialApp(
+      navigatorKey: _navigator,
       title: 'لوحة تحكم مِشكاة',
       debugShowCheckedModeBanner: false,
       theme: _theme,

@@ -15,7 +15,8 @@ class _AuditPageState extends State<AuditPage> {
   @override
   void initState() {
     super.initState();
-    widget.controller.loadAudit();
+    // Not during build: the controller notifies synchronously when it starts loading.
+    WidgetsBinding.instance.addPostFrameCallback((_) => widget.controller.loadAudit());
   }
 
   @override

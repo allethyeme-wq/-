@@ -15,7 +15,8 @@ class _VersionsPageState extends State<VersionsPage> {
   @override
   void initState() {
     super.initState();
-    widget.controller.loadVersions();
+    // Not during build: the controller notifies synchronously when it starts loading.
+    WidgetsBinding.instance.addPostFrameCallback((_) => widget.controller.loadVersions());
   }
 
   @override
