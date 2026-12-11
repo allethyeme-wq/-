@@ -34,3 +34,9 @@ export 'src/buttons/slide_to_confirm.dart';
 export 'src/components/glass_container.dart';
 export 'src/components/liquid_nav_bar.dart';
 export 'src/components/mishkat_card.dart';
+
+// Remote control (backend client, models, cache)
+export 'src/generated/remote_defaults.g.dart';
+export 'src/remote/api.dart';
+export 'src/remote/config_cache.dart';
+export 'src/remote/remote_config.dart';
