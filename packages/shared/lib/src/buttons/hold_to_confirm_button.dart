@@ -69,7 +69,11 @@ class _HoldToConfirmButtonState extends State<HoldToConfirmButton> with SingleTi
       _controller.value = 0;
       return;
     }
-    if (_controller.value > 0) {
+    // Release before completion: stop even if the first frame has not been
+    // drawn yet (value is still 0 but the ticker is already running), so a
+    // quick tap can never confirm.
+    if (_controller.isAnimating || _controller.value > 0) {
+      _controller.stop();
       _controller.animateBack(0, duration: const Duration(milliseconds: 150));
       widget.onCancelled?.call();
     }

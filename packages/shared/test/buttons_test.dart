@@ -71,10 +71,10 @@ void main() {
         HoldToConfirmButton(label: 'احذف', holdDurationMs: 500, onConfirmed: () => confirmed++),
       ));
       final gesture = await tester.startGesture(tester.getCenter(find.byType(HoldToConfirmButton)));
+      await tester.pump(); // first frame starts the animation clock
       await tester.pump(const Duration(milliseconds: 250));
       expect(confirmed, 0);
-      await tester.pump(const Duration(milliseconds: 400));
-      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 300));
       expect(confirmed, 1);
       await gesture.up();
       await tester.pumpAndSettle();
@@ -93,6 +93,7 @@ void main() {
         ),
       ));
       final gesture = await tester.startGesture(tester.getCenter(find.byType(HoldToConfirmButton)));
+      await tester.pump();
       await tester.pump(const Duration(milliseconds: 200));
       await gesture.up();
       await tester.pumpAndSettle();
@@ -117,10 +118,12 @@ void main() {
         HoldToConfirmButton(label: 'احذف', holdDurationMs: 10, onConfirmed: () => confirmed++),
       ));
       final gesture = await tester.startGesture(tester.getCenter(find.byType(HoldToConfirmButton)));
-      await tester.pump(const Duration(milliseconds: 200));
-      expect(confirmed, 0);
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 300));
+      expect(confirmed, 0, reason: 'a 10 ms request must be raised to the 500 ms minimum');
       await gesture.up();
       await tester.pumpAndSettle();
+      expect(confirmed, 0);
     });
   });
 
