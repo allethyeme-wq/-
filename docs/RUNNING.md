@@ -33,13 +33,21 @@ flutter run
 ```
 
 ## 4) الخادم
+
 ```bash
 cd backend
-cp .env.example .env            # ثم عبّئ القيم محلياً (لا ترفع .env)
-export POSTGRES_PASSWORD=...    # كلمة مرور محلية لقاعدة التطوير
-docker compose up -d db
-npm install
-npm run start:dev               # GET http://localhost:3000/health
-npm test
+export POSTGRES_PASSWORD=...              # كلمة مرور محلية لقاعدة التطوير (لا ترفعها)
+docker compose up -d db                   # PostgreSQL محلي (اختياري؛ بدونه يعمل بذاكرة مؤقتة للتطوير فقط)
+cp .env.example .env                      # ثم اضبط DATABASE_URL
+npm install && npm run build
+node dist/cli.js migrate                  # ينشئ الجداول (يعمل تلقائيًا عند تشغيل الخادم أيضًا)
+ADMIN_USERNAME=owner ADMIN_PASSWORD='<كلمة مرور قوية>' node dist/cli.js create-admin
+node dist/main.js                         # المنفذ 3000
+npm test && npm run test:e2e              # وحدات + اختبار شامل على PostgreSQL (DATABASE_URL مطلوب للثاني)
 ```
-في المرحلة 1 يعمل مسار `/health` فقط. المصادقة والمحتوى تبدأ في المرحلة 2.
+
+الواجهة موثّقة في `docs/API.md`. الإنتاج: `Dockerfile` جاهز؛ المتغيرات `DATABASE_URL`, `PORT`, `TRUST_PROXY` (عدد الوسطاء العكسيين). الاستضافة لم تُحدَّد بعد.
+
+## 5) ربط التطبيقين بالخادم
+عنوان الخادم يُحقن وقت البناء فقط (لا يُكتب في الكود): `--dart-define=API_BASE_URL=https://…`.
+في GitHub: Settings ← Variables ← `API_BASE_URL`؛ وسكربتات البناء تمرّره تلقائيًا. بدونه يعمل تطبيق المستخدم على الإعدادات الافتراضية الآمنة، وتعرض اللوحة رسالة «لم يُضبط عنوان الخادم».

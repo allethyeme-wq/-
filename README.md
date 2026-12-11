@@ -13,7 +13,7 @@ An Islamic app for Android and iPhone, with a standalone developer dashboard app
 | `apps/mishkat` | تطبيق المستخدم (Android + iPhone) | Flutter |
 | `apps/admin` | لوحة تحكم المطور — تطبيق مستقل بهوية وملف تثبيت خاصين | Flutter |
 | `packages/shared` | نظام التصميم المشترك: ثيمات، أزرار، أيقونات، حركة، مكونات | Flutter package |
-| `backend` | الخادم (المرحلة 2 فصاعداً) | NestJS + PostgreSQL |
+| `backend` | الخادم: مصادقة المطور، الإعدادات عن بُعد، الرسائل، سجل العمليات | NestJS + PostgreSQL |
 | `database` | مخططات ومهاجرات قاعدة البيانات | PostgreSQL |
 | `content` | المحتوى الموثّق + سجل المصادر والتراخيص | — |
 | `tools` | سكربتات البناء وتجهيز الهوية وحزم IPA غير الموقعة | bash/python |
@@ -23,9 +23,10 @@ An Islamic app for Android and iPhone, with a standalone developer dashboard app
 التطبيقان **مستقلان تماماً**: لكل منهما `applicationId`/`bundleId` واسم ناتج مختلف (`apps/*/platform/app_identity.json`)، ويشتركان فقط في حزمة التصميم.
 
 ## التوثيق
-
 - [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) — معمارية المشروع وقراراتها
 - [docs/RUNNING.md](docs/RUNNING.md) — تشغيل كل جزء
+- [docs/API.md](docs/API.md) — واجهة الخادم والأمان (المرحلة 2)
+- [docs/PHASE2_REPORT.md](docs/PHASE2_REPORT.md) — تقرير المرحلة الثانية
 - [docs/BUILD_AND_SIGNING.md](docs/BUILD_AND_SIGNING.md) — بناء APK وIPA غير موقّع وتوقيعه محلياً
 - [docs/DESIGN_SYSTEM.md](docs/DESIGN_SYSTEM.md) — الثيمات والأزرار والحركة والأيقونات
 - [docs/PHASE1_REPORT.md](docs/PHASE1_REPORT.md) — تقرير المرحلة الأولى
