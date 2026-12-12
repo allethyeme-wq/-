@@ -1,5 +1,5 @@
 name: Probe Quran content sources
-# Read-only diagnostic. Writes nothing to the repo.
+# Read-only diagnostic. Plain curl, documented QuranEnc endpoints only. Writes nothing to the repo.
 on:
   workflow_dispatch:
 permissions:
@@ -8,40 +8,12 @@ jobs:
   probe:
     runs-on: ubuntu-latest
     steps:
-      - name: nourelquran - Abdurrahman Masad track list
+      - name: QuranEnc list shape and Arabic tafsir entries
         run: |
-          set +e
-          mkdir -p /tmp/n && cd /tmp/n
-          UA="Mozilla/5.0 (compatible; MishkatCatalogCheck/1.0)"
-          curl -sSL -A "$UA" -m 60 -o p1.html -w "page1 http=%{http_code} bytes=%{size_download}\n" "https://www.nourelquran.com/swars-143.html"
-          python3 - <<'PY'
-          import re,html
-          s=open('p1.html',encoding='utf-8',errors='ignore').read()
-          pages=sorted(set(re.findall(r'href="([^"]*swars-143[^"]*)"',s)))
-          print('pagination links:',pages)
-          for m in re.finditer(r'<a[^>]+href="([^"]*play-(\d+)\.html[^"]*)"[^>]*>(.*?)</a>',s,re.S):
-              t=html.unescape(re.sub(r'<[^>]+>',' ',m.group(3))); t=re.sub(r'\s+',' ',t).strip()
-              if t: print(m.group(2),'|',t[:120])
-          PY
-      - name: nourelquran - paginated listing and real mp3 URL
-        run: |
-          set +e
-          cd /tmp/n
-          UA="Mozilla/5.0 (compatible; MishkatCatalogCheck/1.0)"
-          for p in 2 3 4 5 6; do
-            curl -sSL -A "$UA" -m 40 -o pg$p.html -w "swars-143-$p http=%{http_code} bytes=%{size_download}\n" "https://www.nourelquran.com/swars-143-$p.html"
-          done
-          python3 - <<'PY'
-          import re,html,glob
-          seen=set()
-          for f in sorted(glob.glob('pg*.html')):
-              s=open(f,encoding='utf-8',errors='ignore').read()
-              for m in re.finditer(r'<a[^>]+href="([^"]*play-(\d+)\.html[^"]*)"[^>]*>(.*?)</a>',s,re.S):
-                  t=html.unescape(re.sub(r'<[^>]+>',' ',m.group(3))); t=re.sub(r'\s+',' ',t).strip()
-                  if t and m.group(2) not in seen: seen.add(m.group(2)); print(f,m.group(2),'|',t[:120])
-          PY
-          echo "--- play page audio sources"
-          curl -sSL -A "$UA" -m 40 -o play.html "https://www.nourelquran.com/play-7320.html?ref=site"
-          grep -oE "https?://[^\"' <>]+\.(mp3|m4a|ogg)[^\"' <>]*" play.html | sort -u | head
-          echo "--- force_download headers"
-          curl -sSIL -A "$UA" -m 40 "https://www.nourelquran.com/force_download.php?id=7320" | grep -iE "^HTTP|content-type|content-length|location|content-disposition"
+          mkdir -p /tmp/q && cd /tmp/q
+          curl -sS -m 60 -o list.json -w "list http=%{http_code} bytes=%{size_download}\n" "https://quranenc.com/api/v1/translations/list"
+          jq -c 'if type=="object" then keys else type end' list.json
+          jq -c '[(.translations // .)[]? | select((.key // "") | test("moyas|muyas|arabic|tafs|saadi|katheer"; "i")) | {key, version, language_iso_code, last_update, title}]' list.json | cut -c1-1800
+          curl -sS -m 60 -o s1.json -w "sura1 http=%{http_code} bytes=%{size_download}\n" "https://quranenc.com/api/v1/translation/sura/arabic_moyassar/1"
+          head -c 700 s1.json; echo
+          jq -c '.result | length' s1.json
