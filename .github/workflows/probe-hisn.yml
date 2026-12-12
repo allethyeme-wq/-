@@ -1,0 +1,36 @@
+name: Probe Hisn sources
+# Read-only diagnostic: inspects candidate sources for adhkar text. Commits nothing.
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Haramain PDF (official edition)
+        run: |
+          mkdir -p /tmp/h && cd /tmp/h
+          curl -sS -o hisn.pdf -w "http=%{http_code} size=%{size_download}\n" https://risala.prh.gov.sa/storage/contents/51/ar_hisnulmuslim.pdf
+          file hisn.pdf; which pdftotext pdfinfo || true
+          pdfinfo hisn.pdf 2>&1 | head -20 || true
+          pdftotext -enc UTF-8 hisn.pdf hisn.txt 2>&1 | head -3 || true
+          wc -l hisn.txt || true
+          echo "=== first 40 lines"; sed -n 1,40p hisn.txt
+          echo "=== rights keywords"; grep -n -E "حقوق|الطبع|الطباعة|مسموح|إذن|يجوز|نشر" hisn.txt | head -30
+          echo "=== sample (Ayat al-Kursi area)"; grep -n "الْكُرْسِيِّ\|اﻟﻜﺮﺳﻲ\|آية الكرسي" hisn.txt | head -5
+      - name: fawazahmed0 hadith-api (candidate independent corpus)
+        run: |
+          cd /tmp/h
+          curl -sS -o editions.json -w "editions http=%{http_code} size=%{size_download}\n" https://cdn.jsdelivr.net/gh/fawazahmed0/hadith-api@1/editions.json
+          python3 - <<'PY'
+          import json
+          try:
+              d=json.load(open('/tmp/h/editions.json'))
+              for k,v in d.items():
+                  for e in v.get('collection',[]):
+                      if e.get('language')=='Arabic': print(k, e['name'], e.get('author'), e.get('link','')[:80])
+          except Exception as e: print('editions parse failed', e)
+          PY
+          curl -sS -w "\nlicense http=%{http_code}\n" https://raw.githubusercontent.com/fawazahmed0/hadith-api/1/LICENSE | head -30
+          curl -sS https://cdn.jsdelivr.net/gh/fawazahmed0/hadith-api@1/editions/ara-bukhari/6306.json | head -c 900
