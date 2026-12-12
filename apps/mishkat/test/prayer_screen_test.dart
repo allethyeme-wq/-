@@ -55,6 +55,12 @@ AlertScheduler schedulerFor(PrayerController c, FakeNotifier n, {bool feature = 
 // 2026-12-13 12:00 UTC == 15:00 in Riyadh
 DateTime fixedNow() => DateTime.utc(2026, 12, 13, 12);
 
+Future<void> reveal(WidgetTester t, Key k) async {
+  await t.scrollUntilVisible(find.byKey(k), 120,
+      scrollable: find.descendant(of: find.byType(BottomSheet), matching: find.byType(Scrollable)).first);
+  await t.pump();
+}
+
 void main() {
   group('PrayerController persistence', () {
     test('defaults: Riyadh, Umm al-Qura, majority Asr, no iqama, no alerts', () async {
@@ -210,6 +216,7 @@ void main() {
       await t.tap(find.byKey(const ValueKey('iqama-fajr-plus')));
       await t.pump();
       expect(c.iqama.of(PrayerId.fajr), 1);
+      await reveal(t, const ValueKey('alert-fajr'));
       await t.tap(find.byKey(const ValueKey('alert-fajr')));
       await t.pump();
       expect(c.alertsOn, contains(PrayerId.fajr));
@@ -302,16 +309,16 @@ void main() {
     test('device time zone is irrelevant: instants are absolute and come from the city zone', () async {
       final c = await make(fixedNow);
       await c.toggleAlert(PrayerId.dhuhr, true);
-      final a = c.plan(days: 1).first;
+      final a = c.plan(days: 2).first; // today's Dhuhr has passed at 15:00
       // Same instant expressed in another zone's wall clock gives the identical plan.
       final c2 = PrayerController(
           prefs: await SharedPreferences.getInstance(),
           catalog: c.catalog,
           now: () => fixedNow().toLocal());
-      expect(c2.plan(days: 1).first.atUtc, a.atUtc);
+      expect(c2.plan(days: 2).first.atUtc, a.atUtc);
     });
 
-    test('daylight saving: New York Dhuhr alerts are 23h apart across the spring switch', () async {
+    test('daylight saving: alerts stay anchored to the sun (24h apart in UTC) across the spring switch', () async {
       final c = await make(() => DateTime.utc(2026, 3, 7, 12));
       await c.setCity(c.catalog.byId(5128581)!);
       await c.setMethod(CalcMethod.northAmerica);
@@ -320,7 +327,9 @@ void main() {
       final sat = plan.firstWhere((a) => a.atUtc.day == 7 || a.atUtc.day == 7 + 0);
       final sun = plan.firstWhere((a) => a.atUtc.isAfter(sat.atUtc));
       final gap = sun.atUtc.difference(sat.atUtc);
-      expect(gap.inMinutes, inInclusiveRange(23 * 60 - 3, 23 * 60 + 3));
+      // Solar noon does not jump with the clock change: the instants are ~24h apart even though
+      // the wall clock moves one hour (covered by the engine test on offsets).
+      expect(gap.inMinutes, inInclusiveRange(24 * 60 - 3, 24 * 60 + 3));
     });
 
     test('adjusting prayer times shifts the scheduled alert by the same minutes', () async {
@@ -401,6 +410,7 @@ void main() {
       ));
       await t.tap(find.byKey(const ValueKey('open-prayer-settings')));
       await t.pumpAndSettle();
+      await reveal(t, const ValueKey('alert-fajr'));
       await t.tap(find.byKey(const ValueKey('alert-fajr')));
       await t.pumpAndSettle();
       expect(c.alertsOn, isEmpty);
@@ -417,6 +427,7 @@ void main() {
       ));
       await t.tap(find.byKey(const ValueKey('open-prayer-settings')));
       await t.pumpAndSettle();
+      await reveal(t, const ValueKey('alert-fajr'));
       await t.tap(find.byKey(const ValueKey('alert-fajr')));
       await t.pumpAndSettle();
       expect(c.alertsOn, {PrayerId.fajr});

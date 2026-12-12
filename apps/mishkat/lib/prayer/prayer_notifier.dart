@@ -157,8 +157,8 @@ class AlertScheduler {
   /// Turning an alert on: ask permission first; if refused, keep it off.
   Future<bool> enable(PrayerId p) async {
     if (!await notifier.permissionGranted() && !await notifier.requestPermission()) {
-      lastNote = 'إذن الإشعارات غير ممنوح';
       await sync();
+      lastNote = 'إذن الإشعارات غير ممنوح';
       return false;
     }
     await controller.toggleAlert(p, true);
