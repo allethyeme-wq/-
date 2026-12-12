@@ -28,7 +28,7 @@ jobs:
           f = TTFont('/tmp/kf/hafs/font/hafs.18.ttf')
           for n in f['name'].names:
               if n.nameID in (0,1,3,4,5,7,8,9,11,13,14):
-                  try: print(n.nameID, n.platformID, '|', n.toUnicode()[:500])
+                  try: print(n.nameID, n.platformID, '|', n.toUnicode()[:6000] if n.nameID == 13 and n.platformID == 3 else n.toUnicode()[:200])
                   except Exception: pass
           print('glyphs:', len(f.getGlyphOrder()), 'unitsPerEm:', f['head'].unitsPerEm)
           print('head.fontRevision:', f['head'].fontRevision, 'created:', f['head'].created, 'modified:', f['head'].modified)
