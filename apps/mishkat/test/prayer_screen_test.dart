@@ -104,7 +104,8 @@ void main() {
       final c = await make(() => DateTime.utc(2026, 12, 29, 12));
       await c.toggleAlert(PrayerId.fajr, true);
       final plan = c.plan();
-      expect(plan.length, 7);
+      expect(plan.length, 6); // today's Fajr (29 Dec) has passed at 15:00 → 30 Dec .. 4 Jan
+      expect(plan.first.atUtc.day, 30);
       expect(plan.last.atUtc.year, 2027);
     });
   });
