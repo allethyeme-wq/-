@@ -109,7 +109,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        package: [packages/shared, apps/mishkat, apps/admin]
+        package: [packages/shared, packages/quran, apps/mishkat, apps/admin]
     steps:
       - uses: actions/checkout@v4
       - uses: subosito/flutter-action@v2

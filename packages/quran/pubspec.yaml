@@ -1,0 +1,29 @@
+name: mishkat_quran
+description: Quran data (Tanzil text + metadata), tafsir, reciters and audio catalog for Mishkat.
+version: 0.1.0
+publish_to: none
+
+environment:
+  sdk: ">=3.4.0 <4.0.0"
+  flutter: ">=3.22.0"
+
+dependencies:
+  flutter:
+    sdk: flutter
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^4.0.0
+
+flutter:
+  assets:
+    - assets/data/quran-uthmani.txt
+    - assets/data/quran-data.xml
+    - assets/data/tafsir-muyassar.json
+    - assets/data/SOURCES.json
+    - assets/data/FONT_LICENSE.txt
+  fonts:
+    - family: KFGQPCHafs
+      fonts:
+        - asset: assets/data/UthmanicHafs.ttf
