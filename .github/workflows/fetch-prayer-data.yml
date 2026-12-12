@@ -1,0 +1,29 @@
+name: Fetch prayer data
+# Builds the bundled city list (GeoNames) and the independent reference fixture for prayer-time tests.
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  fetch:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Download GeoNames
+        run: |
+          mkdir -p /tmp/geo && cd /tmp/geo
+          curl -fsSL -O https://download.geonames.org/export/dump/cities15000.zip
+          curl -fsSL -O https://download.geonames.org/export/dump/alternateNamesV2.zip
+          unzip -q cities15000.zip && unzip -q alternateNamesV2.zip alternateNamesV2.txt
+          ls -la
+      - name: Build + verify cities
+        run: python3 tools/prayer/build_cities.py /tmp/geo apps/mishkat/assets/data
+      - name: Reference prayer times (AlAdhan, verification only)
+        run: python3 tools/prayer/fetch_reference.py apps/mishkat/test/fixtures/prayer_reference.json
+      - name: Commit
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add apps/mishkat/assets/data apps/mishkat/test/fixtures
+          git commit -m "Phase 4: GeoNames cities + prayer reference fixture, verified in CI" || echo nothing
+          git push
