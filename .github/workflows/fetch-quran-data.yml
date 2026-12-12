@@ -1,5 +1,5 @@
 name: Fetch and verify Quran data
-# Downloads the Quran sources from their official hosts, verifies them (counts, copyright block,
+# Downloads the Quran text and metadata from their official hosts, verifies them (counts, copyright block,
 # font coverage), records their SHA-256, and commits them UNMODIFIED. The Quran text is never edited.
 on:
   workflow_dispatch:
@@ -17,33 +17,8 @@ jobs:
           mkdir -p $D
           curl -fsSL -m 120 "https://tanzil.net/pub/download/index.php?quranType=uthmani&outType=txt-2&agree=true" -o $D/quran-uthmani.txt
           curl -fsSL -m 120 "https://tanzil.net/res/text/metadata/quran-data.xml" -o $D/quran-data.xml
-          # KFGQPC Uthmanic Hafs font (v18): GitHub mirror of the official file, pinned to a commit.
-          rm -rf /tmp/kf && git clone -q https://github.com/ibnhazm/KFGQPC /tmp/kf
-          (cd /tmp/kf && git rev-parse HEAD > /tmp/kf_commit)
-          cp /tmp/kf/hafs/font/hafs.18.ttf $D/UthmanicHafs.ttf
-          # QuranEnc: Tafsir Al-Muyassar (King Fahd Complex), whole-sura responses stored verbatim.
-          python3 - <<'PY'
-          import json, time, urllib.request
-          out = {"suras": {}, "meta": {}}
-          def get(u):
-              for i in range(4):
-                  try:
-                      with urllib.request.urlopen(u, timeout=60) as r: return json.load(r)
-                  except Exception as e:
-                      time.sleep(2 * (i + 1)); err = e
-              raise err
-          for n in range(1, 115):
-              out["suras"][str(n)] = get(f"https://quranenc.com/api/v1/translation/sura/arabic_moyassar/{n}")
-          try:
-              lst = get("https://quranenc.com/api/v1/translations/list")
-              out["meta"] = next((t for t in lst.get("translations", []) if t.get("key") == "arabic_moyassar"), {})
-          except Exception as e:
-              out["meta"] = {"note": f"version info unavailable: {e}"}
-          json.dump(out, open("packages/quran/assets/data/tafsir-muyassar.json", "w", encoding="utf-8"), ensure_ascii=False, separators=(",", ":"))
-          PY
       - name: Verify
         run: |
-          pip install --quiet fonttools
           python3 tools/quran/verify_quran_data.py packages/quran/assets/data
       - name: Record provenance
         run: |
@@ -51,14 +26,11 @@ jobs:
           import hashlib, json, datetime, pathlib
           D = pathlib.Path("packages/quran/assets/data")
           sha = lambda p: hashlib.sha256((D / p).read_bytes()).hexdigest()
-          meta = json.loads((D / "tafsir-muyassar.json").read_text(encoding="utf-8")).get("meta", {})
           info = {
             "retrievedAt": datetime.datetime.utcnow().strftime("%Y-%m-%dT%H:%M:%SZ"),
             "files": {
               "quran-uthmani.txt": {"sha256": sha("quran-uthmani.txt"), "source": "https://tanzil.net/download/ (Uthmani, text with aya numbers)", "license": "CC BY 3.0 - verbatim only, credit Tanzil Project and link tanzil.net"},
               "quran-data.xml": {"sha256": sha("quran-data.xml"), "source": "https://tanzil.net/res/text/metadata/quran-data.xml", "license": "CC BY"},
-              "UthmanicHafs.ttf": {"sha256": sha("UthmanicHafs.ttf"), "source": "KFGQPC Uthmanic Script HAFS v18 via github.com/ibnhazm/KFGQPC @ " + open("/tmp/kf_commit").read().strip(), "license": "King Fahd Glorious Quran Printing Complex: free; no selling, no modification"},
-              "tafsir-muyassar.json": {"sha256": sha("tafsir-muyassar.json"), "source": "https://quranenc.com (arabic_moyassar, King Fahd Complex)", "license": "QuranEnc terms: no modification, credit the source, keep version info, keep updated", "meta": meta},
             },
           }
           (D / "SOURCES.json").write_text(json.dumps(info, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
@@ -71,7 +43,7 @@ jobs:
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add packages/quran/assets/data
           git diff --cached --quiet && echo "no changes" && exit 0
-          git commit -q -m "Phase 3: Quran data (Tanzil text+metadata, KFGQPC font, Al-Muyassar) fetched and verified in CI
+          git commit -q -m "Phase 3: Quran data (Tanzil text + metadata) fetched and verified in CI
 
           Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>
           Claude-Session: https://claude.ai/code/session_01CAb5vXyWpW3VAahS4vctt4"

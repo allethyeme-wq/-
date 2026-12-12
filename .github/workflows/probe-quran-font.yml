@@ -1,0 +1,53 @@
+name: Probe Quran font provenance
+# Read-only. Checks where ibnhazm/KFGQPC's font comes from, what licence statements it carries and
+# whether it covers every character of the Tanzil text. Commits nothing.
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  font:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Repository facts
+        run: |
+          set -x
+          git clone -q https://github.com/ibnhazm/KFGQPC /tmp/kf
+          cd /tmp/kf
+          git log --format='%H %an %ad %s' | head -5
+          git log --reverse --format='%H %an %ad %s' | head -2
+          ls; find . -maxdepth 2 -iname '*licen*' -o -maxdepth 2 -iname '*copying*' -o -maxdepth 2 -iname '*readme*' | head
+          cat README.md | head -60
+          ls -l hafs hafs/font
+          sha256sum hafs/font/hafs.18.ttf hafs/font/hafs.18.woff2
+      - name: Font internal metadata
+        run: |
+          pip install --quiet fonttools
+          python3 - <<'PY'
+          from fontTools.ttLib import TTFont
+          f = TTFont('/tmp/kf/hafs/font/hafs.18.ttf')
+          for n in f['name'].names:
+              if n.nameID in (0,1,3,4,5,7,8,9,11,13,14):
+                  try: print(n.nameID, n.platformID, '|', n.toUnicode()[:500])
+                  except Exception: pass
+          print('glyphs:', len(f.getGlyphOrder()), 'unitsPerEm:', f['head'].unitsPerEm)
+          print('head.fontRevision:', f['head'].fontRevision, 'created:', f['head'].created, 'modified:', f['head'].modified)
+          PY
+      - name: Coverage of the Tanzil text
+        run: |
+          curl -fsSL -m 120 "https://tanzil.net/pub/download/index.php?quranType=uthmani&outType=txt-2&agree=true" -o /tmp/q.txt
+          python3 - <<'PY'
+          import re, unicodedata
+          from fontTools.ttLib import TTFont
+          cmap = set(TTFont('/tmp/kf/hafs/font/hafs.18.ttf').getBestCmap())
+          need = {}
+          for l in open('/tmp/q.txt', encoding='utf-8'):
+              m = re.match(r'^\d+\|\d+\|(.*)$', l.rstrip('\n'))
+              if m:
+                  for c in m[1]: need[c] = need.get(c, 0) + 1
+          need.pop(' ', None)
+          miss = {c: n for c, n in need.items() if ord(c) not in cmap}
+          print('distinct characters in text:', len(need))
+          for c, n in sorted(miss.items()): print('MISSING', f'U+{ord(c):04X}', unicodedata.name(c, '?'), 'uses=', n)
+          print('missing total:', len(miss))
+          PY

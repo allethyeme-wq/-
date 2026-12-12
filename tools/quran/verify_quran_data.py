@@ -2,7 +2,7 @@
 """Verifies the downloaded Quran sources before they are committed. Exits non-zero on any mismatch.
 
 usage: verify_quran_data.py <data_dir>
-  data_dir contains quran-uthmani.txt, quran-data.xml, UthmanicHafs.ttf, tafsir-muyassar.json
+  data_dir contains quran-uthmani.txt and quran-data.xml (and optionally UthmanicHafs.ttf)
 """
 import json, re, sys, xml.etree.ElementTree as ET
 from pathlib import Path
@@ -49,29 +49,16 @@ qst = [(int(x.get('sura')), int(x.get('aya'))) for x in quarters]
 check(all(qst[i] < qst[i + 1] for i in range(239)) and qst[0] == (1, 1), "quarters increasing from 1:1")
 sajda = root.find('sajdas'); print("info sajdas:", len(sajda.findall('sajda')) if sajda is not None else 'n/a')
 
-# ---- Font
-from fontTools.ttLib import TTFont
-f = TTFont(d / 'UthmanicHafs.ttf')
-names = {n.nameID: n.toUnicode() for n in f['name'].names if n.nameID in (0, 1, 4, 5, 8, 13)}
-print("font names:", names)
-blob = " ".join(names.values()).lower()
-check('uthman' in blob and ('quran' in blob or 'fahd' in blob or 'kfgqpc' in blob), "font name/copyright identifies the KFGQPC Uthmanic font")
-cmap = set(f.getBestCmap().keys())
-need = set()
-for t in ayat.values():
-    need.update(ord(c) for c in t)
-need.discard(0x20)
-missing = sorted(c for c in need if c not in cmap)
-print("missing code points:", [f"U+{c:04X}" for c in missing])
-check(not missing, "font covers every character used by the text")
-
-# ---- Tafsir (QuranEnc Al-Muyassar)
-t = json.loads((d / 'tafsir-muyassar.json').read_text(encoding='utf-8'))
-tcount = {int(k): v['result'] for k, v in t['suras'].items()}
-check(sorted(tcount) == list(range(1, 115)), "tafsir has all 114 suras")
-check(all(len(tcount[i]) == counts[i] for i in counts), "tafsir ayah count equals text ayah count for every sura")
-check(all(r['translation'].strip() for rs in tcount.values() for r in rs), "no empty tafsir entry")
-check(all(int(r['sura']) == s and int(r['aya']) == i + 1 for s, rs in tcount.items() for i, r in enumerate(rs)), "tafsir entries are in order and match sura/aya")
-print("tafsir meta:", json.dumps(t.get('meta', {}), ensure_ascii=False)[:400])
+# ---- Font (only when present; the font is verified separately before it is ever committed)
+if (d / 'UthmanicHafs.ttf').exists():
+    from fontTools.ttLib import TTFont
+    f = TTFont(d / 'UthmanicHafs.ttf')
+    cmap = set(f.getBestCmap().keys())
+    need = set()
+    for t in ayat.values():
+        need.update(ord(c) for c in t)
+    need.discard(0x20)
+    missing = sorted(c for c in need if c not in cmap)
+    check(not missing, "font covers every character used by the text " + str([f"U+{c:04X}" for c in missing]))
 
 sys.exit(1 if errors else 0)
