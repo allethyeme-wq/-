@@ -38,10 +38,17 @@ try {
   assert.equal(typeof was, 'boolean', `feature ${flag} unknown to server`);
   step('read config', `version ${v0}, ${flag}=${was}`);
 
+  // 0) enable (reciters ship disabled), confirm the app-facing config shows it
+  const on = structuredClone(cfg); on.features[flag] = true;
+  const putOn = await call('/v1/admin/config', { method: 'PUT', token, body: { config: on, baseVersion: v0, note: `e2e: enable ${flag}` } });
+  const vOn = putOn.version ?? (v0 + 1);
+  assert.equal((await call('/v1/config')).config.features[flag], true, 'enable did not reach public config');
+  step('enable published', `version ${vOn}`);
+
   // 1) disable
   const off = structuredClone(cfg); off.features[flag] = false;
-  const put = await call('/v1/admin/config', { method: 'PUT', token, body: { config: off, baseVersion: v0, note: `e2e: disable ${flag}` } });
-  const v1 = put.version ?? (v0 + 1);
+  const put = await call('/v1/admin/config', { method: 'PUT', token, body: { config: off, baseVersion: vOn, note: `e2e: disable ${flag}` } });
+  const v1 = put.version ?? (vOn + 1);
   step('disable published', `version ${v1}`);
 
   // 2) the public config (what the app reads) shows it disabled

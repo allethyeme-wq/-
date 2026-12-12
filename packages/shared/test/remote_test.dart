@@ -18,8 +18,10 @@ void main() {
       for (final s in kRemoteSections) {
         expect(c.sectionEnabled(s), isTrue);
       }
+      // Reciters have no written permission yet: OFF unless the server enables them.
+      const reciters = ['reciterAlafasy', 'reciterSudais', 'reciterMasad'];
       for (final f in kRemoteFeatures) {
-        expect(c.featureEnabled(f), isTrue);
+        expect(c.featureEnabled(f), reciters.contains(f) ? isFalse : isTrue, reason: f);
       }
       for (final b in kRemoteButtons) {
         expect(c.buttonVisible(b), isTrue);
@@ -45,6 +47,16 @@ void main() {
       expect(c.motionOverrides, {'button': 200});
       expect(c.toJson().containsKey('surprise'), isFalse);
       expect((c.toJson()['sections'] as Map).containsKey('madeUp'), isFalse);
+    });
+
+    test('missing/garbled server config never enables a reciter', () {
+      for (final src in <Object?>[null, <String, dynamic>{}, {'features': <String, dynamic>{}}, {'features': {'reciterMasad': 'yes'}}, 'junk']) {
+        final c = RemoteConfig.fromJson(src);
+        expect(c.featureEnabled('reciterAlafasy'), isFalse);
+        expect(c.featureEnabled('reciterSudais'), isFalse);
+        expect(c.featureEnabled('reciterMasad'), isFalse);
+      }
+      expect(RemoteConfig.fromJson({'features': {'reciterMasad': true}}).featureEnabled('reciterMasad'), isTrue);
     });
 
     test('unknown ids read as enabled so older documents do not hide new features', () {

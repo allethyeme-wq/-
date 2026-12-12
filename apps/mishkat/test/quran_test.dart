@@ -60,6 +60,12 @@ Future<QuranStore> makeStore([Map<String, Object> initial = const {}]) async {
   return QuranStore(data: d, tafsir: t, prefs: prefs);
 }
 
+/// Reciters ship disabled until permissions exist; tests enable them explicitly.
+RemoteConfig withReciters() => RemoteConfig.defaults()
+    .withFeature('reciterAlafasy', true)
+    .withFeature('reciterSudais', true)
+    .withFeature('reciterMasad', true);
+
 Future<void> pump(Duration d) => Future<void>.delayed(d);
 
 void main() {
@@ -238,7 +244,7 @@ void main() {
           child: ReaderPage(
               store: store,
               player: player,
-              config: config ?? RemoteConfig.defaults(),
+              config: config ?? withReciters(),
               startPage: startPage),
         ),
       ));
@@ -339,7 +345,7 @@ void main() {
     });
 
     testWidgets('hidden buttons from remote config are not shown', (t) async {
-      final cfg = RemoteConfig.defaults().withButton('quran.tafsir', false).withFeature('favorites', false);
+      final cfg = withReciters().withButton('quran.tafsir', false).withFeature('favorites', false);
       await boot(t, config: cfg);
       tapNthAyah(t, 0);
       await t.pumpAndSettle();
@@ -390,13 +396,23 @@ void main() {
 
     testWidgets('Masad appears where his recording exists', (t) async {
       final store = (await t.runAsync(() => makeStore()))!;
-      await openListen(t, store, RemoteConfig.defaults(), const AyahRef(88, 1));
+      await openListen(t, store, withReciters(), const AyahRef(88, 1));
       expect(find.byKey(const ValueKey('reciter-masad')), findsOneWidget);
+    });
+
+    testWidgets('safe default: with no server config no reciter is offered', (t) async {
+      final store = (await t.runAsync(() => makeStore()))!;
+      await openListen(t, store, RemoteConfig.defaults(), const AyahRef(88, 1));
+      for (final id in ['alafasy', 'sudais', 'masad']) {
+        expect(find.byKey(ValueKey('reciter-$id')), findsNothing);
+      }
+      expect(find.text('لا يتوفر قارئ لهذه الآية.'), findsOneWidget);
+      expect(t.widget<FilledButton>(find.byKey(const ValueKey('start-play'))).onPressed, isNull);
     });
 
     testWidgets('Masad disappears when disabled from the dashboard flag', (t) async {
       final store = (await t.runAsync(() => makeStore()))!;
-      final cfg = RemoteConfig.defaults().withFeature('reciterMasad', false);
+      final cfg = withReciters().withFeature('reciterMasad', false);
       await openListen(t, store, cfg, const AyahRef(88, 1));
       expect(find.byKey(const ValueKey('reciter-masad')), findsNothing);
       expect(find.byKey(const ValueKey('reciter-alafasy')), findsOneWidget);

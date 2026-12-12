@@ -51,9 +51,9 @@ export const REMOTE_DEFAULTS = {
     "mediaDownloads": true,
     "quizzes": true,
     "prayerNotifications": true,
-    "reciterAlafasy": true,
-    "reciterSudais": true,
-    "reciterMasad": true
+    "reciterAlafasy": false,
+    "reciterSudais": false,
+    "reciterMasad": false
   },
   "buttons": {
     "quran.tafsir": {
