@@ -8,15 +8,40 @@ jobs:
   probe:
     runs-on: ubuntu-latest
     steps:
-      - name: Menhag Muslim API - find Abdurrahman Masad
+      - name: nourelquran - Abdurrahman Masad track list
         run: |
           set +e
-          B=https://radio.menhagmuslim.com/api/v1
-          for p in 1 2 3 4 5 6 7 8 9 10; do
-            curl -sSL -m 40 "$B/quran/reciters?per_page=100&page=$p" -o r$p.json
-            jq -e '(.data // .reciters // []) | length > 0' r$p.json >/dev/null 2>&1 || break
+          mkdir -p /tmp/n && cd /tmp/n
+          UA="Mozilla/5.0 (compatible; MishkatCatalogCheck/1.0)"
+          curl -sSL -A "$UA" -m 60 -o p1.html -w "page1 http=%{http_code} bytes=%{size_download}\n" "https://www.nourelquran.com/swars-143.html"
+          python3 - <<'PY'
+          import re,html
+          s=open('p1.html',encoding='utf-8',errors='ignore').read()
+          pages=sorted(set(re.findall(r'href="([^"]*swars-143[^"]*)"',s)))
+          print('pagination links:',pages)
+          for m in re.finditer(r'<a[^>]+href="([^"]*play-(\d+)\.html[^"]*)"[^>]*>(.*?)</a>',s,re.S):
+              t=html.unescape(re.sub(r'<[^>]+>',' ',m.group(3))); t=re.sub(r'\s+',' ',t).strip()
+              if t: print(m.group(2),'|',t[:120])
+          PY
+      - name: nourelquran - paginated listing and real mp3 URL
+        run: |
+          set +e
+          cd /tmp/n
+          UA="Mozilla/5.0 (compatible; MishkatCatalogCheck/1.0)"
+          for p in 2 3 4 5 6; do
+            curl -sSL -A "$UA" -m 40 -o pg$p.html -w "swars-143-$p http=%{http_code} bytes=%{size_download}\n" "https://www.nourelquran.com/swars-143-$p.html"
           done
-          echo "pages fetched: $((p-1))"; head -c 600 r1.json; echo
-          cat r*.json | jq -r '(.data // .reciters // [])[] | select((.name // .title // "")|test("مسعد|مصعد|Masad|Mosad";"i")) | tostring' | head -10
-          echo "--- total reciters:"; cat r*.json | jq -r '(.data // .reciters // [])[]|.name' | wc -l
-          echo "--- Alafasy/Sudais:"; cat r*.json | jq -r '(.data // .reciters // [])[] | select((.name//"")|test("العفاسي|السديس")) | tostring' | cut -c1-400
+          python3 - <<'PY'
+          import re,html,glob
+          seen=set()
+          for f in sorted(glob.glob('pg*.html')):
+              s=open(f,encoding='utf-8',errors='ignore').read()
+              for m in re.finditer(r'<a[^>]+href="([^"]*play-(\d+)\.html[^"]*)"[^>]*>(.*?)</a>',s,re.S):
+                  t=html.unescape(re.sub(r'<[^>]+>',' ',m.group(3))); t=re.sub(r'\s+',' ',t).strip()
+                  if t and m.group(2) not in seen: seen.add(m.group(2)); print(f,m.group(2),'|',t[:120])
+          PY
+          echo "--- play page audio sources"
+          curl -sSL -A "$UA" -m 40 -o play.html "https://www.nourelquran.com/play-7320.html?ref=site"
+          grep -oE "https?://[^\"' <>]+\.(mp3|m4a|ogg)[^\"' <>]*" play.html | sort -u | head
+          echo "--- force_download headers"
+          curl -sSIL -A "$UA" -m 40 "https://www.nourelquran.com/force_download.php?id=7320" | grep -iE "^HTTP|content-type|content-length|location|content-disposition"
