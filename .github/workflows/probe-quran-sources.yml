@@ -1,6 +1,6 @@
 name: Probe Quran content sources
-# Read-only diagnostic: prints licence headers, reciter availability and URL patterns
-# from the real source sites so decisions are based on facts. Writes nothing to the repo.
+# Read-only diagnostic: prints reciter availability, URL patterns and terms from the real
+# source sites so decisions are based on facts. Writes nothing to the repo.
 on:
   workflow_dispatch:
 permissions:
@@ -9,41 +9,30 @@ jobs:
   probe:
     runs-on: ubuntu-latest
     steps:
-      - name: Tanzil text (licence header + counts)
+      - name: Menhag Muslim developer portal (user-supplied source for Abdurrahman Masad)
         run: |
           set +e
           mkdir -p /tmp/p && cd /tmp/p
-          curl -sSL -m 60 -o uthmani.txt -w "uthmani http=%{http_code} bytes=%{size_download}\n" \
-            "https://tanzil.net/pub/download/index.php?quranType=uthmani&outType=txt-2&agree=true"
-          echo "--- head"; head -c 600 uthmani.txt; echo
-          echo "--- licence/footer (lines starting with #)"; grep -n '^#' uthmani.txt | head -30
-          echo "--- ayah lines (pattern sura|aya|text):"; grep -cE '^[0-9]+\|[0-9]+\|' uthmani.txt
-          sha256sum uthmani.txt
-          curl -sSL -m 60 -o qdata.xml -w "quran-data http=%{http_code} bytes=%{size_download}\n" "https://tanzil.net/res/text/metadata/quran-data.xml"
-          head -c 700 qdata.xml; echo
-          for t in sura juz hizb quarter page; do printf "%s elements: " $t; grep -oE "<$t " qdata.xml | wc -l; done
-      - name: mp3quran reciters (Alafasy / Sudais / Masad)
+          curl -sSL -m 60 -o m.html "https://radio.menhagmuslim.com/developers"
+          python3 - <<'PY'
+          import re,html
+          s=open('m.html',encoding='utf-8',errors='ignore').read()
+          s=re.sub(r'(?is)<(script|style).*?</\1>','',s)
+          t=html.unescape(re.sub(r'<[^>]+>',' ',s)); t=re.sub(r'[ \t]+',' ',t); t=re.sub(r'\n\s*\n+','\n',t)
+          print(t[:6000])
+          print('--- lines mentioning مسعد / Masad / Mosad:')
+          for l in t.splitlines():
+              if re.search(r'مسعد|masad|mosad|mossad',l,re.I): print(l.strip()[:300])
+          print('--- endpoints:')
+          for m in sorted(set(re.findall(r'https?://[^\s"\'<>)]+|/api/[^\s"\'<>)]+',html.unescape(open('m.html',encoding='utf-8',errors='ignore').read())))): print(m[:200])
+          PY
+      - name: mp3quran per-ayah timing and everyayah ayah file
         run: |
           set +e
-          curl -sSL -m 60 -o r.json -w "reciters http=%{http_code} bytes=%{size_download}\n" "https://mp3quran.net/api/v3/reciters?language=ar"
-          jq -r '.reciters[] | select(.name|test("العفاسي|السديس|مسعد")) | "\(.id) | \(.name) | " + ([.moshaf[] | "\(.name) @ \(.server) (suras=\(.surah_total))"] | join(" ;; "))' r.json
-          echo "--- per-ayah timing availability"
-          curl -sSL -m 60 "https://mp3quran.net/api/v3/ayat_timing/reads" | head -c 800; echo
-      - name: everyayah (per-ayah files)
-        run: |
-          set +e
-          curl -sSL -m 60 -o rec.js -w "recitations.js http=%{http_code} bytes=%{size_download}\n" "https://everyayah.com/data/recitations.js"
-          grep -iE 'afasy|sudais|mas.?ad|mos+ad' rec.js | head -20
-          for d in Alafasy_128kbps Abdurrahmaan_As-Sudais_192kbps; do
-            curl -sSIL -m 30 -o /dev/null -w "$d 001001 http=%{http_code} type=%{content_type} bytes=%{size_download}\n" "https://everyayah.com/data/$d/001001.mp3"
+          for id in 123 54; do
+            echo "== timing read=$id"; curl -sSL -m 60 "https://www.mp3quran.net/api/v3/ayat_timing?surah=1&read=$id" | head -c 500; echo
           done
-      - name: QuranEnc (Tafsir Al-Muyassar)
-        run: |
-          set +e
-          curl -sSL -m 60 "https://quranenc.com/api/v1/translations/list/ar" | head -c 1500; echo
-          curl -sSL -m 60 "https://quranenc.com/api/v1/translation/sura/arabic_moyassar/1" | head -c 900; echo
-      - name: Menhag Muslim radio developers page (reciter source supplied by the user)
-        run: |
-          set +e
-          curl -sSL -m 60 -o m.html -w "menhag http=%{http_code} bytes=%{size_download}\n" "https://radio.menhagmuslim.com/developers"
-          sed -e 's/<[^>]*>/ /g' m.html | tr -s ' \n' | head -c 3500; echo
+          curl -sSL -m 30 -r 0-1023 -o /tmp/a.mp3 -w "everyayah Alafasy 001001 GET http=%{http_code} bytes=%{size_download}\n" "https://everyayah.com/data/Alafasy_128kbps/001001.mp3"
+          curl -sSL -m 30 -r 0-1023 -o /tmp/s.mp3 -w "everyayah Sudais 001001 GET http=%{http_code} bytes=%{size_download}\n" "https://everyayah.com/data/Abdurrahmaan_As-Sudais_192kbps/001001.mp3"
+          curl -sSIL -m 30 -o /dev/null -w "mp3quran Alafasy sura1 http=%{http_code} len=%header{content-length}\n" "https://cdn.mp3quran.net/audio/mishary-alafasy/r1/001.mp3"
+          curl -sSIL -m 30 -o /dev/null -w "mp3quran Sudais sura1 http=%{http_code} len=%header{content-length}\n" "https://cdn.mp3quran.net/audio/abdulrahman-sudais/r1/001.mp3"
