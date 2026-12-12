@@ -10,6 +10,26 @@
       "sha256": "8867c1d88191472adec9db694b3cd9f135b1a2ef580574d32cf888dcb22c5c7a",
       "source": "https://tanzil.net/res/text/metadata/quran-data.xml",
       "license": "CC BY"
+    },
+    "tafsir-muyassar.json": {
+      "sha256": "b65b8d2a6dbd0dccec478b23bf756bcf69ffa72e7d30c7c6897213e14f33fc0c",
+      "source": "https://quranenc.com/api/v1/translation/sura/arabic_moyassar/{1..114}",
+      "license": "QuranEnc terms: no modification, credit the source, keep version info, keep updated",
+      "meta": {
+        "key": "arabic_moyassar",
+        "title": "التفسير الميسر",
+        "language": "ar",
+        "distributor": "QuranEnc.com (موسوعة القرآن الكريم)",
+        "sourceUrl": "https://quranenc.com/ar/browse/arabic_moyassar",
+        "apiUrl": "https://quranenc.com/api/v1/translation/sura/arabic_moyassar/{sura}",
+        "versionNote": "version number not published by the source",
+        "retrievedAt": "2026-12-12T11:07:19Z"
+      }
+    },
+    "UthmanicHafs.ttf": {
+      "sha256": "27a0727ef2f644da13b5b254befb85a7f3539d095a94caaceea2079cf5d7be5a",
+      "source": "https://quranenc.com/downloads/assets/Hafs_20.zip (KFGQPC HAFS Uthmanic Script, font version 2.0; the font file carries KFGQPC copyright and licence)",
+      "license": "KFGQPC EULA embedded in the font: free use/copy/distribute; no sale, no modification"
     }
   }
 }
