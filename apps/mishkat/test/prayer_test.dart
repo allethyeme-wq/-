@@ -71,12 +71,11 @@ void main() {
       expect(entries.length, greaterThan(40));
     });
 
-    // Documented differences (see docs/PRAYER_VERIFICATION.md): AlAdhan applies its own
-    // high-latitude handling above ~48 degrees (London), and its Asr differs by up to 3 minutes
-    // from adhan_dart's on 2026-09-23 for ISNA/MWL at ~40-52 degrees. Everything else must be <= 2.
+    // Only documented difference (docs/PRAYER_VERIFICATION.md): adhan_dart's Asr is up to 3 minutes
+    // earlier than both AlAdhan and an independent solar-formula check at 40-52 degrees on 2026-09-23.
+    // Everything else, including London Fajr/Isha (twilight-angle rule above 48 degrees), must be <= 2.
     int tolerance(Map<String, dynamic> e, PrayerId p) {
       final lat = (e['lat'] as num).toDouble().abs();
-      if (lat > 48 && (p == PrayerId.fajr || p == PrayerId.isha)) return 15;
       if (lat > 40 && p == PrayerId.asr) return 3;
       return 2;
     }

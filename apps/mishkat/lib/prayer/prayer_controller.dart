@@ -82,7 +82,9 @@ class PrayerController extends ChangeNotifier {
     DateTime Function()? now,
   })  : _prefs = prefs,
         now = now ?? DateTime.now {
-    final city = catalog.byId(prefs.getInt(_kCity) ?? kDefaultCityId) ?? catalog.cities.first;
+    final city = _readCustomCity(prefs) ??
+        catalog.byId(prefs.getInt(_kCity) ?? kDefaultCityId) ??
+        catalog.cities.first;
     final method = CalcMethod.values.where((m) => m.name == prefs.getString(_kMethod)).firstOrNull ??
         CalcMethod.ummAlQura;
     final school = AsrSchool.values.where((m) => m.name == prefs.getString(_kSchool)).firstOrNull ??
@@ -91,6 +93,8 @@ class PrayerController extends ChangeNotifier {
       city: city,
       method: method,
       school: school,
+      highLat: HighLatMode.values.where((m) => m.name == prefs.getString(_kHighLat)).firstOrNull ??
+          HighLatMode.auto,
       adjustmentsMinutes: _readMap(_kAdj),
     );
     _iqama = IqamaSettings(_readMap(_kIqama));
@@ -108,6 +112,30 @@ class PrayerController extends ChangeNotifier {
   static const _kIqama = 'prayer.iqama';
   static const _kAlerts = 'prayer.alerts';
   static const _kLead = 'prayer.lead';
+  static const _kHighLat = 'prayer.highlat';
+  static const _kCustom = 'prayer.customCity';
+
+  /// City id used for a GPS-derived location (not in the catalog).
+  static const int customCityId = -1;
+
+  static City? _readCustomCity(SharedPreferences p) {
+    final raw = p.getString(_kCustom);
+    if (raw == null) return null;
+    try {
+      final m = jsonDecode(raw) as Map<String, dynamic>;
+      return City(
+        id: customCityId,
+        nameAr: m['name'] as String,
+        nameEn: m['name'] as String,
+        country: m['cc'] as String,
+        lat: (m['lat'] as num).toDouble(),
+        lng: (m['lng'] as num).toDouble(),
+        timezone: m['tz'] as String,
+      );
+    } catch (_) {
+      return null;
+    }
+  }
 
   final SharedPreferences _prefs;
   final CityCatalog catalog;
@@ -147,7 +175,28 @@ class PrayerController extends ChangeNotifier {
   Future<void> setCity(City c) async {
     _settings = _settings.copyWith(city: c);
     notifyListeners();
+    await _prefs.remove(_kCustom);
     await _prefs.setInt(_kCity, c.id);
+  }
+
+  /// Uses exact GPS coordinates; the time zone comes from the nearest catalog city.
+  /// Returns the nearest city and its distance.
+  Future<(City, double)> setLocation(double lat, double lng) async {
+    final (near, km) = catalog.nearest(lat, lng);
+    final label = 'موقعي الحالي (قرب ${near.label})';
+    final c = City(
+        id: customCityId, nameAr: label, nameEn: label, country: near.country,
+        lat: double.parse(lat.toStringAsFixed(4)), lng: double.parse(lng.toStringAsFixed(4)), timezone: near.timezone);
+    _settings = _settings.copyWith(city: c);
+    notifyListeners();
+    await _prefs.setString(_kCustom, jsonEncode({'name': label, 'cc': c.country, 'lat': c.lat, 'lng': c.lng, 'tz': c.timezone}));
+    return (near, km);
+  }
+
+  Future<void> setHighLat(HighLatMode m) async {
+    _settings = _settings.copyWith(highLat: m);
+    notifyListeners();
+    await _prefs.setString(_kHighLat, m.name);
   }
 
   Future<void> setMethod(CalcMethod m) async {

@@ -28,3 +28,4 @@ else
 fi
 
 python3 "$HERE/apply_app_identity.py" "$APP_DIR"
+python3 "$HERE/apply_platform_features.py" "$APP_DIR"

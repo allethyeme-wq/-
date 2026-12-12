@@ -17,6 +17,8 @@ dependencies:
   path_provider: ^2.1.3
   http: ^1.2.0
   adhan_dart: ^2.0.2
+  flutter_local_notifications: 17.2.4
+  geolocator: ^13.0.2
   timezone: ">=0.9.4 <1.0.0"
   mishkat_quran:
     path: ../../packages/quran

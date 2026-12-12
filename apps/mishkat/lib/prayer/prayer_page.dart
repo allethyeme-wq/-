@@ -5,7 +5,9 @@ import 'package:mishkat_shared/mishkat_shared.dart';
 import 'package:timezone/timezone.dart' as tz;
 
 import '../quran/quran_ui_helpers.dart';
+import 'location_provider.dart';
 import 'prayer_controller.dart';
+import 'prayer_notifier.dart';
 import 'prayer_engine.dart';
 
 String fmtClock(tz.TZDateTime t) {
@@ -23,7 +25,20 @@ String fmtDuration(Duration d) {
 /// Prayer times screen: five prayers, next prayer + countdown, time since the
 /// previous prayer, customizable iqama counter, city / method / alerts settings.
 class PrayerPage extends StatefulWidget {
-  const PrayerPage({super.key, required this.controller, required this.config, this.onAlertsChanged});
+  const PrayerPage({
+    super.key,
+    required this.controller,
+    required this.config,
+    this.onAlertsChanged,
+    this.scheduler,
+    this.location,
+  });
+
+  /// Device notification scheduler (null → alert switches only store the choice).
+  final AlertScheduler? scheduler;
+
+  /// Optional GPS provider; manual city choice always remains available.
+  final LocationProvider? location;
   final PrayerController controller;
   final RemoteConfig config;
 
@@ -36,6 +51,11 @@ class PrayerPage extends StatefulWidget {
 
 class _PrayerPageState extends State<PrayerPage> {
   Timer? _tick;
+
+  void _changed() {
+    widget.onAlertsChanged?.call();
+    widget.scheduler?.sync();
+  }
 
   @override
   void initState() {
@@ -90,6 +110,15 @@ class _PrayerPageState extends State<PrayerPage> {
                   ]),
                 ),
               ),
+              if (widget.location != null)
+                Center(
+                  child: TextButton.icon(
+                    key: const ValueKey('use-gps'),
+                    icon: const Icon(Icons.my_location),
+                    label: const Text('استخدام موقعي الحالي'),
+                    onPressed: () => _useGps(context),
+                  ),
+                ),
               Card(
                 color: cs.primaryContainer,
                 child: Padding(
@@ -131,6 +160,23 @@ class _PrayerPageState extends State<PrayerPage> {
     );
   }
 
+  Future<void> _useGps(BuildContext context) async {
+    final r = await widget.location!.current();
+    if (!context.mounted) return;
+    if (r.outcome == LocationOutcome.ok) {
+      await widget.controller.setLocation(r.lat!, r.lng!);
+      _changed();
+      return;
+    }
+    const msg = <LocationOutcome, String>{
+      LocationOutcome.denied: 'لم يُمنح إذن الموقع. يمكنك اختيار المدينة يدوياً.',
+      LocationOutcome.deniedForever: 'إذن الموقع مرفوض نهائياً. فعّله من إعدادات الجهاز أو اختر مدينتك يدوياً.',
+      LocationOutcome.serviceOff: 'خدمة الموقع مغلقة. شغّلها أو اختر مدينتك يدوياً.',
+      LocationOutcome.failed: 'تعذّر تحديد الموقع. اختر مدينتك يدوياً.',
+    };
+    ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(msg[r.outcome]!, key: const ValueKey('gps-msg'))));
+  }
+
   Future<void> _pickCity(BuildContext context) async {
     final city = await showDialog<City>(
       context: context,
@@ -138,7 +184,7 @@ class _PrayerPageState extends State<PrayerPage> {
     );
     if (city != null) {
       await widget.controller.setCity(city);
-      widget.onAlertsChanged?.call();
+      _changed();
     }
   }
 
@@ -150,7 +196,8 @@ class _PrayerPageState extends State<PrayerPage> {
       builder: (_) => _SettingsSheet(
         controller: widget.controller,
         alertsAllowed: widget.config.featureEnabled('prayerNotifications'),
-        onAlertsChanged: widget.onAlertsChanged,
+        onAlertsChanged: _changed,
+        scheduler: widget.scheduler,
       ),
     );
   }
@@ -204,7 +251,8 @@ class _CityDialogState extends State<_CityDialog> {
 }
 
 class _SettingsSheet extends StatelessWidget {
-  const _SettingsSheet({required this.controller, required this.alertsAllowed, this.onAlertsChanged});
+  const _SettingsSheet({required this.controller, required this.alertsAllowed, this.onAlertsChanged, this.scheduler});
+  final AlertScheduler? scheduler;
   final PrayerController controller;
   final bool alertsAllowed;
   final VoidCallback? onAlertsChanged;
@@ -248,6 +296,22 @@ class _SettingsSheet extends StatelessWidget {
                   onAlertsChanged?.call();
                 },
               ),
+              const SizedBox(height: 8),
+              const Text('المناطق المرتفعة (الفجر والعشاء)'),
+              DropdownButton<HighLatMode>(
+                key: const ValueKey('highlat-dropdown'),
+                isExpanded: true,
+                value: s.highLat,
+                items: <DropdownMenuItem<HighLatMode>>[
+                  for (final m in HighLatMode.values) DropdownMenuItem<HighLatMode>(value: m, child: Text(m.label)),
+                ],
+                onChanged: (m) {
+                  if (m != null) {
+                    controller.setHighLat(m);
+                    onAlertsChanged?.call();
+                  }
+                },
+              ),
               const Divider(),
               const Text('الإقامة وتعديل الدقائق (لا قيمة افتراضية)'),
               for (final p in kFivePrayers)
@@ -282,9 +346,17 @@ class _SettingsSheet extends StatelessWidget {
                     dense: true,
                     title: Text('تنبيه صلاة ${kPrayerNames[p]}'),
                     value: controller.alertsOn.contains(p),
-                    onChanged: (v) {
-                      controller.toggleAlert(p, v);
-                      onAlertsChanged?.call();
+                    onChanged: (v) async {
+                      if (v && scheduler != null) {
+                        final ok = await scheduler!.enable(p);
+                        if (!ok && context.mounted) {
+                          ScaffoldMessenger.of(context).showSnackBar(
+                              const SnackBar(content: Text('لم يُمنح إذن الإشعارات؛ فعّله من إعدادات الجهاز.')));
+                        }
+                      } else {
+                        await controller.toggleAlert(p, v);
+                        onAlertsChanged?.call();
+                      }
                     },
                   ),
                 Row(children: <Widget>[

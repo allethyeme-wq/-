@@ -1,0 +1,12 @@
+{
+  "androidPermissions": [
+    "android.permission.INTERNET",
+    "android.permission.VIBRATE",
+    "android.permission.POST_NOTIFICATIONS",
+    "android.permission.SCHEDULE_EXACT_ALARM",
+    "android.permission.RECEIVE_BOOT_COMPLETED",
+    "android.permission.ACCESS_COARSE_LOCATION"
+  ],
+  "localNotifications": true,
+  "iosLocationWhenInUseText": "يُستخدم موقعك لحساب مواقيت الصلاة في مدينتك فقط، ويمكنك اختيار المدينة يدوياً بدلاً من ذلك."
+}

@@ -1,4 +1,5 @@
 import 'dart:convert';
+import 'dart:math' as math;
 
 import 'package:adhan_dart/adhan_dart.dart' as a;
 import 'package:mishkat_quran/mishkat_quran.dart' show QuranData;
@@ -72,6 +73,20 @@ class CityCatalog {
     return null;
   }
 
+  /// Closest catalog city to a coordinate (great-circle distance) and the distance in km.
+  (City, double) nearest(double lat, double lng) {
+    City? best;
+    var bestD = double.infinity;
+    for (final c in cities) {
+      final d = distanceKm(lat, lng, c.lat, c.lng);
+      if (d < bestD) {
+        bestD = d;
+        best = c;
+      }
+    }
+    return (best!, bestD);
+  }
+
   /// Arabic (diacritics-insensitive) or English substring search; list is
   /// ordered by population so big cities come first.
   List<City> search(String query, {int limit = 30}) {
@@ -138,6 +153,28 @@ enum CalcMethod {
   }
 }
 
+/// Distance between two coordinates in km (haversine).
+double distanceKm(double lat1, double lng1, double lat2, double lng2) {
+  const r = 6371.0;
+  double rad(double d) => d * math.pi / 180;
+  final dLat = rad(lat2 - lat1), dLng = rad(lng2 - lng1);
+  final h = math.pow(math.sin(dLat / 2), 2) +
+      math.cos(rad(lat1)) * math.cos(rad(lat2)) * math.pow(math.sin(dLng / 2), 2);
+  return 2 * r * math.asin(math.sqrt(h.toDouble()));
+}
+
+/// How Fajr/Isha are limited in high latitudes. Different conventions give
+/// different (all legitimate) times; the default follows the twilight angle
+/// above 48 degrees, which matches common practice and the AlAdhan reference.
+enum HighLatMode {
+  auto('تلقائي (الزاوية فوق ٤٨°)'),
+  seventhOfNight('سُبع الليل'),
+  middleOfNight('منتصف الليل');
+
+  const HighLatMode(this.label);
+  final String label;
+}
+
 enum AsrSchool {
   shafi('الجمهور (شافعي/مالكي/حنبلي)'),
   hanafi('الحنفي');
@@ -152,11 +189,13 @@ class PrayerSettings {
     required this.city,
     this.method = CalcMethod.ummAlQura,
     this.school = AsrSchool.shafi,
+    this.highLat = HighLatMode.auto,
     this.adjustmentsMinutes = const <PrayerId, int>{},
   });
   final City city;
   final CalcMethod method;
   final AsrSchool school;
+  final HighLatMode highLat;
 
   /// Manual correction in minutes per prayer (can be negative).
   final Map<PrayerId, int> adjustmentsMinutes;
@@ -165,12 +204,14 @@ class PrayerSettings {
     City? city,
     CalcMethod? method,
     AsrSchool? school,
+    HighLatMode? highLat,
     Map<PrayerId, int>? adjustmentsMinutes,
   }) =>
       PrayerSettings(
         city: city ?? this.city,
         method: method ?? this.method,
         school: school ?? this.school,
+        highLat: highLat ?? this.highLat,
         adjustmentsMinutes: adjustmentsMinutes ?? this.adjustmentsMinutes,
       );
 }
@@ -267,7 +308,16 @@ class PrayerEngine {
     final coords = a.Coordinates(s.city.lat, s.city.lng);
     final params = s.method.params();
     params.madhab = s.school == AsrSchool.hanafi ? a.Madhab.hanafi : a.Madhab.shafi;
-    params.highLatitudeRule = a.HighLatitudeRule.recommended(coords);
+    switch (s.highLat) {
+      case HighLatMode.auto:
+        params.highLatitudeRule = s.city.lat.abs() > 48
+            ? a.HighLatitudeRule.twilightAngle
+            : a.HighLatitudeRule.recommended(coords);
+      case HighLatMode.seventhOfNight:
+        params.highLatitudeRule = a.HighLatitudeRule.seventhOfTheNight;
+      case HighLatMode.middleOfNight:
+        params.highLatitudeRule = a.HighLatitudeRule.middleOfTheNight;
+    }
     const map = <PrayerId, a.Prayer>{
       PrayerId.fajr: a.Prayer.fajr,
       PrayerId.sunrise: a.Prayer.sunrise,
