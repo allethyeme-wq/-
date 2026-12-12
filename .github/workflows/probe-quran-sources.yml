@@ -13,7 +13,9 @@ jobs:
           mkdir -p /tmp/q && cd /tmp/q
           curl -sS -m 60 -o list.json -w "list http=%{http_code} bytes=%{size_download}\n" "https://quranenc.com/api/v1/translations/list"
           jq -c 'if type=="object" then keys else type end' list.json
-          jq -c '[(.translations // .)[]? | select((.key // "") | test("moyas|muyas|arabic|tafs|saadi|katheer"; "i")) | {key, version, language_iso_code, last_update, title}]' list.json | cut -c1-1800
+          jq -c '.translations[0]' list.json | cut -c1-900
+          jq -c '[.translations[] | select(tostring | test("ميسر|moyas|muyas|Muyas"; "i")) | {key, version, language_iso_code, last_update, title}]' list.json | cut -c1-1500
+          jq -c '.translations | length' list.json
           curl -sS -m 60 -o s1.json -w "sura1 http=%{http_code} bytes=%{size_download}\n" "https://quranenc.com/api/v1/translation/sura/arabic_moyassar/1"
           head -c 700 s1.json; echo
           jq -c '.result | length' s1.json
