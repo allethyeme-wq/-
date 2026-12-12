@@ -15,12 +15,8 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - name: Translation list entry (version, publisher, update date)
-        run: |
-          set -euo pipefail
-          mkdir -p /tmp/x
-          curl -sS --fail-with-body -m 60 "https://quranenc.com/api/v1/translations/list" -o /tmp/x/list.json
-          jq '.translations[] | select(.key=="arabic_moyassar")' /tmp/x/list.json
+      - name: Prepare
+        run: mkdir -p /tmp/x
       - name: Official Uthmanic Hafs package (font v20)
         run: |
           set -euo pipefail
@@ -54,8 +50,19 @@ jobs:
           D=packages/quran/assets/data
           python3 - <<'PY'
           import json, subprocess
-          lst = json.load(open('/tmp/x/list.json'))
-          meta = next(t for t in lst['translations'] if t['key'] == 'arabic_moyassar')
+          import datetime
+          # QuranEnc does not publish a version number for this tafsir (not in the API list nor on its page),
+          # so the edition is identified by its source key, retrieval time and the file's SHA-256 (see SOURCES.json).
+          meta = {
+              'key': 'arabic_moyassar',
+              'title': 'التفسير الميسر',
+              'language': 'ar',
+              'distributor': 'QuranEnc.com (موسوعة القرآن الكريم)',
+              'sourceUrl': 'https://quranenc.com/ar/browse/arabic_moyassar',
+              'apiUrl': 'https://quranenc.com/api/v1/translation/sura/arabic_moyassar/{sura}',
+              'versionNote': 'version number not published by the source',
+              'retrievedAt': datetime.datetime.utcnow().strftime('%Y-%m-%dT%H:%M:%SZ'),
+          }
           out = {"suras": {}, "meta": meta}
           for n in range(1, 115):
               r = subprocess.run(['curl', '-sS', '--fail-with-body', '-m', '60',
@@ -75,6 +82,7 @@ jobs:
           FONT=$(find /tmp/x/hafs20 -type f \( -iname '*.ttf' -o -iname '*.otf' \) | head -1)
           cp "$FONT" $D/UthmanicHafs.${FONT##*.}
           cp /tmp/x/hafs20/*/LICENSE* $D/ 2>/dev/null || true
+          pip install --quiet fonttools
           python3 - <<'PY'
           import hashlib, json, pathlib, glob
           D = pathlib.Path('packages/quran/assets/data')
@@ -83,7 +91,10 @@ jobs:
           t = json.loads((D / 'tafsir-muyassar.json').read_text(encoding='utf-8'))['meta']
           info['files']['tafsir-muyassar.json'] = {'sha256': sha(D / 'tafsir-muyassar.json'), 'source': 'https://quranenc.com/api/v1/translation/sura/arabic_moyassar/{1..114}', 'license': 'QuranEnc terms: no modification, credit the source, keep version info, keep updated', 'meta': t}
           font = next(D.glob('UthmanicHafs.*'))
-          info['files'][font.name] = {'sha256': sha(font), 'source': 'https://quranenc.com/downloads/assets/Hafs_20.zip (Uthmanic Hafs font v20, KFGQPC)', 'license': 'KFGQPC EULA embedded in the font: free use/copy/distribute; no sale, no modification'}
+          info['files'][font.name] = {'sha256': sha(font), 'source': 'https://quranenc.com/downloads/assets/Hafs_20.zip (KFGQPC HAFS Uthmanic Script, font version 2.0; the font file carries KFGQPC copyright and licence)', 'license': 'KFGQPC EULA embedded in the font: free use/copy/distribute; no sale, no modification'}
+          from fontTools.ttLib import TTFont
+          lic = next(n.toUnicode() for n in TTFont(font)['name'].names if n.nameID == 13 and n.platformID == 3)
+          (D / 'FONT_LICENSE.txt').write_text(lic, encoding='utf-8')
           (D / 'SOURCES.json').write_text(json.dumps(info, ensure_ascii=False, indent=2) + '\n', encoding='utf-8')
           PY
           git config user.name "github-actions[bot]"; git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
