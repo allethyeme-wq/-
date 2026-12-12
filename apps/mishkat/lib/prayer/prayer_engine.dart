@@ -2,7 +2,7 @@ import 'dart:convert';
 
 import 'package:adhan_dart/adhan_dart.dart' as a;
 import 'package:mishkat_quran/mishkat_quran.dart' show QuranData;
-import 'package:timezone/data/latest.dart' as tzdata;
+import 'package:timezone/data/latest_all.dart' as tzdata;
 import 'package:timezone/timezone.dart' as tz;
 
 /// The five obligatory prayers plus sunrise (shown in the table, never "next prayer").
