@@ -8,6 +8,9 @@ class AppPreferences {
 
   final SharedPreferences _prefs;
 
+  /// Underlying storage, shared with feature stores (e.g. the Quran reader).
+  SharedPreferences get raw => _prefs;
+
   static const String _kTheme = 'theme_id';
   static const String _kMotion = 'motion_level';
   static const String _kDecorative = 'decorative_effects';

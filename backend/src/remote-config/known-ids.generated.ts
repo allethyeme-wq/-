@@ -26,7 +26,10 @@ export const KNOWN_FEATURES: readonly string[] = [
   "naturalSounds",
   "mediaDownloads",
   "quizzes",
-  "prayerNotifications"
+  "prayerNotifications",
+  "reciterAlafasy",
+  "reciterSudais",
+  "reciterMasad"
 ];
 export const KNOWN_BUTTONS: readonly string[] = [
   "quran.tafsir",

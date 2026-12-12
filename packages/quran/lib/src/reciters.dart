@@ -19,6 +19,7 @@ class Reciter {
     required this.id,
     required this.nameAr,
     required this.source,
+    required this.featureId,
     this.everyAyahFolder,
     this.clips = const [],
     this.partialCoverage = false,
@@ -27,6 +28,9 @@ class Reciter {
   final String id;
   final String nameAr;
   final ReciterSource source;
+
+  /// Remote-config feature flag that enables/disables this reciter (admin dashboard).
+  final String featureId;
   final String? everyAyahFolder;
   final List<AudioClip> clips;
 
@@ -72,6 +76,7 @@ const String _nq = 'https://www.nourelquran.com/force_download.php?id=';
 
 const Reciter alafasy = Reciter(
   id: 'alafasy',
+  featureId: 'reciterAlafasy',
   nameAr: 'مشاري راشد العفاسي',
   source: ReciterSource.everyayah,
   everyAyahFolder: 'Alafasy_128kbps',
@@ -79,6 +84,7 @@ const Reciter alafasy = Reciter(
 
 const Reciter sudais = Reciter(
   id: 'sudais',
+  featureId: 'reciterSudais',
   nameAr: 'عبدالرحمن السديس',
   source: ReciterSource.everyayah,
   everyAyahFolder: 'Abdurrahmaan_As-Sudais_192kbps',
@@ -88,6 +94,7 @@ const Reciter sudais = Reciter(
 /// Track 7321 is an unmapped compilation (no ayah mapping) so it is not listed.
 const Reciter masad = Reciter(
   id: 'masad',
+  featureId: 'reciterMasad',
   nameAr: 'عبدالرحمن مسعد',
   source: ReciterSource.nourelquran,
   partialCoverage: true,

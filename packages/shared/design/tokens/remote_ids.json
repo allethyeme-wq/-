@@ -1,7 +1,7 @@
 {
   "version": 1,
   "sections": ["home", "quran", "adhkar", "namesOfAllah", "tasbih", "prayer", "learn", "poetry", "publishQuran", "mediaLibrary", "settings"],
-  "features": ["tafsir", "recitation", "repeatAyah", "bookmarks", "favorites", "shareImages", "videoCreation", "naturalSounds", "mediaDownloads", "quizzes", "prayerNotifications"],
+  "features": ["tafsir", "recitation", "repeatAyah", "bookmarks", "favorites", "shareImages", "videoCreation", "naturalSounds", "mediaDownloads", "quizzes", "prayerNotifications", "reciterAlafasy", "reciterSudais", "reciterMasad"],
   "buttons": [
     "quran.tafsir", "quran.play", "quran.favorite", "quran.bookmark", "quran.repeat",
     "adhkar.favorite", "adhkar.share", "tasbih.reset",

@@ -24,6 +24,10 @@ void main() {
     expect(recitersFor(88, 1).map((r) => r.id), ['alafasy', 'sudais', 'masad']);
   });
 
+  test('each reciter maps to its remote feature flag', () {
+    expect(allReciters.map((r) => r.featureId), ['reciterAlafasy', 'reciterSudais', 'reciterMasad']);
+  });
+
   test('Masad can be disabled remotely', () {
     expect(recitersFor(88, 1, disabledIds: {'masad'}).map((r) => r.id), ['alafasy', 'sudais']);
   });

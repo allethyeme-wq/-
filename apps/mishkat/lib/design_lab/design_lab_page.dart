@@ -1,6 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:mishkat_shared/mishkat_shared.dart';
 
+import 'package:shared_preferences/shared_preferences.dart';
+
+import '../quran/quran_tab.dart';
 import 'buttons_tab.dart';
 import 'motion_tab.dart';
 import 'themes_tab.dart';
@@ -9,7 +12,17 @@ import 'themes_tab.dart';
 /// (themes, buttons, icons, motion, navigation) on a real device. It is
 /// replaced by the real home screen in Phase 4.
 class DesignLabPage extends StatefulWidget {
-  const DesignLabPage({super.key, required this.theme, required this.motion});
+  const DesignLabPage({
+    super.key,
+    required this.theme,
+    required this.motion,
+    this.quranPrefs,
+    this.config,
+  });
+
+  /// Needed to open the Quran reader (settings storage) and its remote switches.
+  final SharedPreferences? quranPrefs;
+  final RemoteConfig? config;
 
   final ThemeController theme;
   final MotionSettings motion;
@@ -25,6 +38,7 @@ class _DesignLabPageState extends State<DesignLabPage> {
     LiquidNavItem(icon: MishkatIconId.themes, label: 'الثيمات'),
     LiquidNavItem(icon: MishkatIconId.favorite, label: 'الأزرار'),
     LiquidNavItem(icon: MishkatIconId.settings, label: 'الحركة'),
+    LiquidNavItem(icon: MishkatIconId.quran, label: 'المصحف'),
   ];
 
   @override
@@ -45,6 +59,7 @@ class _DesignLabPageState extends State<DesignLabPage> {
               ThemesTab(controller: widget.theme),
               const ButtonsTab(),
               MotionTab(settings: widget.motion),
+              _quranEntry(context),
             ],
           ),
         ),
@@ -58,6 +73,27 @@ class _DesignLabPageState extends State<DesignLabPage> {
             onChanged: (i) => setState(() => _tab = i),
           ),
         ),
+      ),
+    );
+  }
+
+  Widget _quranEntry(BuildContext context) {
+    final prefs = widget.quranPrefs;
+    return Center(
+      child: FilledButton.icon(
+        key: const ValueKey('open-quran'),
+        icon: const Icon(Icons.menu_book_outlined),
+        label: const Text('فتح المصحف الشريف'),
+        onPressed: prefs == null
+            ? null
+            : () => Navigator.of(context).push<void>(
+                  MaterialPageRoute<void>(
+                    builder: (_) => Directionality(
+                      textDirection: TextDirection.rtl,
+                      child: QuranTab(prefs: prefs, config: widget.config ?? RemoteConfig.defaults()),
+                    ),
+                  ),
+                ),
       ),
     );
   }

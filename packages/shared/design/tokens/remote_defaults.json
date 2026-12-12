@@ -9,7 +9,8 @@
   "features": {
     "tafsir": true, "recitation": true, "repeatAyah": true, "bookmarks": true, "favorites": true,
     "shareImages": true, "videoCreation": true, "naturalSounds": true, "mediaDownloads": true,
-    "quizzes": true, "prayerNotifications": true
+    "quizzes": true, "prayerNotifications": true,
+    "reciterAlafasy": true, "reciterSudais": true, "reciterMasad": true
   },
   "buttons": {
     "quran.tafsir": { "visible": true }, "quran.play": { "visible": true }, "quran.favorite": { "visible": true },

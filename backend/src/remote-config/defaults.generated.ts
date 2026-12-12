@@ -50,7 +50,10 @@ export const REMOTE_DEFAULTS = {
     "naturalSounds": true,
     "mediaDownloads": true,
     "quizzes": true,
-    "prayerNotifications": true
+    "prayerNotifications": true,
+    "reciterAlafasy": true,
+    "reciterSudais": true,
+    "reciterMasad": true
   },
   "buttons": {
     "quran.tafsir": {

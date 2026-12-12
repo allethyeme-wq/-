@@ -16,6 +16,9 @@ const Map<String, String> kSectionLabels = <String, String>{
 const Map<String, String> kFeatureLabels = <String, String>{
   'tafsir': 'التفسير',
   'recitation': 'التلاوة',
+  'reciterAlafasy': 'قارئ: مشاري العفاسي',
+  'reciterSudais': 'قارئ: عبدالرحمن السديس',
+  'reciterMasad': 'قارئ: عبدالرحمن مسعد (استثناء)',
   'repeatAyah': 'تكرار الآية',
   'bookmarks': 'العلامات المرجعية',
   'favorites': 'المفضلة',

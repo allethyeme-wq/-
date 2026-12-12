@@ -89,7 +89,12 @@ class _MishkatAppState extends State<MishkatApp> with WidgetsBindingObserver {
             remoteOverridesMs: _remote?.motionOverrides ?? const <String, int>{},
             child: _remote == null ? child! : RemoteOverlay(controller: _remote!, child: child!),
           ),
-          home: DesignLabPage(theme: _theme, motion: _motion),
+          home: DesignLabPage(
+            theme: _theme,
+            motion: _motion,
+            quranPrefs: widget.preferences.raw,
+            config: _remote?.config,
+          ),
         );
       },
     );
