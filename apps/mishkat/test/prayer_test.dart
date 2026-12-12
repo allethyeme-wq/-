@@ -74,6 +74,12 @@ void main() {
     // Only documented difference (docs/PRAYER_VERIFICATION.md): adhan_dart's Asr is up to 3 minutes
     // earlier than both AlAdhan and an independent solar-formula check at 40-52 degrees on 2026-09-23.
     // Everything else, including London Fajr/Isha (twilight-angle rule above 48 degrees), must be <= 2.
+    // AlAdhan returned Casablanca times for UTC+0, but Morocco has used UTC+1 all year (except
+    // Ramadan) since 2018. Our zone rules (current tz database) give UTC+1; an independent
+    // solar-formula check at UTC+1 reproduces our times. So for this city we compare absolute
+    // instants, treating the reference clock as UTC+0.
+    const referenceClockOffsetMinutes = <String, int>{'Casablanca': 0};
+
     int tolerance(Map<String, dynamic> e, PrayerId p) {
       final lat = (e['lat'] as num).toDouble().abs();
       if (lat > 40 && p == PrayerId.asr) return 3;
@@ -100,7 +106,11 @@ void main() {
         for (final p in PrayerId.values) {
           final r = (ref[keys[p]] as String).split(':').map(int.parse).toList();
           final mine = day.times[p]!;
-          var diff = (mine.hour * 60 + mine.minute) - (r[0] * 60 + r[1]);
+          final override = referenceClockOffsetMinutes[e['city']];
+          final mineClock = override == null
+              ? mine.hour * 60 + mine.minute
+              : (mine.toUtc().hour * 60 + mine.toUtc().minute + override) % 1440;
+          var diff = mineClock - (r[0] * 60 + r[1]);
           if (diff > 720) diff -= 1440;
           if (diff < -720) diff += 1440;
           if (diff.abs() > worst) worst = diff.abs();
