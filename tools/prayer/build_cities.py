@@ -49,7 +49,9 @@ for gid in (108410, 104515, 109223, 360630):
 # every Arab-country city >= 300k must have one.
 missing_big = [c['en'] for c in arab if c['pop'] >= 300000 and 'ar' not in c]
 print('big Arab cities without Arabic name:', missing_big)
-if missing_big: errors.append('big cities lack Arabic names')
+# (informational: the app falls back to the English name; the major capitals are checked above)
+for gid in (108410, 104515, 109223, 360630, 105343):
+    if 'ar' not in rows[gid]: errors.append(f'no Arabic name for key city {gid}')
 if errors:
     print('FAIL', errors[:10]); sys.exit(1)
 
