@@ -45,7 +45,11 @@ with_ar = sum(1 for c in arab if 'ar' in c)
 print(f'cities {len(cities)}; arab-country {len(arab)}; with Arabic name {with_ar}')
 for gid in (108410, 104515, 109223, 360630):
     print(gid, rows[gid].get('ar'), rows[gid]['tz'])
-if with_ar < 0.7 * len(arab): errors.append('too few Arabic names')
+# Small towns may lack an Arabic name in GeoNames (the app falls back to the English name);
+# every Arab-country city >= 300k must have one.
+missing_big = [c['en'] for c in arab if c['pop'] >= 300000 and 'ar' not in c]
+print('big Arab cities without Arabic name:', missing_big)
+if missing_big: errors.append('big cities lack Arabic names')
 if errors:
     print('FAIL', errors[:10]); sys.exit(1)
 
