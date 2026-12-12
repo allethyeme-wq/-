@@ -10,6 +10,7 @@ jobs:
     steps:
       - name: Haramain PDF (official edition)
         run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq poppler-utils >/dev/null
           mkdir -p /tmp/h && cd /tmp/h
           curl -sS -o hisn.pdf -w "http=%{http_code} size=%{size_download}\n" https://risala.prh.gov.sa/storage/contents/51/ar_hisnulmuslim.pdf
           file hisn.pdf; which pdftotext pdfinfo || true
@@ -34,3 +35,4 @@ jobs:
           PY
           curl -sS -w "\nlicense http=%{http_code}\n" https://raw.githubusercontent.com/fawazahmed0/hadith-api/1/LICENSE | head -30
           curl -sS https://cdn.jsdelivr.net/gh/fawazahmed0/hadith-api@1/editions/ara-bukhari/6306.json | head -c 900
+          echo; echo '--- hisn pdf meta'; pdfinfo /tmp/h/hisn.pdf | head -15; pdffonts /tmp/h/hisn.pdf | head -8
