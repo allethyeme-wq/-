@@ -1,0 +1,22 @@
+name: Verify adhkar source
+# Read-only: checks a candidate adhkar dataset (licence, structure, tashkeel, source/count presence,
+# letter-level match against the official Haramain edition and Tanzil). Commits nothing.
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: sudo apt-get update -qq && sudo apt-get install -y -qq poppler-utils >/dev/null
+      - name: Get inputs
+        run: |
+          mkdir -p /tmp/v && cd /tmp/v
+          git clone --depth 1 https://github.com/Seen-Arabic/Morning-And-Evening-Adhkar-DB seen
+          curl -fsSL -o hisn.pdf https://risala.prh.gov.sa/storage/contents/51/ar_hisnulmuslim.pdf
+          pdftotext -enc UTF-8 hisn.pdf hisn.txt
+          git -C seen log -1 --format='commit %H %cd'
+      - name: Report
+        run: python3 tools/adhkar/verify_seen.py /tmp/v/seen /tmp/v/hisn.txt packages/quran/assets/data/quran-uthmani.txt
