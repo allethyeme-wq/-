@@ -106,7 +106,8 @@ void main() {
         for (final p in PrayerId.values) {
           final r = (ref[keys[p]] as String).split(':').map(int.parse).toList();
           final mine = day.times[p]!;
-          final override = referenceClockOffsetMinutes[e['city']];
+          // AlAdhan used UTC+1 on 21 June (old summer-time rule) and UTC+0 on the other dates.
+          final override = e['date'] == '2026-06-21' ? null : referenceClockOffsetMinutes[e['city']];
           final mineClock = override == null
               ? mine.hour * 60 + mine.minute
               : (mine.toUtc().hour * 60 + mine.toUtc().minute + override) % 1440;
