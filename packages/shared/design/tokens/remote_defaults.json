@@ -1,8 +1,8 @@
 {
   "schema": 1,
   "sections": {
-    "home": { "enabled": true }, "quran": { "enabled": true }, "adhkar": { "enabled": true },
-    "namesOfAllah": { "enabled": true }, "tasbih": { "enabled": true }, "prayer": { "enabled": true },
+    "home": { "enabled": true }, "quran": { "enabled": true }, "adhkar": { "enabled": false },
+    "namesOfAllah": { "enabled": false }, "tasbih": { "enabled": true }, "prayer": { "enabled": true },
     "learn": { "enabled": true }, "poetry": { "enabled": true }, "publishQuran": { "enabled": true },
     "mediaLibrary": { "enabled": true }, "settings": { "enabled": true }
   },

@@ -12,10 +12,10 @@ export const REMOTE_DEFAULTS = {
       "enabled": true
     },
     "adhkar": {
-      "enabled": true
+      "enabled": false
     },
     "namesOfAllah": {
-      "enabled": true
+      "enabled": false
     },
     "tasbih": {
       "enabled": true
