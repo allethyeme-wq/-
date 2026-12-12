@@ -1,0 +1,17 @@
+{
+  "retrievedAt": "2026-12-12T18:28:35Z",
+  "source": "https://download.geonames.org/export/dump/ (cities15000.zip, alternateNamesV2.zip)",
+  "license": "CC BY 4.0 - credit GeoNames (geonames.org)",
+  "selection": "population >= 100000, or any city >= 15000 in Arab League countries",
+  "columns": [
+    "geonameId",
+    "nameAr",
+    "nameEn",
+    "country",
+    "lat",
+    "lng",
+    "ianaTimezone"
+  ],
+  "count": 7522,
+  "sha256": "98123ba8206c395113d6c607401cf613370c9ccf6713fc27639f1f6851b06996"
+}

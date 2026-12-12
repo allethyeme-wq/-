@@ -1,0 +1,958 @@
+{
+ "source": "https://aladhan.com/prayer-times-api (AlAdhan / Islamic Network) - independent reference for verification only",
+ "retrievedAt": "2026-12-12T18:28:59Z",
+ "entries": [
+  {
+   "city": "Riyadh",
+   "lat": 24.7136,
+   "lng": 46.6753,
+   "tz": "Asia/Riyadh",
+   "date": "2026-06-21",
+   "aladhanMethod": 4,
+   "school": 0,
+   "timings": {
+    "Fajr": "03:33",
+    "Sunrise": "05:05",
+    "Dhuhr": "11:55",
+    "Asr": "15:16",
+    "Maghrib": "18:45",
+    "Isha": "20:15"
+   }
+  },
+  {
+   "city": "Riyadh",
+   "lat": 24.7136,
+   "lng": 46.6753,
+   "tz": "Asia/Riyadh",
+   "date": "2026-06-21",
+   "aladhanMethod": 3,
+   "school": 0,
+   "timings": {
+    "Fajr": "03:36",
+    "Sunrise": "05:05",
+    "Dhuhr": "11:55",
+    "Asr": "15:16",
+    "Maghrib": "18:45",
+    "Isha": "20:09"
+   }
+  },
+  {
+   "city": "Riyadh",
+   "lat": 24.7136,
+   "lng": 46.6753,
+   "tz": "Asia/Riyadh",
+   "date": "2026-09-23",
+   "aladhanMethod": 4,
+   "school": 0,
+   "timings": {
+    "Fajr": "04:24",
+    "Sunrise": "05:42",
+    "Dhuhr": "11:46",
+    "Asr": "15:12",
+    "Maghrib": "17:49",
+    "Isha": "19:19"
+   }
+  },
+  {
+   "city": "Riyadh",
+   "lat": 24.7136,
+   "lng": 46.6753,
+   "tz": "Asia/Riyadh",
+   "date": "2026-09-23",
+   "aladhanMethod": 3,
+   "school": 0,
+   "timings": {
+    "Fajr": "04:26",
+    "Sunrise": "05:42",
+    "Dhuhr": "11:46",
+    "Asr": "15:12",
+    "Maghrib": "17:49",
+    "Isha": "19:00"
+   }
+  },
+  {
+   "city": "Riyadh",
+   "lat": 24.7136,
+   "lng": 46.6753,
+   "tz": "Asia/Riyadh",
+   "date": "2026-12-12",
+   "aladhanMethod": 4,
+   "school": 0,
+   "timings": {
+    "Fajr": "05:04",
+    "Sunrise": "06:28",
+    "Dhuhr": "11:47",
+    "Asr": "14:46",
+    "Maghrib": "17:06",
+    "Isha": "18:36"
+   }
+  },
+  {
+   "city": "Riyadh",
+   "lat": 24.7136,
+   "lng": 46.6753,
+   "tz": "Asia/Riyadh",
+   "date": "2026-12-12",
+   "aladhanMethod": 3,
+   "school": 0,
+   "timings": {
+    "Fajr": "05:07",
+    "Sunrise": "06:28",
+    "Dhuhr": "11:47",
+    "Asr": "14:46",
+    "Maghrib": "17:06",
+    "Isha": "18:22"
+   }
+  },
+  {
+   "city": "Riyadh",
+   "lat": 24.7136,
+   "lng": 46.6753,
+   "tz": "Asia/Riyadh",
+   "date": "2026-12-21",
+   "aladhanMethod": 4,
+   "school": 0,
+   "timings": {
+    "Fajr": "05:09",
+    "Sunrise": "06:33",
+    "Dhuhr": "11:51",
+    "Asr": "14:50",
+    "Maghrib": "17:09",
+    "Isha": "18:39"
+   }
+  },
+  {
+   "city": "Riyadh",
+   "lat": 24.7136,
+   "lng": 46.6753,
+   "tz": "Asia/Riyadh",
+   "date": "2026-12-21",
+   "aladhanMethod": 3,
+   "school": 0,
+   "timings": {
+    "Fajr": "05:12",
+    "Sunrise": "06:33",
+    "Dhuhr": "11:51",
+    "Asr": "14:50",
+    "Maghrib": "17:09",
+    "Isha": "18:26"
+   }
+  },
+  {
+   "city": "Makkah",
+   "lat": 21.3891,
+   "lng": 39.8579,
+   "tz": "Asia/Riyadh",
+   "date": "2026-06-21",
+   "aladhanMethod": 4,
+   "school": 0,
+   "timings": {
+    "Fajr": "04:11",
+    "Sunrise": "05:39",
+    "Dhuhr": "12:22",
+    "Asr": "15:42",
+    "Maghrib": "19:05",
+    "Isha": "20:35"
+   }
+  },
+  {
+   "city": "Makkah",
+   "lat": 21.3891,
+   "lng": 39.8579,
+   "tz": "Asia/Riyadh",
+   "date": "2026-09-23",
+   "aladhanMethod": 4,
+   "school": 0,
+   "timings": {
+    "Fajr": "04:53",
+    "Sunrise": "06:10",
+    "Dhuhr": "12:13",
+    "Asr": "15:38",
+    "Maghrib": "18:16",
+    "Isha": "19:46"
+   }
+  },
+  {
+   "city": "Makkah",
+   "lat": 21.3891,
+   "lng": 39.8579,
+   "tz": "Asia/Riyadh",
+   "date": "2026-12-12",
+   "aladhanMethod": 4,
+   "school": 0,
+   "timings": {
+    "Fajr": "05:27",
+    "Sunrise": "06:49",
+    "Dhuhr": "12:14",
+    "Asr": "15:19",
+    "Maghrib": "17:40",
+    "Isha": "19:10"
+   }
+  },
+  {
+   "city": "Makkah",
+   "lat": 21.3891,
+   "lng": 39.8579,
+   "tz": "Asia/Riyadh",
+   "date": "2026-12-21",
+   "aladhanMethod": 4,
+   "school": 0,
+   "timings": {
+    "Fajr": "05:32",
+    "Sunrise": "06:54",
+    "Dhuhr": "12:19",
+    "Asr": "15:23",
+    "Maghrib": "17:44",
+    "Isha": "19:14"
+   }
+  },
+  {
+   "city": "Madinah",
+   "lat": 24.4709,
+   "lng": 39.6122,
+   "tz": "Asia/Riyadh",
+   "date": "2026-06-21",
+   "aladhanMethod": 4,
+   "school": 0,
+   "timings": {
+    "Fajr": "04:02",
+    "Sunrise": "05:34",
+    "Dhuhr": "12:23",
+    "Asr": "15:44",
+    "Maghrib": "19:13",
+    "Isha": "20:43"
+   }
+  },
+  {
+   "city": "Madinah",
+   "lat": 24.4709,
+   "lng": 39.6122,
+   "tz": "Asia/Riyadh",
+   "date": "2026-09-23",
+   "aladhanMethod": 4,
+   "school": 0,
+   "timings": {
+    "Fajr": "04:52",
+    "Sunrise": "06:10",
+    "Dhuhr": "12:14",
+    "Asr": "15:41",
+    "Maghrib": "18:17",
+    "Isha": "19:47"
+   }
+  },
+  {
+   "city": "Madinah",
+   "lat": 24.4709,
+   "lng": 39.6122,
+   "tz": "Asia/Riyadh",
+   "date": "2026-12-12",
+   "aladhanMethod": 4,
+   "school": 0,
+   "timings": {
+    "Fajr": "05:32",
+    "Sunrise": "06:56",
+    "Dhuhr": "12:15",
+    "Asr": "15:15",
+    "Maghrib": "17:35",
+    "Isha": "19:05"
+   }
+  },
+  {
+   "city": "Madinah",
+   "lat": 24.4709,
+   "lng": 39.6122,
+   "tz": "Asia/Riyadh",
+   "date": "2026-12-21",
+   "aladhanMethod": 4,
+   "school": 0,
+   "timings": {
+    "Fajr": "05:37",
+    "Sunrise": "07:01",
+    "Dhuhr": "12:20",
+    "Asr": "15:18",
+    "Maghrib": "17:38",
+    "Isha": "19:08"
+   }
+  },
+  {
+   "city": "Cairo",
+   "lat": 30.0444,
+   "lng": 31.2357,
+   "tz": "Africa/Cairo",
+   "date": "2026-06-21",
+   "aladhanMethod": 5,
+   "school": 0,
+   "timings": {
+    "Fajr": "04:08",
+    "Sunrise": "05:54",
+    "Dhuhr": "12:57",
+    "Asr": "16:32",
+    "Maghrib": "19:59",
+    "Isha": "21:33"
+   }
+  },
+  {
+   "city": "Cairo",
+   "lat": 30.0444,
+   "lng": 31.2357,
+   "tz": "Africa/Cairo",
+   "date": "2026-09-23",
+   "aladhanMethod": 5,
+   "school": 0,
+   "timings": {
+    "Fajr": "05:17",
+    "Sunrise": "06:44",
+    "Dhuhr": "12:47",
+    "Asr": "16:15",
+    "Maghrib": "18:51",
+    "Isha": "20:08"
+   }
+  },
+  {
+   "city": "Cairo",
+   "lat": 30.0444,
+   "lng": 31.2357,
+   "tz": "Africa/Cairo",
+   "date": "2026-12-12",
+   "aladhanMethod": 5,
+   "school": 0,
+   "timings": {
+    "Fajr": "05:09",
+    "Sunrise": "06:41",
+    "Dhuhr": "11:49",
+    "Asr": "14:38",
+    "Maghrib": "16:56",
+    "Isha": "18:19"
+   }
+  },
+  {
+   "city": "Cairo",
+   "lat": 30.0444,
+   "lng": 31.2357,
+   "tz": "Africa/Cairo",
+   "date": "2026-12-21",
+   "aladhanMethod": 5,
+   "school": 0,
+   "timings": {
+    "Fajr": "05:14",
+    "Sunrise": "06:47",
+    "Dhuhr": "11:53",
+    "Asr": "14:41",
+    "Maghrib": "16:59",
+    "Isha": "18:23"
+   }
+  },
+  {
+   "city": "Karachi",
+   "lat": 24.8607,
+   "lng": 67.0011,
+   "tz": "Asia/Karachi",
+   "date": "2026-06-21",
+   "aladhanMethod": 1,
+   "school": 0,
+   "timings": {
+    "Fajr": "04:14",
+    "Sunrise": "05:43",
+    "Dhuhr": "12:34",
+    "Asr": "15:55",
+    "Maghrib": "19:24",
+    "Isha": "20:53"
+   }
+  },
+  {
+   "city": "Karachi",
+   "lat": 24.8607,
+   "lng": 67.0011,
+   "tz": "Asia/Karachi",
+   "date": "2026-06-21",
+   "aladhanMethod": 1,
+   "school": 1,
+   "timings": {
+    "Fajr": "04:14",
+    "Sunrise": "05:43",
+    "Dhuhr": "12:34",
+    "Asr": "17:16",
+    "Maghrib": "19:24",
+    "Isha": "20:53"
+   }
+  },
+  {
+   "city": "Karachi",
+   "lat": 24.8607,
+   "lng": 67.0011,
+   "tz": "Asia/Karachi",
+   "date": "2026-09-23",
+   "aladhanMethod": 1,
+   "school": 0,
+   "timings": {
+    "Fajr": "05:05",
+    "Sunrise": "06:21",
+    "Dhuhr": "12:24",
+    "Asr": "15:51",
+    "Maghrib": "18:28",
+    "Isha": "19:44"
+   }
+  },
+  {
+   "city": "Karachi",
+   "lat": 24.8607,
+   "lng": 67.0011,
+   "tz": "Asia/Karachi",
+   "date": "2026-09-23",
+   "aladhanMethod": 1,
+   "school": 1,
+   "timings": {
+    "Fajr": "05:05",
+    "Sunrise": "06:21",
+    "Dhuhr": "12:24",
+    "Asr": "16:47",
+    "Maghrib": "18:28",
+    "Isha": "19:44"
+   }
+  },
+  {
+   "city": "Karachi",
+   "lat": 24.8607,
+   "lng": 67.0011,
+   "tz": "Asia/Karachi",
+   "date": "2026-12-12",
+   "aladhanMethod": 1,
+   "school": 0,
+   "timings": {
+    "Fajr": "05:46",
+    "Sunrise": "07:07",
+    "Dhuhr": "12:26",
+    "Asr": "15:25",
+    "Maghrib": "17:44",
+    "Isha": "19:05"
+   }
+  },
+  {
+   "city": "Karachi",
+   "lat": 24.8607,
+   "lng": 67.0011,
+   "tz": "Asia/Karachi",
+   "date": "2026-12-12",
+   "aladhanMethod": 1,
+   "school": 1,
+   "timings": {
+    "Fajr": "05:46",
+    "Sunrise": "07:07",
+    "Dhuhr": "12:26",
+    "Asr": "16:08",
+    "Maghrib": "17:44",
+    "Isha": "19:05"
+   }
+  },
+  {
+   "city": "Karachi",
+   "lat": 24.8607,
+   "lng": 67.0011,
+   "tz": "Asia/Karachi",
+   "date": "2026-12-21",
+   "aladhanMethod": 1,
+   "school": 0,
+   "timings": {
+    "Fajr": "05:51",
+    "Sunrise": "07:12",
+    "Dhuhr": "12:30",
+    "Asr": "15:28",
+    "Maghrib": "17:48",
+    "Isha": "19:09"
+   }
+  },
+  {
+   "city": "Karachi",
+   "lat": 24.8607,
+   "lng": 67.0011,
+   "tz": "Asia/Karachi",
+   "date": "2026-12-21",
+   "aladhanMethod": 1,
+   "school": 1,
+   "timings": {
+    "Fajr": "05:51",
+    "Sunrise": "07:12",
+    "Dhuhr": "12:30",
+    "Asr": "16:12",
+    "Maghrib": "17:48",
+    "Isha": "19:09"
+   }
+  },
+  {
+   "city": "Dubai",
+   "lat": 25.2048,
+   "lng": 55.2708,
+   "tz": "Asia/Dubai",
+   "date": "2026-06-21",
+   "aladhanMethod": 3,
+   "school": 0,
+   "timings": {
+    "Fajr": "04:00",
+    "Sunrise": "05:29",
+    "Dhuhr": "12:21",
+    "Asr": "15:43",
+    "Maghrib": "19:12",
+    "Isha": "20:36"
+   }
+  },
+  {
+   "city": "Dubai",
+   "lat": 25.2048,
+   "lng": 55.2708,
+   "tz": "Asia/Dubai",
+   "date": "2026-09-23",
+   "aladhanMethod": 3,
+   "school": 0,
+   "timings": {
+    "Fajr": "04:52",
+    "Sunrise": "06:08",
+    "Dhuhr": "12:11",
+    "Asr": "15:38",
+    "Maghrib": "18:14",
+    "Isha": "19:26"
+   }
+  },
+  {
+   "city": "Dubai",
+   "lat": 25.2048,
+   "lng": 55.2708,
+   "tz": "Asia/Dubai",
+   "date": "2026-12-12",
+   "aladhanMethod": 3,
+   "school": 0,
+   "timings": {
+    "Fajr": "05:33",
+    "Sunrise": "06:55",
+    "Dhuhr": "12:13",
+    "Asr": "15:11",
+    "Maghrib": "17:30",
+    "Isha": "18:47"
+   }
+  },
+  {
+   "city": "Dubai",
+   "lat": 25.2048,
+   "lng": 55.2708,
+   "tz": "Asia/Dubai",
+   "date": "2026-12-21",
+   "aladhanMethod": 3,
+   "school": 0,
+   "timings": {
+    "Fajr": "05:38",
+    "Sunrise": "07:00",
+    "Dhuhr": "12:17",
+    "Asr": "15:14",
+    "Maghrib": "17:34",
+    "Isha": "18:51"
+   }
+  },
+  {
+   "city": "Jakarta",
+   "lat": -6.2088,
+   "lng": 106.8456,
+   "tz": "Asia/Jakarta",
+   "date": "2026-06-21",
+   "aladhanMethod": 3,
+   "school": 0,
+   "timings": {
+    "Fajr": "04:46",
+    "Sunrise": "06:01",
+    "Dhuhr": "11:54",
+    "Asr": "15:16",
+    "Maghrib": "17:47",
+    "Isha": "18:58"
+   }
+  },
+  {
+   "city": "Jakarta",
+   "lat": -6.2088,
+   "lng": 106.8456,
+   "tz": "Asia/Jakarta",
+   "date": "2026-09-23",
+   "aladhanMethod": 3,
+   "school": 0,
+   "timings": {
+    "Fajr": "04:33",
+    "Sunrise": "05:42",
+    "Dhuhr": "11:45",
+    "Asr": "14:55",
+    "Maghrib": "17:48",
+    "Isha": "18:53"
+   }
+  },
+  {
+   "city": "Jakarta",
+   "lat": -6.2088,
+   "lng": 106.8456,
+   "tz": "Asia/Jakarta",
+   "date": "2026-12-12",
+   "aladhanMethod": 3,
+   "school": 0,
+   "timings": {
+    "Fajr": "04:16",
+    "Sunrise": "05:32",
+    "Dhuhr": "11:46",
+    "Asr": "15:13",
+    "Maghrib": "18:01",
+    "Isha": "19:12"
+   }
+  },
+  {
+   "city": "Jakarta",
+   "lat": -6.2088,
+   "lng": 106.8456,
+   "tz": "Asia/Jakarta",
+   "date": "2026-12-21",
+   "aladhanMethod": 3,
+   "school": 0,
+   "timings": {
+    "Fajr": "04:20",
+    "Sunrise": "05:36",
+    "Dhuhr": "11:51",
+    "Asr": "15:18",
+    "Maghrib": "18:05",
+    "Isha": "19:17"
+   }
+  },
+  {
+   "city": "Casablanca",
+   "lat": 33.5731,
+   "lng": -7.5898,
+   "tz": "Africa/Casablanca",
+   "date": "2026-06-21",
+   "aladhanMethod": 3,
+   "school": 0,
+   "timings": {
+    "Fajr": "04:37",
+    "Sunrise": "06:21",
+    "Dhuhr": "13:32",
+    "Asr": "17:16",
+    "Maghrib": "20:44",
+    "Isha": "22:21"
+   }
+  },
+  {
+   "city": "Casablanca",
+   "lat": 33.5731,
+   "lng": -7.5898,
+   "tz": "Africa/Casablanca",
+   "date": "2026-09-23",
+   "aladhanMethod": 3,
+   "school": 0,
+   "timings": {
+    "Fajr": "04:56",
+    "Sunrise": "06:19",
+    "Dhuhr": "12:23",
+    "Asr": "15:50",
+    "Maghrib": "18:26",
+    "Isha": "19:44"
+   }
+  },
+  {
+   "city": "Casablanca",
+   "lat": 33.5731,
+   "lng": -7.5898,
+   "tz": "Africa/Casablanca",
+   "date": "2026-12-12",
+   "aladhanMethod": 3,
+   "school": 0,
+   "timings": {
+    "Fajr": "05:56",
+    "Sunrise": "07:25",
+    "Dhuhr": "12:24",
+    "Asr": "15:05",
+    "Maghrib": "17:23",
+    "Isha": "18:47"
+   }
+  },
+  {
+   "city": "Casablanca",
+   "lat": 33.5731,
+   "lng": -7.5898,
+   "tz": "Africa/Casablanca",
+   "date": "2026-12-21",
+   "aladhanMethod": 3,
+   "school": 0,
+   "timings": {
+    "Fajr": "06:02",
+    "Sunrise": "07:31",
+    "Dhuhr": "12:28",
+    "Asr": "15:08",
+    "Maghrib": "17:26",
+    "Isha": "18:50"
+   }
+  },
+  {
+   "city": "Sydney",
+   "lat": -33.8688,
+   "lng": 151.2093,
+   "tz": "Australia/Sydney",
+   "date": "2026-06-21",
+   "aladhanMethod": 3,
+   "school": 0,
+   "timings": {
+    "Fajr": "05:30",
+    "Sunrise": "07:00",
+    "Dhuhr": "11:57",
+    "Asr": "14:36",
+    "Maghrib": "16:54",
+    "Isha": "18:18"
+   }
+  },
+  {
+   "city": "Sydney",
+   "lat": -33.8688,
+   "lng": 151.2093,
+   "tz": "Australia/Sydney",
+   "date": "2026-09-23",
+   "aladhanMethod": 3,
+   "school": 0,
+   "timings": {
+    "Fajr": "04:21",
+    "Sunrise": "05:44",
+    "Dhuhr": "11:48",
+    "Asr": "15:14",
+    "Maghrib": "17:52",
+    "Isha": "19:10"
+   }
+  },
+  {
+   "city": "Sydney",
+   "lat": -33.8688,
+   "lng": 151.2093,
+   "tz": "Australia/Sydney",
+   "date": "2026-12-12",
+   "aladhanMethod": 3,
+   "school": 0,
+   "timings": {
+    "Fajr": "03:54",
+    "Sunrise": "05:38",
+    "Dhuhr": "12:49",
+    "Asr": "16:33",
+    "Maghrib": "20:00",
+    "Isha": "21:37"
+   }
+  },
+  {
+   "city": "Sydney",
+   "lat": -33.8688,
+   "lng": 151.2093,
+   "tz": "Australia/Sydney",
+   "date": "2026-12-21",
+   "aladhanMethod": 3,
+   "school": 0,
+   "timings": {
+    "Fajr": "03:56",
+    "Sunrise": "05:41",
+    "Dhuhr": "12:53",
+    "Asr": "16:38",
+    "Maghrib": "20:05",
+    "Isha": "21:43"
+   }
+  },
+  {
+   "city": "NewYork",
+   "lat": 40.7128,
+   "lng": -74.006,
+   "tz": "America/New_York",
+   "date": "2026-06-21",
+   "aladhanMethod": 2,
+   "school": 0,
+   "timings": {
+    "Fajr": "03:45",
+    "Sunrise": "05:25",
+    "Dhuhr": "12:58",
+    "Asr": "16:58",
+    "Maghrib": "20:31",
+    "Isha": "22:11"
+   }
+  },
+  {
+   "city": "NewYork",
+   "lat": 40.7128,
+   "lng": -74.006,
+   "tz": "America/New_York",
+   "date": "2026-09-23",
+   "aladhanMethod": 2,
+   "school": 0,
+   "timings": {
+    "Fajr": "05:29",
+    "Sunrise": "06:45",
+    "Dhuhr": "12:48",
+    "Asr": "16:14",
+    "Maghrib": "18:51",
+    "Isha": "20:07"
+   }
+  },
+  {
+   "city": "NewYork",
+   "lat": 40.7128,
+   "lng": -74.006,
+   "tz": "America/New_York",
+   "date": "2026-12-12",
+   "aladhanMethod": 2,
+   "school": 0,
+   "timings": {
+    "Fajr": "05:49",
+    "Sunrise": "07:11",
+    "Dhuhr": "11:50",
+    "Asr": "14:11",
+    "Maghrib": "16:29",
+    "Isha": "17:51"
+   }
+  },
+  {
+   "city": "NewYork",
+   "lat": 40.7128,
+   "lng": -74.006,
+   "tz": "America/New_York",
+   "date": "2026-12-21",
+   "aladhanMethod": 2,
+   "school": 0,
+   "timings": {
+    "Fajr": "05:54",
+    "Sunrise": "07:17",
+    "Dhuhr": "11:54",
+    "Asr": "14:14",
+    "Maghrib": "16:32",
+    "Isha": "17:54"
+   }
+  },
+  {
+   "city": "Toronto",
+   "lat": 43.6532,
+   "lng": -79.3832,
+   "tz": "America/Toronto",
+   "date": "2026-09-23",
+   "aladhanMethod": 2,
+   "school": 0,
+   "timings": {
+    "Fajr": "05:47",
+    "Sunrise": "07:06",
+    "Dhuhr": "13:10",
+    "Asr": "16:34",
+    "Maghrib": "19:13",
+    "Isha": "20:32"
+   }
+  },
+  {
+   "city": "Toronto",
+   "lat": 43.6532,
+   "lng": -79.3832,
+   "tz": "America/Toronto",
+   "date": "2026-12-12",
+   "aladhanMethod": 2,
+   "school": 0,
+   "timings": {
+    "Fajr": "06:15",
+    "Sunrise": "07:42",
+    "Dhuhr": "12:11",
+    "Asr": "14:23",
+    "Maghrib": "16:41",
+    "Isha": "18:07"
+   }
+  },
+  {
+   "city": "London",
+   "lat": 51.5074,
+   "lng": -0.1278,
+   "tz": "Europe/London",
+   "date": "2026-09-23",
+   "aladhanMethod": 3,
+   "school": 0,
+   "timings": {
+    "Fajr": "04:54",
+    "Sunrise": "06:48",
+    "Dhuhr": "12:53",
+    "Asr": "16:11",
+    "Maghrib": "18:57",
+    "Isha": "20:43"
+   }
+  },
+  {
+   "city": "London",
+   "lat": 51.5074,
+   "lng": -0.1278,
+   "tz": "Europe/London",
+   "date": "2026-12-12",
+   "aladhanMethod": 3,
+   "school": 0,
+   "timings": {
+    "Fajr": "05:53",
+    "Sunrise": "07:57",
+    "Dhuhr": "11:54",
+    "Asr": "13:36",
+    "Maghrib": "15:51",
+    "Isha": "17:48"
+   }
+  },
+  {
+   "city": "Istanbul",
+   "lat": 41.0082,
+   "lng": 28.9784,
+   "tz": "Europe/Istanbul",
+   "date": "2026-06-21",
+   "aladhanMethod": 3,
+   "school": 0,
+   "timings": {
+    "Fajr": "03:24",
+    "Sunrise": "05:32",
+    "Dhuhr": "13:06",
+    "Asr": "17:07",
+    "Maghrib": "20:40",
+    "Isha": "22:38"
+   }
+  },
+  {
+   "city": "Istanbul",
+   "lat": 41.0082,
+   "lng": 28.9784,
+   "tz": "Europe/Istanbul",
+   "date": "2026-09-23",
+   "aladhanMethod": 3,
+   "school": 0,
+   "timings": {
+    "Fajr": "05:20",
+    "Sunrise": "06:52",
+    "Dhuhr": "12:56",
+    "Asr": "16:22",
+    "Maghrib": "19:00",
+    "Isha": "20:27"
+   }
+  },
+  {
+   "city": "Istanbul",
+   "lat": 41.0082,
+   "lng": 28.9784,
+   "tz": "Europe/Istanbul",
+   "date": "2026-12-12",
+   "aladhanMethod": 3,
+   "school": 0,
+   "timings": {
+    "Fajr": "06:40",
+    "Sunrise": "08:19",
+    "Dhuhr": "12:58",
+    "Asr": "15:18",
+    "Maghrib": "17:36",
+    "Isha": "19:09"
+   }
+  },
+  {
+   "city": "Istanbul",
+   "lat": 41.0082,
+   "lng": 28.9784,
+   "tz": "Europe/Istanbul",
+   "date": "2026-12-21",
+   "aladhanMethod": 3,
+   "school": 0,
+   "timings": {
+    "Fajr": "06:46",
+    "Sunrise": "08:25",
+    "Dhuhr": "13:02",
+    "Asr": "15:21",
+    "Maghrib": "17:39",
+    "Isha": "19:13"
+   }
+  }
+ ]
+}
