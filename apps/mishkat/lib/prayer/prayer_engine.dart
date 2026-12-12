@@ -259,6 +259,10 @@ class PrayerEngine {
   const PrayerEngine();
 
   PrayerDay computeDay(PrayerSettings s, int year, int month, int day) {
+    final norm = DateTime(year, month, day); // accepts overflowing days (e.g. 32 Dec)
+    year = norm.year;
+    month = norm.month;
+    day = norm.day;
     final loc = locationFor(s.city.timezone);
     final coords = a.Coordinates(s.city.lat, s.city.lng);
     final params = s.method.params();
