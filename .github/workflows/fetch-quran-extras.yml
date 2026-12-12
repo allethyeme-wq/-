@@ -39,7 +39,7 @@ jobs:
                       if n.nameID in (0,1,5,8,13) and n.platformID == 3:
                           print(' ', n.nameID, '|', n.toUnicode()[:3000])
                   cmap = set(t.getBestCmap())
-                  txt = open('', encoding='utf-8').read().splitlines()
+                  txt = open(__import__('os').environ['GITHUB_WORKSPACE'] + '/packages/quran/assets/data/quran-uthmani.txt', encoding='utf-8').read().splitlines()
                   need = set()
                   for l in txt:
                       m = re.match(r'^\d+\|\d+\|(.*)$', l)
