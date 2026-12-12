@@ -61,4 +61,15 @@ if (d / 'UthmanicHafs.ttf').exists():
     missing = sorted(c for c in need if c not in cmap)
     check(not missing, "font covers every character used by the text " + str([f"U+{c:04X}" for c in missing]))
 
+# ---- Tafsir (only when present)
+if (d / 'tafsir-muyassar.json').exists():
+    t = json.loads((d / 'tafsir-muyassar.json').read_text(encoding='utf-8'))
+    tcount = {int(k): v['result'] for k, v in t['suras'].items()}
+    check(sorted(tcount) == list(range(1, 115)), "tafsir has all 114 suras")
+    check(all(len(tcount[i]) == counts[i] for i in counts), "tafsir ayah count equals text ayah count for every sura")
+    check(all(r['translation'].strip() for rs in tcount.values() for r in rs), "no empty tafsir entry")
+    check(all(int(r['sura']) == s and int(r['aya']) == i + 1 for s, rs in tcount.items() for i, r in enumerate(rs)), "tafsir entries are in order and match sura/aya")
+    check(all(r['arabic_text'].strip() for rs in tcount.values() for r in rs), "every tafsir entry carries its ayah text")
+    print("tafsir meta:", json.dumps(t.get('meta', {}), ensure_ascii=False)[:600])
+
 sys.exit(1 if errors else 0)
