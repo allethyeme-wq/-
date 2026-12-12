@@ -310,7 +310,9 @@ void main() {
       await t.pumpAndSettle();
       final shown = t.widget<SelectableText>(find.byKey(const ValueKey('tafsir-text'))).data;
       expect(shown, store.tafsir.of(1, 1)!.text);
-      expect(find.textContaining('QuranEnc.com'), findsWidgets);
+      await t.scrollUntilVisible(find.byKey(const ValueKey('tafsir-attribution')), 100,
+          scrollable: find.byType(Scrollable).last);
+      expect(t.widget<Text>(find.byKey(const ValueKey('tafsir-attribution'))).data, contains('QuranEnc.com'));
     });
 
     testWidgets('favorite and bookmark toggle and persist', (t) async {
