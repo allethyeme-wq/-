@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import 'package:mishkat_quran/mishkat_quran.dart';
 
 import 'publish_page.dart';
+import 'recitation_audio.dart';
 
 /// One verse on the video timeline.
 class VideoSegment {
@@ -59,7 +60,7 @@ abstract class VideoEncoder {
   Future<void> begin({required int width, required int height, required int fps, required String path});
   Future<void> addFrame(Uint8List rgba);
 
-  /// Silent PCM16 mono 44.1 kHz for one frame's duration (real recitation audio plugs in here later).
+  /// PCM16 mono 44.1 kHz for one frame's duration (silence, or the recitation slice for this frame).
   Future<void> addAudio(Uint8List pcm);
   Future<String> finish();
 }
@@ -93,7 +94,9 @@ Future<String> renderVideo({
   int fps = 15,
   void Function(double progress)? onProgress,
   bool Function()? cancelled,
+  Int16List? audio,
 }) async {
+  assert(kSampleRate % fps == 0, 'fps must divide the sample rate');
   final total = plan.frameCount(fps);
   final painters = <VideoSegment, _SegPainter>{};
   for (final s in plan.segments) {
@@ -129,7 +132,7 @@ Future<String> renderVideo({
     final bd = await img.toByteData(format: ui.ImageByteFormat.rawRgba);
     img.dispose();
     await encoder.addFrame(bd!.buffer.asUint8List());
-    await encoder.addAudio(audioBytes);
+    await encoder.addAudio(audio == null ? audioBytes : audioForFrame(audio, i, fps));
     onProgress?.call((i + 1) / total);
   }
   return encoder.finish();

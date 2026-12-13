@@ -3,10 +3,12 @@ import 'dart:ui' as ui;
 
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
+import 'package:http/http.dart' as http;
 import 'package:mishkat_quran/mishkat_quran.dart';
 import 'package:mishkat_shared/mishkat_shared.dart';
 
 import '../quran/quran_loader.dart';
+import 'recitation_audio.dart';
 import 'video_render.dart';
 
 /// Where an exported card goes (share sheet / saved file). Replaced in tests.
@@ -93,7 +95,7 @@ Future<Uint8List> capturePng(GlobalKey key, {double pixelRatio = 3}) async {
 }
 
 class PublishPage extends StatefulWidget {
-  const PublishPage({super.key, required this.config, required this.sink, this.loader, this.encoderFactory, this.clipDurations});
+  const PublishPage({super.key, required this.config, required this.sink, this.loader, this.encoderFactory, this.clipDurations, this.audioFetch});
   final RemoteConfig config;
   final PublishSink sink;
   final Future<(QuranData, Tafsir)> Function()? loader;
@@ -101,6 +103,9 @@ class PublishPage extends StatefulWidget {
 
   /// Recitation clip durations (per verse) when the clips are downloaded; keeps text in step with the recitation.
   final Future<Map<int, Duration>> Function(int sura, int from, int to)? clipDurations;
+
+  /// Fetches one recitation file (injected in tests; production downloads over HTTP).
+  final Future<Uint8List> Function(String url)? audioFetch;
 
   @override
   State<PublishPage> createState() => _PublishPageState();
@@ -115,6 +120,17 @@ class _PublishPageState extends State<PublishPage> {
   String? _msg;
   double? _progress;
   bool _cancel = false;
+  Reciter? _reciter;
+
+  /// Per-ayah reciters switched on by the dashboard (all are OFF by default).
+  List<Reciter> get _reciters =>
+      allReciters.where((r) => r.source == ReciterSource.everyayah && widget.config.featureEnabled(r.featureId)).toList();
+
+  static Future<Uint8List> _httpFetch(String url) async {
+    final r = await http.get(Uri.parse(url));
+    if (r.statusCode != 200 || r.bodyBytes.isEmpty) throw Exception('HTTP ${r.statusCode}');
+    return r.bodyBytes;
+  }
 
   Future<void> _makeVideo(QuranData data) async {
     final factory = widget.encoderFactory;
@@ -128,7 +144,19 @@ class _PublishPageState extends State<PublishPage> {
       _msg = null;
     });
     try {
-      final clips = await widget.clipDurations?.call(_sura, _from, _to);
+      RecitationAudio? rec;
+      final rc = _reciter;
+      if (rc != null && _reciters.any((r) => r.id == rc.id)) {
+        rec = await buildRecitationAudio(
+            reciter: rc,
+            sura: _sura,
+            from: _from,
+            to: _to,
+            fetch: widget.audioFetch ?? _httpFetch,
+            onProgress: (p) => setState(() => _progress = p * 0.2),
+            cancelled: () => _cancel);
+      }
+      final clips = rec?.durations ?? await widget.clipDurations?.call(_sura, _from, _to);
       final plan = buildPlan(data, _sura, _from, _to, clipDurations: clips);
       final path = await widget.sink.videoPath('ayah-$_sura-$_from-$_to.mp4');
       final out = await renderVideo(
@@ -136,7 +164,8 @@ class _PublishPageState extends State<PublishPage> {
           encoder: factory(),
           path: path,
           style: _style,
-          onProgress: (p) => setState(() => _progress = p),
+          audio: rec?.samples,
+          onProgress: (p) => setState(() => _progress = rec == null ? p : 0.2 + p * 0.8),
           cancelled: () => _cancel);
       setState(() => _msg = 'تم إنشاء الفيديو: $out');
       if (widget.config.buttonVisible('publish.share')) {
@@ -260,7 +289,19 @@ class _PublishPageState extends State<PublishPage> {
               LinearProgressIndicator(key: const ValueKey('pub-progress'), value: _progress),
               TextButton(key: const ValueKey('pub-cancel'), onPressed: () => _cancel = true, child: const Text('إلغاء')),
             ],
-            const Text('الفيديو الحالي بلا صوت التلاوة (مسار صامت)؛ دمج صوت التلاوة يتطلب فك ترميز الصوت وإذن القارئ.', key: ValueKey('pub-video-note')),
+            if (_reciters.isNotEmpty)
+              DropdownButton<String?>(
+                key: const ValueKey('pub-reciter'),
+                value: _reciter?.id,
+                hint: const Text('صوت التلاوة'),
+                items: <DropdownMenuItem<String?>>[
+                  const DropdownMenuItem<String?>(value: null, child: Text('بلا صوت')),
+                  for (final r in _reciters) DropdownMenuItem<String?>(value: r.id, child: Text(r.nameAr)),
+                ],
+                onChanged: (v) => setState(() => _reciter = v == null ? null : _reciters.firstWhere((r) => r.id == v)),
+              )
+            else
+              const Text('الفيديو بلا صوت التلاوة: لا يوجد قارئ مفعّل حالياً (بانتظار الإذن الكتابي للقرّاء).', key: ValueKey('pub-video-note')),
           ]);
         },
       ),
