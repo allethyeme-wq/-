@@ -44,13 +44,21 @@ for f in sorted(glob.glob(eds + '/ara-*.json')):
     if nm.endswith('1') or nm.split('-')[1].split('.')[0] not in ('bukhari', 'muslim', 'abudawud', 'tirmidhi', 'nasai', 'ibnmajah'): continue
     for h in json.load(open(f, encoding='utf-8')).get('hadiths', []):
         H.append((nm, h.get('hadithnumber'), n(h.get('text', '')), h.get('grades') or []))
-print('\n## ٣) أسماء السنة: أحاديث مرشّحة مع الدرجات (للمطابقة فقط، لا للتوزيع)\n')
+print('\n## ٣) أسماء السنة: أحاديث مرشّحة بعبارة الإثبات مع الدرجات (للمطابقة فقط، لا للتوزيع)\n')
+PH = {'الجميل': ['ان الله جميل'], 'الجواد': ['ان الله جواد', 'ان الله تعالي جواد'], 'الحكم': ['ان الله هو الحكم'],
+      'الحيي': ['ان ربكم حيي', 'ان الله حيي'], 'الرب': ['وانت الرب'], 'الرفيق': ['ان الله رفيق'], 'السبوح': ['سبوح قدوس'],
+      'السيد': ['السيد الله'], 'الشافي': ['انت الشافي'], 'الطيب': ['ان الله طيب'], 'القابض': ['هو القابض الباسط'],
+      'الباسط': ['هو القابض الباسط'], 'المقدم': ['انت المقدم'], 'المؤخر': ['انت المؤخر'], 'المحسن': ['ان الله محسن'],
+      'المعطي': ['والله المعطي', 'الله المعطي'], 'المنان': ['انت المنان', 'يا منان'], 'الوتر': ['ان الله وتر']}
+H = []
+for f in sorted(glob.glob(eds + '/ara-*.json')):
+    nm = pathlib.Path(f).stem
+    if nm.endswith('1') or nm.split('-')[1].split('.')[0] not in ('bukhari', 'muslim', 'abudawud', 'tirmidhi', 'nasai', 'ibnmajah', 'ahmad', 'malik'): continue
+    for h in json.load(open(f, encoding='utf-8')).get('hadiths', []):
+        H.append((nm, h.get('hadithnumber'), re.sub('[^ء-ي ]', ' ', re.sub('[\u064B-\u065F\u0670\u0640]', '', h.get('text', ''))).replace('أ', 'ا').replace('إ', 'ا').replace('آ', 'ا').replace('ى', 'ي'), h.get('grades') or []))
 for a, g in names:
     if g != 's': continue
-    b = n(a); c = []
-    for nm, num, t, gr in H:
-        if b in t.split() or ('ان' + 'لله' in t and b in t):
-            if 'الله' in t or 'ربكم' in t or 'ربك' in t: c.append((nm, num, gr))
-    print(f'- {a} ({len(c)} نتيجة):')
-    for nm, num, gr in c[:5]:
-        print(f"  - {nm} #{num}: " + ('، '.join(f"{x.get('name')}: {x.get('grade')}" for x in gr) or 'لا درجة'))
+    c = [(nm, num, gr) for nm, num, t, gr in H if any(' '.join(ph.split()) in ' '.join(t.split()) for ph in PH.get(a, []))]
+    print(f'- {a} ({len(c)}):')
+    for nm, num, gr in c[:6]:
+        print(f"  - {nm} #{num}: " + ('، '.join(f"{x.get('name')}: {x.get('grade')}" for x in gr) or 'لا درجة في البيانات'))
