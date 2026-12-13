@@ -90,33 +90,85 @@
 - الولي: 2:107، 2:120، 2:210، 2:257، 3:13، 3:28 (+103)
 - الوهاب: 3:8، 14:39، 38:9، 38:35
 
-## ٣) أسماء السنة: أحاديث مرشّحة مع الدرجات (للمطابقة فقط، لا للتوزيع)
+## ٣) أسماء السنة: أحاديث مرشّحة بعبارة الإثبات مع الدرجات (للمطابقة فقط، لا للتوزيع)
 
-- الجميل (0 نتيجة):
-- الجواد (0 نتيجة):
-- الحكم (6 نتيجة):
-  - ara-bukhari #4585: لا درجة
-  - ara-bukhari.min #4585: لا درجة
-  - ara-nasai #5407: Abu Ghuddah: Sahih، Al-Albani: Sahih، Zubair Ali Zai: Isnaad Sahih
-  - ara-nasai.min #5407: Abu Ghuddah: Sahih، Al-Albani: Sahih، Zubair Ali Zai: Isnaad Sahih
-  - ara-tirmidhi #2941: Ahmad Muhammad Shakir: Sahih، Al-Albani: Sahih، Zubair Ali Zai: Sahih
-- الحيي (0 نتيجة):
-- الرب (0 نتيجة):
-- الرفيق (0 نتيجة):
-- السبوح (0 نتيجة):
-- السيد (0 نتيجة):
-- الشافي (0 نتيجة):
-- الطيب (0 نتيجة):
-- القابض (0 نتيجة):
-- الباسط (0 نتيجة):
-- المقدم (0 نتيجة):
-- المؤخر (0 نتيجة):
-- المحسن (0 نتيجة):
-- المعطي (0 نتيجة):
-- المنان (0 نتيجة):
-- الوتر (16 نتيجة):
-  - ara-nasai #1700: Abu Ghuddah: Sahih، Al-Albani: Sahih، Zubair Ali Zai: Sahih
-  - ara-nasai #1701: Abu Ghuddah: Sahih، Al-Albani: Sahih، Zubair Ali Zai: Daif
-  - ara-nasai #1729: Abu Ghuddah: Sahih، Al-Albani: Sahih، Zubair Ali Zai: Hasan
-  - ara-nasai #1731: Abu Ghuddah: Sahih، Al-Albani: Sahih، Zubair Ali Zai: Sahih
-  - ara-nasai #1733: Abu Ghuddah: Sahih، Al-Albani: Sahih، Zubair Ali Zai: Sahih
+- الجميل (2):
+  - ara-muslim #265: لا درجة في البيانات
+  - ara-muslim.min #265: لا درجة في البيانات
+- الجواد (0):
+- الحكم (4):
+  - ara-abudawud #4955: Al-Albani: Sahih، Muhammad Muhyi Al-Din Abdul Hamid: Sahih، Shuaib Al Arnaut: Sahih، Zubair Ali Zai: Isnaad Hasan
+  - ara-abudawud.min #4955: Al-Albani: Sahih، Muhammad Muhyi Al-Din Abdul Hamid: Sahih، Shuaib Al Arnaut: Sahih، Zubair Ali Zai: Isnaad Hasan
+  - ara-nasai #5387: Abu Ghuddah: Sahih، Al-Albani: Sahih، Zubair Ali Zai: Isnaad Hasan
+  - ara-nasai.min #5387: Abu Ghuddah: Sahih، Al-Albani: Sahih، Zubair Ali Zai: Isnaad Hasan
+- الحيي (4):
+  - ara-ibnmajah #3865: Al-Albani: Sahih، Muhammad Fouad Abd al-Baqi: Sahih، Zubair Ali Zai: Hasan
+  - ara-ibnmajah.min #3865: Al-Albani: Sahih، Muhammad Fouad Abd al-Baqi: Sahih، Zubair Ali Zai: Hasan
+  - ara-tirmidhi #3556: Ahmad Muhammad Shakir: Sahih، Al-Albani: Sahih، Zubair Ali Zai: Hasan
+  - ara-tirmidhi.min #3556: Ahmad Muhammad Shakir: Sahih، Al-Albani: Sahih، Zubair Ali Zai: Hasan
+- الرب (0):
+- الرفيق (10):
+  - ara-abudawud #4807: Al-Albani: Sahih، Muhammad Muhyi Al-Din Abdul Hamid: Sahih، Zubair Ali Zai: Sahih
+  - ara-abudawud.min #4807: Al-Albani: Sahih، Muhammad Muhyi Al-Din Abdul Hamid: Sahih، Zubair Ali Zai: Sahih
+  - ara-bukhari #6927: لا درجة في البيانات
+  - ara-bukhari.min #6927: لا درجة في البيانات
+  - ara-ibnmajah #3688: Al-Albani: Sahih، Muhammad Fouad Abd al-Baqi: Sahih، Shuaib Al Arnaut: Sahih Lighairihi، Zubair Ali Zai: Sahih
+  - ara-ibnmajah #3689: Al-Albani: Sahih، Muhammad Fouad Abd al-Baqi: Sahih، Shuaib Al Arnaut: Sahih، Zubair Ali Zai: Sahih - Bukhari And Muslim
+- السبوح (8):
+  - ara-abudawud #872: Al-Albani: Sahih، Muhammad Muhyi Al-Din Abdul Hamid: Sahih، Shuaib Al Arnaut: Sahih، Zubair Ali Zai: Sahih Muslim (487)
+  - ara-abudawud.min #872: Al-Albani: Sahih، Muhammad Muhyi Al-Din Abdul Hamid: Sahih، Shuaib Al Arnaut: Sahih، Zubair Ali Zai: Sahih Muslim (487)
+  - ara-muslim #1091: لا درجة في البيانات
+  - ara-muslim.min #1091: لا درجة في البيانات
+  - ara-nasai #1048: Abu Ghuddah: Sahih، Al-Albani: Sahih، Zubair Ali Zai: Sahih Muslim
+  - ara-nasai #1134: Abu Ghuddah: Sahih، Al-Albani: Sahih، Zubair Ali Zai: Sahih Muslim
+- السيد (2):
+  - ara-abudawud #4806: Al-Albani: Sahih، Muhammad Muhyi Al-Din Abdul Hamid: Sahih، Zubair Ali Zai: Isnaad Sahih
+  - ara-abudawud.min #4806: Al-Albani: Sahih، Muhammad Muhyi Al-Din Abdul Hamid: Sahih، Zubair Ali Zai: Isnaad Sahih
+- الشافي (28):
+  - ara-abudawud #3883: Al-Albani: Sahih، Muhammad Muhyi Al-Din Abdul Hamid: Sahih، Shuaib Al Arnaut: Sahih Lighairihi، Zubair Ali Zai: Daif
+  - ara-abudawud #3890: Al-Albani: Sahih، Muhammad Muhyi Al-Din Abdul Hamid: Sahih، Shuaib Al Arnaut: Sahih، Zubair Ali Zai: Sahih Bukhari (5742)
+  - ara-abudawud.min #3883: Al-Albani: Sahih، Muhammad Muhyi Al-Din Abdul Hamid: Sahih، Shuaib Al Arnaut: Sahih Lighairihi، Zubair Ali Zai: Daif
+  - ara-abudawud.min #3890: Al-Albani: Sahih، Muhammad Muhyi Al-Din Abdul Hamid: Sahih، Shuaib Al Arnaut: Sahih، Zubair Ali Zai: Sahih Bukhari (5742)
+  - ara-bukhari #5675: لا درجة في البيانات
+  - ara-bukhari #5742: لا درجة في البيانات
+- الطيب (6):
+  - ara-muslim #2346: لا درجة في البيانات
+  - ara-muslim.min #2346: لا درجة في البيانات
+  - ara-tirmidhi #2799: Ahmad Muhammad Shakir: Daif، Al-Albani: Daif، Bashar Awad Maarouf: Daif، Zubair Ali Zai: Daif
+  - ara-tirmidhi #2989: Ahmad Muhammad Shakir: Hasan، Al-Albani: Hasan، Bashar Awad Maarouf: Hasan، Zubair Ali Zai: Isnaad Hasan Sahih Muslim
+  - ara-tirmidhi.min #2799: Ahmad Muhammad Shakir: Daif، Al-Albani: Daif، Bashar Awad Maarouf: Daif، Zubair Ali Zai: Daif
+  - ara-tirmidhi.min #2989: Ahmad Muhammad Shakir: Hasan، Al-Albani: Hasan، Bashar Awad Maarouf: Hasan، Zubair Ali Zai: Isnaad Hasan Sahih Muslim
+- القابض (0):
+- الباسط (0):
+- المقدم (22):
+  - ara-abudawud #760: Al-Albani: Sahih، Muhammad Muhyi Al-Din Abdul Hamid: Sahih، Shuaib Al Arnaut: Sahih، Zubair Ali Zai: Sahih Muslim (771)
+  - ara-abudawud #1509: Al-Albani: Sahih، Muhammad Muhyi Al-Din Abdul Hamid: Sahih، Shuaib Al Arnaut: Sahih، Zubair Ali Zai: Sahih
+  - ara-abudawud.min #760: Al-Albani: Sahih، Muhammad Muhyi Al-Din Abdul Hamid: Sahih، Shuaib Al Arnaut: Sahih، Zubair Ali Zai: Sahih Muslim (771)
+  - ara-abudawud.min #1509: Al-Albani: Sahih، Muhammad Muhyi Al-Din Abdul Hamid: Sahih، Shuaib Al Arnaut: Sahih، Zubair Ali Zai: Sahih
+  - ara-bukhari #1120: لا درجة في البيانات
+  - ara-bukhari #6317: لا درجة في البيانات
+- المؤخر (20):
+  - ara-abudawud #1509: Al-Albani: Sahih، Muhammad Muhyi Al-Din Abdul Hamid: Sahih، Shuaib Al Arnaut: Sahih، Zubair Ali Zai: Sahih
+  - ara-abudawud.min #1509: Al-Albani: Sahih، Muhammad Muhyi Al-Din Abdul Hamid: Sahih، Shuaib Al Arnaut: Sahih، Zubair Ali Zai: Sahih
+  - ara-bukhari #1120: لا درجة في البيانات
+  - ara-bukhari #6317: لا درجة في البيانات
+  - ara-bukhari #6398: لا درجة في البيانات
+  - ara-bukhari.min #1120: لا درجة في البيانات
+- المحسن (0):
+- المعطي (2):
+  - ara-bukhari #3116: لا درجة في البيانات
+  - ara-bukhari.min #3116: لا درجة في البيانات
+- المنان (6):
+  - ara-abudawud #1495: Al-Albani: Sahih، Muhammad Muhyi Al-Din Abdul Hamid: Sahih، Shuaib Al Arnaut: Sahih، Zubair Ali Zai: Isnaad Hasan
+  - ara-abudawud.min #1495: Al-Albani: Sahih، Muhammad Muhyi Al-Din Abdul Hamid: Sahih، Shuaib Al Arnaut: Sahih، Zubair Ali Zai: Isnaad Hasan
+  - ara-nasai #1300: Abu Ghuddah: Sahih، Al-Albani: Sahih، Zubair Ali Zai: Isnaad Sahih
+  - ara-nasai.min #1300: Abu Ghuddah: Sahih، Al-Albani: Sahih، Zubair Ali Zai: Isnaad Sahih
+  - ara-tirmidhi #3544: Ahmad Muhammad Shakir: Sahih، Al-Albani: Sahih، Zubair Ali Zai: Sahih
+  - ara-tirmidhi.min #3544: Ahmad Muhammad Shakir: Sahih، Al-Albani: Sahih، Zubair Ali Zai: Sahih
+- الوتر (10):
+  - ara-abudawud #1416: Al-Albani: Sahih، Muhammad Muhyi Al-Din Abdul Hamid: Sahih، Shuaib Al Arnaut: Sahih Lighairihi، Zubair Ali Zai: Daif
+  - ara-abudawud.min #1416: Al-Albani: Sahih، Muhammad Muhyi Al-Din Abdul Hamid: Sahih، Shuaib Al Arnaut: Sahih Lighairihi، Zubair Ali Zai: Daif
+  - ara-ibnmajah #1169: Al-Albani: Sahih، Muhammad Fouad Abd al-Baqi: Sahih، Zubair Ali Zai: Daif
+  - ara-ibnmajah #1170: Al-Albani: Sahih، Muhammad Fouad Abd al-Baqi: Sahih، Shuaib Al Arnaut: Sahih Lighairihi، Zubair Ali Zai: Daif
+  - ara-ibnmajah.min #1169: Al-Albani: Sahih، Muhammad Fouad Abd al-Baqi: Sahih، Zubair Ali Zai: Daif
+  - ara-ibnmajah.min #1170: Al-Albani: Sahih، Muhammad Fouad Abd al-Baqi: Sahih، Shuaib Al Arnaut: Sahih Lighairihi، Zubair Ali Zai: Daif
