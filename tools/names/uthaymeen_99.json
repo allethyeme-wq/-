@@ -1,0 +1,879 @@
+{
+ "schema": 1,
+ "source": "القواعد المثلى — العثيمين، ملحق سرد تسعة وتسعين اسماً (اجتهاد الشيخ لا حصر قطعي)",
+ "names": [
+  {
+   "name": "الله",
+   "group": "q",
+   "status": "موثّق",
+   "note": "",
+   "sura": 1,
+   "aya": 1,
+   "evidence": "1:1 (Tanzil)"
+  },
+  {
+   "name": "الأحد",
+   "group": "q",
+   "status": "موثّق",
+   "note": "",
+   "sura": 112,
+   "aya": 1,
+   "evidence": "112:1 (Tanzil)"
+  },
+  {
+   "name": "الأعلى",
+   "group": "q",
+   "status": "موثّق",
+   "note": "",
+   "sura": 87,
+   "aya": 1,
+   "evidence": "87:1 (Tanzil)"
+  },
+  {
+   "name": "الأكرم",
+   "group": "q",
+   "status": "موثّق",
+   "note": "",
+   "sura": 96,
+   "aya": 3,
+   "evidence": "96:3 (Tanzil)"
+  },
+  {
+   "name": "الإله",
+   "group": "q",
+   "status": "مختلف فيه / يحتاج مراجعة شرعية",
+   "note": "ورد منكّراً/مضافاً («وإلهكم إله واحد»، «إله الناس» ١١٤:٣)؛ تدخل الأداة في الاسم «الله» — مراجعة شرعية",
+   "sura": 2,
+   "aya": 163,
+   "evidence": "2:163 (Tanzil)"
+  },
+  {
+   "name": "الأول",
+   "group": "q",
+   "status": "موثّق",
+   "note": "",
+   "sura": 57,
+   "aya": 3,
+   "evidence": "57:3 (Tanzil)"
+  },
+  {
+   "name": "الآخر",
+   "group": "q",
+   "status": "موثّق",
+   "note": "",
+   "sura": 57,
+   "aya": 3,
+   "evidence": "57:3 (Tanzil)"
+  },
+  {
+   "name": "الظاهر",
+   "group": "q",
+   "status": "موثّق",
+   "note": "",
+   "sura": 57,
+   "aya": 3,
+   "evidence": "57:3 (Tanzil)"
+  },
+  {
+   "name": "الباطن",
+   "group": "q",
+   "status": "موثّق",
+   "note": "",
+   "sura": 57,
+   "aya": 3,
+   "evidence": "57:3 (Tanzil)"
+  },
+  {
+   "name": "البارئ",
+   "group": "q",
+   "status": "موثّق",
+   "note": "",
+   "sura": 59,
+   "aya": 24,
+   "evidence": "59:24 (Tanzil)"
+  },
+  {
+   "name": "البر",
+   "group": "q",
+   "status": "موثّق",
+   "note": "",
+   "sura": 52,
+   "aya": 28,
+   "evidence": "52:28 (Tanzil)"
+  },
+  {
+   "name": "البصير",
+   "group": "q",
+   "status": "موثّق",
+   "note": "",
+   "sura": 17,
+   "aya": 1,
+   "evidence": "17:1 (Tanzil)"
+  },
+  {
+   "name": "التواب",
+   "group": "q",
+   "status": "موثّق",
+   "note": "",
+   "sura": 2,
+   "aya": 37,
+   "evidence": "2:37 (Tanzil)"
+  },
+  {
+   "name": "الجبار",
+   "group": "q",
+   "status": "موثّق",
+   "note": "",
+   "sura": 59,
+   "aya": 23,
+   "evidence": "59:23 (Tanzil)"
+  },
+  {
+   "name": "الحافظ",
+   "group": "q",
+   "status": "مختلف فيه / يحتاج مراجعة شرعية",
+   "note": "ورد تمييزاً («خير حافظاً») لا معرّفاً — صيغة مختلف فيها",
+   "sura": 12,
+   "aya": 64,
+   "evidence": "12:64 (Tanzil)"
+  },
+  {
+   "name": "الحسيب",
+   "group": "q",
+   "status": "موثّق",
+   "note": "",
+   "sura": 4,
+   "aya": 6,
+   "evidence": "4:6 (Tanzil)"
+  },
+  {
+   "name": "الحفيظ",
+   "group": "q",
+   "status": "موثّق",
+   "note": "",
+   "sura": 11,
+   "aya": 57,
+   "evidence": "11:57 (Tanzil)"
+  },
+  {
+   "name": "الحفي",
+   "group": "q",
+   "status": "مع تحفظ الشيخ",
+   "note": "تحفّظ الشيخ: تردد في إدراجه (ذكر من عدّه: ابن العربي والقرطبي وابن حجر وغيرهم)",
+   "sura": 19,
+   "aya": 47,
+   "evidence": "19:47 (Tanzil)"
+  },
+  {
+   "name": "الحق",
+   "group": "q",
+   "status": "موثّق",
+   "note": "",
+   "sura": 22,
+   "aya": 6,
+   "evidence": "22:6 (Tanzil)"
+  },
+  {
+   "name": "المبين",
+   "group": "q",
+   "status": "موثّق",
+   "note": "",
+   "sura": 24,
+   "aya": 25,
+   "evidence": "24:25 (Tanzil)"
+  },
+  {
+   "name": "الحكيم",
+   "group": "q",
+   "status": "موثّق",
+   "note": "",
+   "sura": 2,
+   "aya": 32,
+   "evidence": "2:32 (Tanzil)"
+  },
+  {
+   "name": "الحليم",
+   "group": "q",
+   "status": "موثّق",
+   "note": "",
+   "sura": 2,
+   "aya": 225,
+   "evidence": "2:225 (Tanzil)"
+  },
+  {
+   "name": "الحميد",
+   "group": "q",
+   "status": "موثّق",
+   "note": "",
+   "sura": 14,
+   "aya": 8,
+   "evidence": "14:8 (Tanzil)"
+  },
+  {
+   "name": "الحي",
+   "group": "q",
+   "status": "موثّق",
+   "note": "",
+   "sura": 2,
+   "aya": 255,
+   "evidence": "2:255 (Tanzil)"
+  },
+  {
+   "name": "القيوم",
+   "group": "q",
+   "status": "موثّق",
+   "note": "",
+   "sura": 2,
+   "aya": 255,
+   "evidence": "2:255 (Tanzil)"
+  },
+  {
+   "name": "الخبير",
+   "group": "q",
+   "status": "موثّق",
+   "note": "",
+   "sura": 6,
+   "aya": 18,
+   "evidence": "6:18 (Tanzil)"
+  },
+  {
+   "name": "الخالق",
+   "group": "q",
+   "status": "موثّق",
+   "note": "",
+   "sura": 15,
+   "aya": 86,
+   "evidence": "15:86 (Tanzil)"
+  },
+  {
+   "name": "الخلاق",
+   "group": "q",
+   "status": "موثّق",
+   "note": "",
+   "sura": 15,
+   "aya": 86,
+   "evidence": "15:86 (Tanzil)"
+  },
+  {
+   "name": "الرؤوف",
+   "group": "q",
+   "status": "موثّق",
+   "note": "",
+   "sura": 2,
+   "aya": 143,
+   "evidence": "2:143 (Tanzil)"
+  },
+  {
+   "name": "الرحمن",
+   "group": "q",
+   "status": "موثّق",
+   "note": "",
+   "sura": 1,
+   "aya": 3,
+   "evidence": "1:3 (Tanzil)"
+  },
+  {
+   "name": "الرحيم",
+   "group": "q",
+   "status": "موثّق",
+   "note": "",
+   "sura": 1,
+   "aya": 3,
+   "evidence": "1:3 (Tanzil)"
+  },
+  {
+   "name": "الرزاق",
+   "group": "q",
+   "status": "موثّق",
+   "note": "",
+   "sura": 51,
+   "aya": 58,
+   "evidence": "51:58 (Tanzil)"
+  },
+  {
+   "name": "الرقيب",
+   "group": "q",
+   "status": "موثّق",
+   "note": "",
+   "sura": 5,
+   "aya": 117,
+   "evidence": "5:117 (Tanzil)"
+  },
+  {
+   "name": "السلام",
+   "group": "q",
+   "status": "موثّق",
+   "note": "",
+   "sura": 59,
+   "aya": 23,
+   "evidence": "59:23 (Tanzil)"
+  },
+  {
+   "name": "السميع",
+   "group": "q",
+   "status": "موثّق",
+   "note": "",
+   "sura": 2,
+   "aya": 127,
+   "evidence": "2:127 (Tanzil)"
+  },
+  {
+   "name": "الشاكر",
+   "group": "q",
+   "status": "موثّق",
+   "note": "",
+   "sura": 2,
+   "aya": 158,
+   "evidence": "2:158 (Tanzil)"
+  },
+  {
+   "name": "الشكور",
+   "group": "q",
+   "status": "موثّق",
+   "note": "",
+   "sura": 35,
+   "aya": 30,
+   "evidence": "35:30 (Tanzil)"
+  },
+  {
+   "name": "الشهيد",
+   "group": "q",
+   "status": "موثّق",
+   "note": "",
+   "sura": 5,
+   "aya": 117,
+   "evidence": "5:117 (Tanzil)"
+  },
+  {
+   "name": "الصمد",
+   "group": "q",
+   "status": "موثّق",
+   "note": "",
+   "sura": 112,
+   "aya": 2,
+   "evidence": "112:2 (Tanzil)"
+  },
+  {
+   "name": "العالم",
+   "group": "q",
+   "status": "مختلف فيه / يحتاج مراجعة شرعية",
+   "note": "ورد مضافاً («عالم الغيب والشهادة»)",
+   "sura": 59,
+   "aya": 22,
+   "evidence": "59:22 (Tanzil)"
+  },
+  {
+   "name": "العزيز",
+   "group": "q",
+   "status": "موثّق",
+   "note": "",
+   "sura": 59,
+   "aya": 23,
+   "evidence": "59:23 (Tanzil)"
+  },
+  {
+   "name": "العظيم",
+   "group": "q",
+   "status": "موثّق",
+   "note": "",
+   "sura": 2,
+   "aya": 255,
+   "evidence": "2:255 (Tanzil)"
+  },
+  {
+   "name": "العفو",
+   "group": "q",
+   "status": "موثّق",
+   "note": "",
+   "sura": 4,
+   "aya": 43,
+   "evidence": "4:43 (Tanzil)"
+  },
+  {
+   "name": "العليم",
+   "group": "q",
+   "status": "موثّق",
+   "note": "",
+   "sura": 2,
+   "aya": 29,
+   "evidence": "2:29 (Tanzil)"
+  },
+  {
+   "name": "العلي",
+   "group": "q",
+   "status": "موثّق",
+   "note": "",
+   "sura": 87,
+   "aya": 1,
+   "evidence": "87:1 (Tanzil)"
+  },
+  {
+   "name": "الغفار",
+   "group": "q",
+   "status": "موثّق",
+   "note": "",
+   "sura": 38,
+   "aya": 66,
+   "evidence": "38:66 (Tanzil)"
+  },
+  {
+   "name": "الغفور",
+   "group": "q",
+   "status": "موثّق",
+   "note": "",
+   "sura": 2,
+   "aya": 173,
+   "evidence": "2:173 (Tanzil)"
+  },
+  {
+   "name": "الغني",
+   "group": "q",
+   "status": "موثّق",
+   "note": "",
+   "sura": 3,
+   "aya": 97,
+   "evidence": "3:97 (Tanzil)"
+  },
+  {
+   "name": "الفتاح",
+   "group": "q",
+   "status": "موثّق",
+   "note": "",
+   "sura": 34,
+   "aya": 26,
+   "evidence": "34:26 (Tanzil)"
+  },
+  {
+   "name": "القادر",
+   "group": "q",
+   "status": "موثّق",
+   "note": "",
+   "sura": 6,
+   "aya": 65,
+   "evidence": "6:65 (Tanzil)"
+  },
+  {
+   "name": "القاهر",
+   "group": "q",
+   "status": "موثّق",
+   "note": "",
+   "sura": 6,
+   "aya": 18,
+   "evidence": "6:18 (Tanzil)"
+  },
+  {
+   "name": "القدوس",
+   "group": "q",
+   "status": "موثّق",
+   "note": "",
+   "sura": 59,
+   "aya": 23,
+   "evidence": "59:23 (Tanzil)"
+  },
+  {
+   "name": "القدير",
+   "group": "q",
+   "status": "موثّق",
+   "note": "",
+   "sura": 2,
+   "aya": 20,
+   "evidence": "2:20 (Tanzil)"
+  },
+  {
+   "name": "القريب",
+   "group": "q",
+   "status": "موثّق",
+   "note": "",
+   "sura": 2,
+   "aya": 186,
+   "evidence": "2:186 (Tanzil)"
+  },
+  {
+   "name": "القوي",
+   "group": "q",
+   "status": "موثّق",
+   "note": "",
+   "sura": 22,
+   "aya": 40,
+   "evidence": "22:40 (Tanzil)"
+  },
+  {
+   "name": "القهار",
+   "group": "q",
+   "status": "موثّق",
+   "note": "",
+   "sura": 6,
+   "aya": 18,
+   "evidence": "6:18 (Tanzil)"
+  },
+  {
+   "name": "الكبير",
+   "group": "q",
+   "status": "موثّق",
+   "note": "",
+   "sura": 13,
+   "aya": 9,
+   "evidence": "13:9 (Tanzil)"
+  },
+  {
+   "name": "الكريم",
+   "group": "q",
+   "status": "موثّق",
+   "note": "",
+   "sura": 82,
+   "aya": 6,
+   "evidence": "82:6 (Tanzil)"
+  },
+  {
+   "name": "اللطيف",
+   "group": "q",
+   "status": "موثّق",
+   "note": "",
+   "sura": 6,
+   "aya": 103,
+   "evidence": "6:103 (Tanzil)"
+  },
+  {
+   "name": "المؤمن",
+   "group": "q",
+   "status": "موثّق",
+   "note": "",
+   "sura": 59,
+   "aya": 23,
+   "evidence": "59:23 (Tanzil)"
+  },
+  {
+   "name": "المتعال",
+   "group": "q",
+   "status": "موثّق",
+   "note": "",
+   "sura": 13,
+   "aya": 9,
+   "evidence": "13:9 (Tanzil)"
+  },
+  {
+   "name": "المتكبر",
+   "group": "q",
+   "status": "موثّق",
+   "note": "",
+   "sura": 59,
+   "aya": 23,
+   "evidence": "59:23 (Tanzil)"
+  },
+  {
+   "name": "المتين",
+   "group": "q",
+   "status": "موثّق",
+   "note": "",
+   "sura": 51,
+   "aya": 58,
+   "evidence": "51:58 (Tanzil)"
+  },
+  {
+   "name": "المجيب",
+   "group": "q",
+   "status": "موثّق",
+   "note": "",
+   "sura": 11,
+   "aya": 61,
+   "evidence": "11:61 (Tanzil)"
+  },
+  {
+   "name": "المجيد",
+   "group": "q",
+   "status": "موثّق",
+   "note": "",
+   "sura": 85,
+   "aya": 15,
+   "evidence": "85:15 (Tanzil)"
+  },
+  {
+   "name": "المحيط",
+   "group": "q",
+   "status": "موثّق",
+   "note": "",
+   "sura": 41,
+   "aya": 54,
+   "evidence": "41:54 (Tanzil)"
+  },
+  {
+   "name": "المصور",
+   "group": "q",
+   "status": "موثّق",
+   "note": "",
+   "sura": 59,
+   "aya": 24,
+   "evidence": "59:24 (Tanzil)"
+  },
+  {
+   "name": "المقتدر",
+   "group": "q",
+   "status": "موثّق",
+   "note": "",
+   "sura": 54,
+   "aya": 42,
+   "evidence": "54:42 (Tanzil)"
+  },
+  {
+   "name": "المقيت",
+   "group": "q",
+   "status": "موثّق",
+   "note": "",
+   "sura": 4,
+   "aya": 85,
+   "evidence": "4:85 (Tanzil)"
+  },
+  {
+   "name": "الملك",
+   "group": "q",
+   "status": "موثّق",
+   "note": "",
+   "sura": 59,
+   "aya": 23,
+   "evidence": "59:23 (Tanzil)"
+  },
+  {
+   "name": "المليك",
+   "group": "q",
+   "status": "مختلف فيه / يحتاج مراجعة شرعية",
+   "note": "ورد منكّراً («عند مليك مقتدر»)",
+   "sura": 54,
+   "aya": 55,
+   "evidence": "54:55 (Tanzil)"
+  },
+  {
+   "name": "المولى",
+   "group": "q",
+   "status": "موثّق",
+   "note": "",
+   "sura": 8,
+   "aya": 40,
+   "evidence": "8:40 (Tanzil)"
+  },
+  {
+   "name": "المهيمن",
+   "group": "q",
+   "status": "موثّق",
+   "note": "",
+   "sura": 59,
+   "aya": 23,
+   "evidence": "59:23 (Tanzil)"
+  },
+  {
+   "name": "النصير",
+   "group": "q",
+   "status": "موثّق",
+   "note": "",
+   "sura": 8,
+   "aya": 40,
+   "evidence": "8:40 (Tanzil)"
+  },
+  {
+   "name": "الواحد",
+   "group": "q",
+   "status": "موثّق",
+   "note": "",
+   "sura": 13,
+   "aya": 16,
+   "evidence": "13:16 (Tanzil)"
+  },
+  {
+   "name": "الوارث",
+   "group": "q",
+   "status": "مختلف فيه / يحتاج مراجعة شرعية",
+   "note": "ورد في «خير الوارثين» وفي «نحن الوارثون/الوارثين» (١٥:٢٣، ٢٨:٥٨)",
+   "sura": 21,
+   "aya": 89,
+   "evidence": "21:89 (Tanzil)"
+  },
+  {
+   "name": "الواسع",
+   "group": "q",
+   "status": "موثّق",
+   "note": "",
+   "sura": 2,
+   "aya": 115,
+   "evidence": "2:115 (Tanzil)"
+  },
+  {
+   "name": "الودود",
+   "group": "q",
+   "status": "موثّق",
+   "note": "",
+   "sura": 11,
+   "aya": 90,
+   "evidence": "11:90 (Tanzil)"
+  },
+  {
+   "name": "الوكيل",
+   "group": "q",
+   "status": "موثّق",
+   "note": "",
+   "sura": 3,
+   "aya": 173,
+   "evidence": "3:173 (Tanzil)"
+  },
+  {
+   "name": "الولي",
+   "group": "q",
+   "status": "موثّق",
+   "note": "",
+   "sura": 42,
+   "aya": 9,
+   "evidence": "42:9 (Tanzil)"
+  },
+  {
+   "name": "الوهاب",
+   "group": "q",
+   "status": "موثّق",
+   "note": "",
+   "sura": 3,
+   "aya": 8,
+   "evidence": "3:8 (Tanzil)"
+  },
+  {
+   "name": "الجميل",
+   "group": "s",
+   "status": "موثّق",
+   "note": "",
+   "evidence": "مسلم ٢٦٥ (ترقيم المدونة)",
+   "grade": "صحيح مسلم"
+  },
+  {
+   "name": "الجواد",
+   "group": "s",
+   "status": "قيد المراجعة",
+   "note": "لا دليل صحيح في المدونة — **حالة: قيد المراجعة**",
+   "evidence": "الترمذي ٢٧٩٩",
+   "grade": "ضعيف (شاكر، الألباني، الزبير علي زئي)"
+  },
+  {
+   "name": "الحكم",
+   "group": "s",
+   "status": "موثّق",
+   "note": "",
+   "evidence": "أبو داود ٤٩٥٥، النسائي ٥٣٨٧",
+   "grade": "الألباني: صحيح"
+  },
+  {
+   "name": "الحيي",
+   "group": "s",
+   "status": "موثّق",
+   "note": "الصيغة «الحيي» (وليس «الحي» المكرر في النقل)",
+   "evidence": "الترمذي ٣٥٥٦، ابن ماجه ٣٨٦٥",
+   "grade": "الألباني: صحيح؛ الزبير: حسن"
+  },
+  {
+   "name": "الرب",
+   "group": "s",
+   "status": "يحتاج تثبيت",
+   "note": "ورد مضافاً؛ ذكره الشيخ في قسم السنة غير مضاف — يلزم تثبيت دليل الإطلاق من الكتاب",
+   "evidence": "(القرآن) ١:٢ «رب العالمين»",
+   "grade": "قرآن"
+  },
+  {
+   "name": "الرفيق",
+   "group": "s",
+   "status": "موثّق",
+   "note": "",
+   "evidence": "مسلم، أبو داود ٤٨٠٧، ابن ماجه ٣٦٨٨",
+   "grade": "صحيح"
+  },
+  {
+   "name": "السبوح",
+   "group": "s",
+   "status": "موثّق",
+   "note": "",
+   "evidence": "مسلم ١٠٩١ (٤٨٧)، أبو داود ٨٧٢",
+   "grade": "صحيح مسلم"
+  },
+  {
+   "name": "السيد",
+   "group": "s",
+   "status": "موثّق",
+   "note": "",
+   "evidence": "أبو داود ٤٨٠٦",
+   "grade": "الألباني: صحيح"
+  },
+  {
+   "name": "الشافي",
+   "group": "s",
+   "status": "موثّق",
+   "note": "",
+   "evidence": "البخاري ٥٧٤٢",
+   "grade": "صحيح البخاري"
+  },
+  {
+   "name": "الطيب",
+   "group": "s",
+   "status": "موثّق",
+   "note": "",
+   "evidence": "مسلم ٢٣٤٦",
+   "grade": "صحيح مسلم"
+  },
+  {
+   "name": "القابض",
+   "group": "s",
+   "status": "موثّق",
+   "note": "",
+   "evidence": "أبو داود ٣٤٥١، الترمذي ١٣١٤، ابن ماجه ٢٢٠٠",
+   "grade": "الألباني: صحيح"
+  },
+  {
+   "name": "الباسط",
+   "group": "s",
+   "status": "موثّق",
+   "note": "",
+   "evidence": "أبو داود ٣٤٥١، الترمذي ١٣١٤، ابن ماجه ٢٢٠٠",
+   "grade": "الألباني: صحيح"
+  },
+  {
+   "name": "المقدم",
+   "group": "s",
+   "status": "موثّق",
+   "note": "",
+   "evidence": "البخاري ٦٣١٧، أبو داود ١٥٠٩",
+   "grade": "صحيح"
+  },
+  {
+   "name": "المؤخر",
+   "group": "s",
+   "status": "موثّق",
+   "note": "",
+   "evidence": "البخاري ٦٣١٧، أبو داود ١٥٠٩",
+   "grade": "صحيح"
+  },
+  {
+   "name": "المحسن",
+   "group": "s",
+   "status": "قيد المراجعة",
+   "note": "تحفّظ الشيخ: لم يجد رواة رواية الطبراني؛ ذكره القرطبي وابن القيم — **حالة: قيد المراجعة، لا يُعرض**",
+   "evidence": "لم يوجد في الكتب الستة/المدونة",
+   "grade": "—"
+  },
+  {
+   "name": "المعطي",
+   "group": "s",
+   "status": "موثّق",
+   "note": "",
+   "evidence": "البخاري ٣١١٦",
+   "grade": "صحيح البخاري"
+  },
+  {
+   "name": "المنان",
+   "group": "s",
+   "status": "موثّق",
+   "note": "",
+   "evidence": "أبو داود ١٤٩٥، الترمذي ٣٥٤٤، النسائي ١٣٠٠",
+   "grade": "الألباني: صحيح"
+  },
+  {
+   "name": "الوتر",
+   "group": "s",
+   "status": "يحتاج تثبيت",
+   "note": "مختلف في درجة بعض الطرق",
+   "evidence": "مسلم ٦٨٠٩، أبو داود ١٤١٦، الترمذي ٤٥٣",
+   "grade": "الألباني: صحيح؛ الزبير: ضعيف في بعضها"
+  }
+ ]
+}
