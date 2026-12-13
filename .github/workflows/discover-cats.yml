@@ -1,0 +1,15 @@
+name: Discover sound categories
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  f:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: python3 tools/sounds/discover_cats.py
+      - run: |
+          git config user.name mishkat-bot; git config user.email bot@users.noreply.github.com
+          git add docs/SOUNDS_CATEGORIES.md; git commit -m "Sound categories report" || exit 0
+          git pull --rebase && git push
