@@ -50,10 +50,27 @@ def measure(path):
     d = int(dur[1]) * 3600 + int(dur[2]) * 60 + float(dur[3]) if dur else 0
     fl = [float(x) for x in re.findall(r'flatness=([\d.e+-]+)', r.stdout)]
     return dict(dur=d, mean=g('mean_volume'), peak=g('max_volume'), gaps=t.count('silence_start'), flat=sum(fl) / len(fl) if fl else None)
+import os
+SEARCH = {'waterfall': ['waterfall sound', 'cascade water falling', 'waterfall recording'], 'sea': ['sea waves recording', 'ocean waves crashing beach', 'surf waves shore sound'],
+          'river': ['river flowing sound', 'mountain stream recording', 'brook babbling'], 'wind': ['wind blowing recording', 'wind in trees ambience', 'wind howling'],
+          'lake': ['lake ambience', 'lake shore water lapping', 'pond ambience frogs'], 'cave': ['cave dripping water', 'cave ambience', 'dripping water'],
+          'desert': ['desert wind', 'desert ambience night', 'sand wind'], 'night': ['crickets night recording', 'night ambience insects', 'frogs chorus night'],
+          'forest': ['forest ambience', 'dawn chorus woodland']}
+def search_titles(terms):
+    out = []
+    for t in terms:
+        d = api({'action': 'query', 'list': 'search', 'srsearch': t + ' filetype:audio', 'srnamespace': 6, 'srlimit': 25})
+        out += [h['title'] for h in d['query']['search']]
+    return out
+if os.environ.get('MODE') == 'search':
+    CATS = {k: [] for k in SEARCH}
+    members = lambda c, depth=1: []
+    _orig = None
 rows = ['# تحليل مقاطع الأصوات الطبيعية', '', '| فئة | ملف | ترخيص | مدة | متوسط dB | ذروة dB | فجوات صمت | مسطّحية الطيف | وصف |', '|---|---|---|---|---|---|---|---|---|']
 for cid, cats in CATS.items():
     titles = []
     for c in cats: titles += members(c)
+    if os.environ.get('MODE') == 'search': titles = search_titles(SEARCH[cid])
     titles = [t for t in dict.fromkeys(titles) if t.lower().endswith(('.ogg', '.oga', '.mp3', '.wav', '.flac', '.opus')) and not BAD.search(t)]
     inf = info(titles)
     n = 0
@@ -71,4 +88,4 @@ for cid, cats in CATS.items():
         fl = f"{ms['flat']:.3f}" if ms['flat'] is not None else '?'
         rows.append(f"| {cid} | {t[5:]} | {lic} | {ms['dur']:.0f} | {ms['mean']} | {ms['peak']} | {ms['gaps']} | {fl} | {desc} |")
         print(rows[-1], flush=True)
-pathlib.Path('docs/SOUNDS_ANALYSIS.md').write_text('\n'.join(rows), encoding='utf-8')
+pathlib.Path('docs/SOUNDS_ANALYSIS2.md' if os.environ.get('MODE') == 'search' else 'docs/SOUNDS_ANALYSIS.md').write_text('\n'.join(rows), encoding='utf-8')
