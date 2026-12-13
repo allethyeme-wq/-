@@ -1,15 +1,31 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:mishkat_shared/mishkat_shared.dart';
 
 import 'design_lab/design_lab_page.dart';
+import 'home/app_services.dart';
+import 'home/home_page.dart';
 import 'remote/remote_controller.dart';
 import 'remote/remote_overlay.dart';
 import 'settings/app_preferences.dart';
 
 /// Root widget of the Mishkat user app.
 class MishkatApp extends StatefulWidget {
-  const MishkatApp({super.key, required this.preferences, this.remoteFactory});
+  const MishkatApp({
+    super.key,
+    required this.preferences,
+    this.remoteFactory,
+    this.startOnLab = false,
+    this.servicesFactory,
+  });
+
+  /// Opens the design lab as the first screen (kept so the Phase 1/2 behaviour
+  /// tests keep running unchanged). Production starts on the real home screen.
+  final bool startOnLab;
+
+  /// Builds the feature services (notifications, GPS, cities); replaced in tests.
+  final Future<AppServices> Function(bool Function() notificationsEnabled)? servicesFactory;
 
   final AppPreferences preferences;
 
@@ -25,6 +41,7 @@ class _MishkatAppState extends State<MishkatApp> with WidgetsBindingObserver {
   late final ThemeController _theme;
   late final MotionSettings _motion;
   RemoteController? _remote;
+  Future<AppServices>? _services;
 
   @override
   void initState() {
@@ -37,6 +54,15 @@ class _MishkatAppState extends State<MishkatApp> with WidgetsBindingObserver {
       haptics: prefs.haptics,
     )..addListener(_persistMotion);
     _remote = widget.remoteFactory?.call(_theme);
+    if (!widget.startOnLab) {
+      bool enabled() => (_remote?.config ?? RemoteConfig.defaults()).featureEnabled('prayerNotifications');
+      _services = widget.servicesFactory != null
+          ? widget.servicesFactory!(enabled)
+          : loadAppServices(widget.preferences.raw,
+              featureNotifications: true,
+              notificationsEnabled: enabled,
+              ios: defaultTargetPlatform == TargetPlatform.iOS);
+    }
     if (_remote != null) {
       WidgetsBinding.instance.addObserver(this);
       _remote!.addListener(_onRemote);
@@ -48,7 +74,10 @@ class _MishkatAppState extends State<MishkatApp> with WidgetsBindingObserver {
 
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
-    if (state == AppLifecycleState.resumed) _remote?.refresh();
+    if (state == AppLifecycleState.resumed) {
+      _remote?.refresh();
+      _services?.then((s) => s.scheduler.sync());
+    }
   }
 
   void _persistTheme() => widget.preferences.saveThemeId(_theme.current.id);
@@ -89,12 +118,20 @@ class _MishkatAppState extends State<MishkatApp> with WidgetsBindingObserver {
             remoteOverridesMs: _remote?.motionOverrides ?? const <String, int>{},
             child: _remote == null ? child! : RemoteOverlay(controller: _remote!, child: child!),
           ),
-          home: DesignLabPage(
-            theme: _theme,
-            motion: _motion,
-            quranPrefs: widget.preferences.raw,
-            config: _remote?.config,
-          ),
+          home: widget.startOnLab
+              ? DesignLabPage(
+                  theme: _theme,
+                  motion: _motion,
+                  quranPrefs: widget.preferences.raw,
+                  config: _remote?.config,
+                )
+              : HomePage(
+                  theme: _theme,
+                  motion: _motion,
+                  prefs: widget.preferences.raw,
+                  config: _remote?.config ?? RemoteConfig.defaults(),
+                  servicesFuture: _services!,
+                ),
         );
       },
     );

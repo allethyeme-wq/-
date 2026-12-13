@@ -15,7 +15,7 @@ Color _primary(WidgetTester tester) =>
 
 void main() {
   testWidgets('starts on the white identity in Arabic RTL', (tester) async {
-    await tester.pumpWidget(MishkatApp(preferences: await _prefs()));
+    await tester.pumpWidget(MishkatApp(preferences: await _prefs(), startOnLab: true));
     await tester.pumpAndSettle();
     expect(find.text('مِشكاة — مختبر التصميم'), findsOneWidget);
     expect(_primary(tester), kBuiltInThemeSpecs.first.palette.primary);
@@ -25,7 +25,7 @@ void main() {
 
   testWidgets('selecting a theme changes the identity and is saved', (tester) async {
     final prefs = await _prefs();
-    await tester.pumpWidget(MishkatApp(preferences: prefs));
+    await tester.pumpWidget(MishkatApp(preferences: prefs, startOnLab: true));
     await tester.pumpAndSettle();
     await tester.tap(find.text('رمضان'));
     await tester.pumpAndSettle();
@@ -36,7 +36,7 @@ void main() {
 
   testWidgets('saved theme is restored on next start', (tester) async {
     final prefs = await _prefs(<String, Object>{'theme_id': 'eid_adha'});
-    await tester.pumpWidget(MishkatApp(preferences: prefs));
+    await tester.pumpWidget(MishkatApp(preferences: prefs, startOnLab: true));
     await tester.pumpAndSettle();
     final eid = kBuiltInThemeSpecs.firstWhere((t) => t.id == 'eid_adha');
     expect(_primary(tester), eid.palette.primary);
@@ -44,7 +44,7 @@ void main() {
 
   testWidgets('can return to the white identity', (tester) async {
     final prefs = await _prefs(<String, Object>{'theme_id': 'ramadan'});
-    await tester.pumpWidget(MishkatApp(preferences: prefs));
+    await tester.pumpWidget(MishkatApp(preferences: prefs, startOnLab: true));
     await tester.pumpAndSettle();
     await tester.scrollUntilVisible(
       find.text('العودة إلى الهوية البيضاء'),
@@ -62,7 +62,7 @@ void main() {
 
   testWidgets('navigation keeps the state of other tabs and reduced motion persists', (tester) async {
     final prefs = await _prefs();
-    await tester.pumpWidget(MishkatApp(preferences: prefs));
+    await tester.pumpWidget(MishkatApp(preferences: prefs, startOnLab: true));
     await tester.pumpAndSettle();
     await tester.tap(find.text('الحركة'));
     await tester.pumpAndSettle();

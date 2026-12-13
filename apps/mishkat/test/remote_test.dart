@@ -48,6 +48,7 @@ Future<AppPreferences> _prefs([Map<String, Object> initial = const <String, Obje
 Widget _app(AppPreferences prefs, FakeServer server, {String appVersion = '0.1.0', ConfigCache? cache}) {
   return MishkatApp(
     preferences: prefs,
+    startOnLab: true,
     remoteFactory: (theme) => createRemoteController(
       baseUrl: 'https://api.test',
       theme: theme,
@@ -77,7 +78,7 @@ void main() {
   });
 
   testWidgets('no server configured: runs on safe defaults', (tester) async {
-    await tester.pumpWidget(MishkatApp(preferences: await _prefs()));
+    await tester.pumpWidget(MishkatApp(preferences: await _prefs(), startOnLab: true));
     await tester.pumpAndSettle();
     expect(find.text('مِشكاة — مختبر التصميم'), findsOneWidget);
     expect(find.text(_nameOf('ramadan')), findsOneWidget);
