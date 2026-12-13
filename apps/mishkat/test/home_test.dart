@@ -99,7 +99,7 @@ void main() {
     expect(find.byKey(const ValueKey('section-adhkar')), findsOneWidget);
     await t.tap(find.byKey(const ValueKey('section-adhkar')));
     await t.pumpAndSettle();
-    expect(find.byKey(const ValueKey('pending-content')), findsOneWidget);
+    expect(find.byKey(const ValueKey('adhkar-pending')), findsOneWidget);
   });
 
   testWidgets('settings reach the design lab; hidden buttons disappear', (t) async {
