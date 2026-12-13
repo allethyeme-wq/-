@@ -45,7 +45,7 @@ void main() {
     await t.tap(find.byKey(Key('sound-$id')));
     await t.pump();
     expect(fake.log.last, 'stop');
-  })
+  });
   testWidgets('bar: volume, next, toggle', (t) async {
     final fake = _FakePlayer();
     final items = parseSounds(File('assets/sounds/sounds.json').readAsStringSync());
