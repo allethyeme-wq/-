@@ -1,0 +1,215 @@
+import 'dart:typed_data';
+import 'dart:ui' as ui;
+
+import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart';
+import 'package:mishkat_quran/mishkat_quran.dart';
+import 'package:mishkat_shared/mishkat_shared.dart';
+
+import '../quran/quran_loader.dart';
+
+/// Where an exported card goes (share sheet / saved file). Replaced in tests.
+abstract class PublishSink {
+  Future<String> save(Uint8List png, String name);
+  Future<void> share(Uint8List png, String name, String text);
+}
+
+/// Maximum verses on one card, so text stays readable.
+const int kMaxCardAyahs = 7;
+
+/// Returns an error message when the range is invalid, otherwise null.
+String? validateRange(QuranData data, int sura, int from, int to) {
+  if (sura < 1 || sura > 114) return 'رقم السورة غير صحيح';
+  final count = data.sura(sura).ayas;
+  if (from < 1 || to > count || from > to) return 'نطاق الآيات غير صحيح';
+  if (to - from + 1 > kMaxCardAyahs) return 'الحد الأقصى $kMaxCardAyahs آيات في البطاقة الواحدة';
+  return null;
+}
+
+/// Exact Tanzil text of the range joined by a space — never edited.
+String rangeText(QuranData data, int sura, int from, int to) =>
+    <String>[for (var a = from; a <= to; a++) data.ayah(sura, a)?.text ?? ''].join(' ');
+
+String rangeReference(QuranData data, int sura, int from, int to) =>
+    '﴿ سورة ${data.sura(sura).name} : ${from == to ? from : '$from - $to'} ﴾';
+
+class CardStyle {
+  const CardStyle(this.id, this.name, this.background, this.foreground);
+  final String id;
+  final String name;
+  final Color background;
+  final Color foreground;
+}
+
+const List<CardStyle> kCardStyles = <CardStyle>[
+  CardStyle('white', 'أبيض', Color(0xFFFFFFFF), Color(0xFF1B1B1B)),
+  CardStyle('cream', 'كريمي', Color(0xFFF7F1E3), Color(0xFF3B2F1E)),
+  CardStyle('green', 'أخضر', Color(0xFF0F3D2E), Color(0xFFF4F1E8)),
+  CardStyle('night', 'ليلي', Color(0xFF101418), Color(0xFFEDEDED)),
+];
+
+class VerseCard extends StatelessWidget {
+  const VerseCard({super.key, required this.text, required this.reference, required this.style, this.fontSize = 28});
+  final String text;
+  final String reference;
+  final CardStyle style;
+  final double fontSize;
+
+  @override
+  Widget build(BuildContext context) => Container(
+        width: 360,
+        padding: const EdgeInsets.all(28),
+        color: style.background,
+        child: Directionality(
+          textDirection: TextDirection.rtl,
+          child: Column(mainAxisSize: MainAxisSize.min, children: <Widget>[
+            Text(text,
+                key: const ValueKey('card-text'),
+                textAlign: TextAlign.center,
+                style: TextStyle(
+                    fontFamily: 'KFGQPCHafs', package: 'mishkat_quran', fontSize: fontSize, height: 2, color: style.foreground)),
+            const SizedBox(height: 16),
+            Text(reference,
+                key: const ValueKey('card-ref'),
+                style: TextStyle(color: style.foreground.withValues(alpha: 0.75), fontSize: 14)),
+            const SizedBox(height: 6),
+            Text('مِشكاة', style: TextStyle(color: style.foreground.withValues(alpha: 0.5), fontSize: 12)),
+          ]),
+        ),
+      );
+}
+
+/// Renders the boundary to PNG bytes.
+Future<Uint8List> capturePng(GlobalKey key, {double pixelRatio = 3}) async {
+  final boundary = key.currentContext!.findRenderObject()! as RenderRepaintBoundary;
+  final ui.Image image = await boundary.toImage(pixelRatio: pixelRatio);
+  final data = await image.toByteData(format: ui.ImageByteFormat.png);
+  return data!.buffer.asUint8List();
+}
+
+class PublishPage extends StatefulWidget {
+  const PublishPage({super.key, required this.config, required this.sink, this.loader});
+  final RemoteConfig config;
+  final PublishSink sink;
+  final Future<(QuranData, Tafsir)> Function()? loader;
+
+  @override
+  State<PublishPage> createState() => _PublishPageState();
+}
+
+class _PublishPageState extends State<PublishPage> {
+  late final Future<(QuranData, Tafsir)> _f = (widget.loader ?? loadQuranAssets)();
+  final GlobalKey _boundary = GlobalKey();
+  int _sura = 1, _from = 1, _to = 1;
+  CardStyle _style = kCardStyles.first;
+  double _size = 28;
+  String? _msg;
+
+  Future<void> _run(Future<void> Function(Uint8List png) f) async {
+    try {
+      final png = await capturePng(_boundary);
+      await f(png);
+    } catch (e) {
+      setState(() => _msg = 'تعذّر التنفيذ');
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final cfg = widget.config;
+    return Scaffold(
+      appBar: AppBar(title: const Text('نشر الآيات')),
+      body: FutureBuilder<(QuranData, Tafsir)>(
+        future: _f,
+        builder: (context, snap) {
+          if (snap.hasError) return const Center(child: Text('تعذّر تحميل البيانات'));
+          if (!snap.hasData) return const Center(child: CircularProgressIndicator());
+          final data = snap.data!.$1;
+          final err = validateRange(data, _sura, _from, _to);
+          final count = data.sura(_sura).ayas;
+          return ListView(padding: const EdgeInsets.all(16), children: <Widget>[
+            Row(children: <Widget>[
+              Expanded(
+                child: DropdownButton<int>(
+                  key: const ValueKey('pub-sura'),
+                  isExpanded: true,
+                  value: _sura,
+                  items: <DropdownMenuItem<int>>[
+                    for (var i = 1; i <= 114; i++) DropdownMenuItem<int>(value: i, child: Text('$i. ${data.sura(i).name}')),
+                  ],
+                  onChanged: (v) => setState(() {
+                    _sura = v!;
+                    _from = 1;
+                    _to = 1;
+                  }),
+                ),
+              ),
+            ]),
+            Row(children: <Widget>[
+              const Text('من'),
+              IconButton(key: const ValueKey('from-minus'), icon: const Icon(Icons.remove), onPressed: () => setState(() => _from = (_from - 1).clamp(1, count))),
+              Text('$_from', key: const ValueKey('from-val')),
+              IconButton(key: const ValueKey('from-plus'), icon: const Icon(Icons.add), onPressed: () => setState(() {
+                    _from = (_from + 1).clamp(1, count);
+                    if (_to < _from) _to = _from;
+                  })),
+              const SizedBox(width: 16),
+              const Text('إلى'),
+              IconButton(key: const ValueKey('to-minus'), icon: const Icon(Icons.remove), onPressed: () => setState(() => _to = (_to - 1).clamp(_from, count))),
+              Text('$_to', key: const ValueKey('to-val')),
+              IconButton(key: const ValueKey('to-plus'), icon: const Icon(Icons.add), onPressed: () => setState(() => _to = (_to + 1).clamp(1, count))),
+            ]),
+            Wrap(spacing: 8, children: <Widget>[
+              for (final s in kCardStyles)
+                ChoiceChip(
+                  key: ValueKey('style-${s.id}'),
+                  label: Text(s.name),
+                  selected: _style.id == s.id,
+                  onSelected: (_) => setState(() => _style = s),
+                ),
+            ]),
+            Slider(key: const ValueKey('pub-size'), min: 20, max: 40, value: _size, onChanged: (v) => setState(() => _size = v)),
+            if (err != null) Text(err, key: const ValueKey('pub-error'), style: TextStyle(color: Theme.of(context).colorScheme.error)),
+            if (err == null)
+              Center(
+                child: RepaintBoundary(
+                  key: _boundary,
+                  child: VerseCard(
+                      text: rangeText(data, _sura, _from, _to),
+                      reference: rangeReference(data, _sura, _from, _to),
+                      style: _style,
+                      fontSize: _size),
+                ),
+              ),
+            const SizedBox(height: 12),
+            Wrap(spacing: 8, children: <Widget>[
+              if (cfg.buttonVisible('publish.save'))
+                FilledButton(
+                  key: const ValueKey('pub-save'),
+                  onPressed: err != null
+                      ? null
+                      : () => _run((png) async {
+                            final p = await widget.sink.save(png, 'ayah-$_sura-$_from-$_to.png');
+                            setState(() => _msg = 'تم الحفظ: $p');
+                          }),
+                  child: const Text('حفظ الصورة'),
+                ),
+              if (cfg.buttonVisible('publish.share'))
+                FilledButton(
+                  key: const ValueKey('pub-share'),
+                  onPressed: err != null
+                      ? null
+                      : () => _run((png) => widget.sink.share(png, 'ayah-$_sura-$_from-$_to.png',
+                          rangeReference(data, _sura, _from, _to))),
+                  child: const Text('مشاركة'),
+                ),
+            ]),
+            if (_msg != null) Padding(padding: const EdgeInsets.only(top: 8), child: Text(_msg!, key: const ValueKey('pub-msg'))),
+            const SizedBox(height: 16),
+            const Text('إنشاء الفيديو: لم يكتمل بعد ويُضاف في تحديث لاحق.', key: ValueKey('pub-video-note')),
+          ]);
+        },
+      ),
+    );
+  }
+}

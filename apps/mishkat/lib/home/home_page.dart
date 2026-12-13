@@ -12,6 +12,8 @@ import '../tasbih/tasbih_page.dart';
 import 'app_services.dart';
 import '../names/names_page.dart';
 import '../adhkar/adhkar_page.dart';
+import '../publish/file_sink.dart';
+import '../publish/publish_page.dart';
 
 class _Section {
   const _Section(this.id, this.icon, this.title);
@@ -26,6 +28,7 @@ const List<_Section> _sections = <_Section>[
   _Section('adhkar', MishkatIconId.adhkar, 'الأذكار'),
   _Section('namesOfAllah', MishkatIconId.namesOfAllah, 'أسماء الله الحسنى'),
   _Section('tasbih', MishkatIconId.tasbih, 'التسبيح'),
+  _Section('publishQuran', MishkatIconId.publishQuran, 'نشر الآيات'),
 ];
 
 /// The real home screen. Sections appear or disappear with the dashboard's
@@ -87,6 +90,8 @@ class _HomePageState extends State<HomePage> {
         }
       case 'tasbih':
         if (s != null) page = TasbihPage(store: s.tasbih, config: cfg);
+      case 'publishQuran':
+        page = PublishPage(config: cfg, sink: SystemSink());
       case 'adhkar':
         page = AdhkarPage(prefs: widget.prefs);
       case 'namesOfAllah':
