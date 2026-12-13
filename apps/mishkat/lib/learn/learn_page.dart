@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:mishkat_quran/mishkat_quran.dart';
 import 'package:mishkat_shared/mishkat_shared.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
