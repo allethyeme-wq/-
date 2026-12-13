@@ -78,14 +78,14 @@ void main() {
     return SharedPreferences.getInstance();
   }
 
-  testWidgets('default home shows quran, prayer, tasbih; adhkar and names stay hidden', (t) async {
+  testWidgets('default home shows quran, prayer, tasbih; adhkar stays hidden', (t) async {
     await t.pumpWidget(_app(await prefs(), RemoteConfig.defaults()));
     await t.pumpAndSettle();
     expect(find.byKey(const ValueKey('section-quran')), findsOneWidget);
     expect(find.byKey(const ValueKey('section-prayer')), findsOneWidget);
     expect(find.byKey(const ValueKey('section-tasbih')), findsOneWidget);
     expect(find.byKey(const ValueKey('section-adhkar')), findsNothing);
-    expect(find.byKey(const ValueKey('section-namesOfAllah')), findsNothing);
+    expect(find.byKey(const ValueKey('section-namesOfAllah')), findsOneWidget);
     expect(find.byKey(const ValueKey('home-next-prayer')), findsOneWidget);
     expect(find.text('مِشكاة — مختبر التصميم'), findsNothing);
   });

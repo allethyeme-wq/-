@@ -15,7 +15,7 @@ export const REMOTE_DEFAULTS = {
       "enabled": false
     },
     "namesOfAllah": {
-      "enabled": false
+      "enabled": true
     },
     "tasbih": {
       "enabled": true

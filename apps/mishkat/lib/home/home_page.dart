@@ -10,6 +10,7 @@ import '../quran/quran_tab.dart';
 import '../settings/settings_page.dart';
 import '../tasbih/tasbih_page.dart';
 import 'app_services.dart';
+import '../names/names_page.dart';
 import 'pending_page.dart';
 
 class _Section {
@@ -23,7 +24,7 @@ const List<_Section> _sections = <_Section>[
   _Section('quran', MishkatIconId.quran, 'المصحف'),
   _Section('prayer', MishkatIconId.prayer, 'مواقيت الصلاة'),
   _Section('adhkar', MishkatIconId.adhkar, 'الأذكار'),
-  _Section('namesOfAllah', MishkatIconId.namesOfAllah, 'أسماء الله الحسنى'),
+  _Section('namesOfAllah', MishkatIconId.namesOfAllah, 'الأسماء الواردة في القرآن'),
   _Section('tasbih', MishkatIconId.tasbih, 'التسبيح'),
 ];
 
@@ -89,7 +90,7 @@ class _HomePageState extends State<HomePage> {
       case 'adhkar':
         page = const PendingContentPage(title: 'الأذكار');
       case 'namesOfAllah':
-        page = const PendingContentPage(title: 'أسماء الله الحسنى');
+        page = NamesPage(prefs: widget.prefs);
     }
     if (page == null) return;
     Navigator.of(context).push<void>(MaterialPageRoute<void>(

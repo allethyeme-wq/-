@@ -35,3 +35,4 @@ flutter:
   assets:
     - assets/data/cities.json
     - assets/data/CITIES_SOURCE.json
+    - assets/data/names_quran.json

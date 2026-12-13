@@ -16,7 +16,7 @@ void main() {
     test('defaults enable everything and are stable through JSON', () {
       final c = RemoteConfig.defaults();
       // Religious text sections stay OFF until their sources are verified and approved.
-      const pending = ['adhkar', 'namesOfAllah'];
+      const pending = ['adhkar'];
       for (final s in kRemoteSections) {
         expect(c.sectionEnabled(s), pending.contains(s) ? isFalse : isTrue, reason: s);
       }
