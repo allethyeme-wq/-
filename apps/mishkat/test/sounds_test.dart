@@ -2,7 +2,7 @@ import 'dart:io';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:mishkat/sounds/sounds_page.dart';
+import 'package:mishkat_app/sounds/sounds_page.dart';
 import 'package:mishkat_shared/mishkat_shared.dart';
 
 class _FakePlayer implements SoundPlayer {
