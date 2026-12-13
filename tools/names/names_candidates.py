@@ -14,14 +14,14 @@ def n(s):
     return s.replace('ا', '')
 names = [l.strip().split('|') for l in (root / 'uthaymeen_99.txt').read_text(encoding='utf-8').splitlines() if l.strip()]
 # 1) book text
-z = zipfile.ZipFile(epub); txt = ''
-for f in z.namelist():
+z = zipfile.ZipFile(epub) if epub != '-' else None; txt = ''
+for f in (z.namelist() if z else []):
     if f.endswith(('.html', '.xhtml', '.htm')):
         t = re.sub(r'<[^>]+>', ' ', z.read(f).decode('utf-8', 'ignore')); t = html.unescape(t)
         if 'سرد تسعة وتسعين' in t: txt += t
 i = txt.find('سرد تسعة وتسعين'); seg = n(txt[i:i + 12000]) if i >= 0 else ''
 print('## ١) مطابقة القائمة مع نص الكتاب (epub المكتبة الشاملة)\n')
-print('مقطع القائمة موجود في الكتاب:', 'نعم' if seg else 'لا')
+print('مقطع القائمة موجود في الكتاب:', 'نعم' if seg else 'لا — لم يُحمَّل نص الكتاب (الموقع يرفض التحميل الآلي 403 ولم نلتفّ عليه)؛ القائمة منقولة من صفحات المكتبة الشاملة ٦٩٤٢/١١٧-١١٨ وتحتاج مطابقة بشرية مع الكتاب')
 if seg:
     absent = [a for a, g in names if n(a) not in seg]
     print('أسماء من قائمتي المنقولة لم تظهر في مقطع الكتاب:', ('، '.join(absent) or 'لا شيء'))

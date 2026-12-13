@@ -11,12 +11,11 @@ jobs:
       - name: Inputs
         run: |
           mkdir -p /tmp/v && cd /tmp/v
-          curl -fsSL -o book.epub https://old.shamela.ws/epubs/069/6942.epub || { echo "epub fetch failed (not retrying with workarounds)"; exit 1; }
           git clone --depth 1 --filter=blob:none --sparse https://github.com/fawazahmed0/hadith-api hadith
           git -C hadith sparse-checkout set --no-cone '/editions/ara-*'
       - name: Report
         run: |
-          { echo "# أسماء الله — مواد المراجعة لقائمة العثيمين (آلي)"; echo; echo "مولَّد من workflow names-candidates. مادة مراجعة فقط، ليست محتوى تطبيق."; echo; python3 tools/names/names_candidates.py /tmp/v/book.epub packages/quran/assets/data/quran-uthmani.txt /tmp/v/hadith/editions; } > docs/NAMES_99_CANDIDATES.md
+          { echo "# أسماء الله — مواد المراجعة لقائمة العثيمين (آلي)"; echo; echo "مولَّد من workflow names-candidates. مادة مراجعة فقط، ليست محتوى تطبيق."; echo; python3 tools/names/names_candidates.py - packages/quran/assets/data/quran-uthmani.txt /tmp/v/hadith/editions; } > docs/NAMES_99_CANDIDATES.md
           head -40 docs/NAMES_99_CANDIDATES.md
       - name: Commit
         run: |
