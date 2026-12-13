@@ -55,6 +55,7 @@ void main() {
     expect(find.byKey(const Key('poem-source')), findsOneWidget);
 
     final hidden = RemoteConfig.defaults().withButton('poetry.copy', false).withButton('poetry.share', false);
+    await t.pumpWidget(const SizedBox());
     await t.pumpWidget(app(hidden));
     await t.pumpAndSettle();
     await t.tap(find.byKey(Key('poem-${poems.first.id}')));
