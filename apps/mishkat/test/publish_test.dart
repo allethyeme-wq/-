@@ -86,6 +86,10 @@ void main() {
     await t.pumpAndSettle();
     expect(find.byKey(const ValueKey('pub-share')), findsNothing);
     expect(find.byKey(const ValueKey('pub-save')), findsOneWidget);
+    await t.tap(find.byKey(const ValueKey('pub-sura')));
+    await t.pumpAndSettle();
+    await t.tap(find.text('2. ${data.sura(2).name}').last);
+    await t.pumpAndSettle();
     for (var i = 0; i < 8; i++) {
       await t.tap(find.byKey(const ValueKey('to-plus')));
       await t.pump();
