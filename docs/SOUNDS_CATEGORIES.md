@@ -1,0 +1,186 @@
+# فئات كومنز المرشحة
+
+- [rain sounds] Category:Audio files of rain files=0 subcats=0
+- [rain sounds] Category:Ayoyotes files=2 subcats=0
+- [rain sounds] Category:Dr Böhm Professional 2000 files=2 subcats=0
+- [rain sounds] Category:Files by User:Rainer Halama/GLAM on Tour Sounds Witten files=75 subcats=0
+- [rain sounds] Category:Ray Olmedo files=3 subcats=0
+- [rain sounds] Category:Sounds of rain files=44 subcats=0
+- [rain sounds] Category:The Sound of Rain files=1 subcats=0
+- [rain sounds] Category:Tim Raines files=8 subcats=0
+- [thunder sounds] Category:Audio files of thunder files=71 subcats=0
+- [thunder sounds] Category:Heat lightning files=3 subcats=0
+- [thunder sounds] Category:Jesús Colomé files=8 subcats=0
+- [thunder sounds] Category:Lenkwil organ (1939) of Synchron Stage Vienna files=4 subcats=0
+- [thunder sounds] Category:Rolling Thunder (organization) files=12 subcats=1
+- [thunder sounds] Category:Thunder files=0 subcats=5
+- [thunder sounds] Category:Thunder Hole (Acadia National Park) files=45 subcats=1
+- [thunder sounds] Category:Thunder sheets files=3 subcats=0
+- [waterfall sounds] Category:Allt Bhachlaig files=2 subcats=0
+- [waterfall sounds] Category:Geal Uisge files=2 subcats=0
+- [waterfall sounds] Category:Helena Falls files=1 subcats=0
+- [waterfall sounds] Category:Kettle Falls files=157 subcats=2
+- [waterfall sounds] Category:Lady Alice Falls files=2 subcats=0
+- [waterfall sounds] Category:Lilliwaup Falls files=11 subcats=0
+- [waterfall sounds] Category:Stirling Falls files=59 subcats=0
+- [waterfall sounds] Category:Sutherland Falls files=13 subcats=0
+- [fire sounds] Category:62-68 South Washington Street (Seattle) files=16 subcats=0
+- [fire sounds] Category:Alice Cooke (ship, 1892) files=1 subcats=0
+- [fire sounds] Category:Artillery sound ranging files=11 subcats=1
+- [fire sounds] Category:Phoenix, York Minster 2024 files=2 subcats=0
+- [fire sounds] Category:Photographs by Peterson & Brother files=81 subcats=1
+- [fire sounds] Category:Quadraphonic sound files=37 subcats=4
+- [fire sounds] Category:Sounds of burning files=3 subcats=0
+- [fire sounds] Category:Tower of David SoundScape exhibition files=4 subcats=0
+- [wind sounds] Category:Singing ringing tree files=52 subcats=0
+- [wind sounds] Category:Sounds of wind instruments files=25 subcats=10
+- [wind sounds] Category:Vantage Wind Energy files=5 subcats=0
+- [wind sounds] Category:Wild Horse Wind and Solar Facility files=31 subcats=2
+- [wind sounds] Category:Wind chimes files=118 subcats=22
+- [wind sounds] Category:Wind controllers files=15 subcats=2
+- [wind sounds] Category:Wind instrument bells files=0 subcats=3
+- [wind sounds] Category:Wind synthesizers files=12 subcats=4
+- [ocean sounds] Category:Arctic Ocean files=4 subcats=14
+- [ocean sounds] Category:Marlborough Sounds files=30 subcats=17
+- [ocean sounds] Category:New Georgia Sound files=2 subcats=0
+- [ocean sounds] Category:Puget Sound Flouring Mills (HABS No. WA-165) files=24 subcats=0
+- [ocean sounds] Category:Queen Charlotte Sound (Canada) files=6 subcats=0
+- [ocean sounds] Category:Seashell resonance files=3 subcats=2
+- [ocean sounds] Category:Sounds (geography) files=3 subcats=4
+- [ocean sounds] Category:Vineyard Sound files=36 subcats=2
+- [sea sounds] Category:Crow Sound files=7 subcats=0
+- [sea sounds] Category:Marlborough Sounds files=30 subcats=17
+- [sea sounds] Category:Norton Sound files=23 subcats=3
+- [sea sounds] Category:Sea Side Sound (brand) files=1 subcats=0
+- [sea sounds] Category:Sea organ in Zadar files=36 subcats=0
+- [sea sounds] Category:Sound of Arisaig files=13 subcats=1
+- [sea sounds] Category:Sounds of Sea files=2 subcats=0
+- [sea sounds] Category:William Thomson's 1878 deep-sea sounding apparatus files=4 subcats=0
+- [bird sounds] Category:Bird sounds from GvNL files=87 subcats=0
+- [bird sounds] Category:Dudley T. Dougherty Natural Sounds Collection files=0 subcats=1
+- [bird sounds] Category:ESoundsediathon101 files=0 subcats=0
+- [bird sounds] Category:Pasila Siniviiva sound installation files=2 subcats=0
+- [bird sounds] Category:Singing birds files=134 subcats=6
+- [bird sounds] Category:Sounds of birds files=44 subcats=7
+- [bird sounds] Category:Whistling jars files=19 subcats=0
+- [bird sounds] Category:Wikimedia UK/GLAMSounds files=1 subcats=5
+- [river sounds] Category:Columbia River and Puget Sound Navigation Company files=3 subcats=0
+- [river sounds] Category:Kenepuru Sound files=9 subcats=0
+- [river sounds] Category:Magnetawan River files=51 subcats=3
+- [river sounds] Category:Pelorus Sound files=28 subcats=5
+- [river sounds] Category:Queen Charlotte Sound files=235 subcats=15
+- [river sounds] Category:River Forsa files=6 subcats=0
+- [river sounds] Category:River Morar files=48 subcats=1
+- [river sounds] Category:South River, Ontario files=2 subcats=1
+- [stream sounds] Category:ARD Sounds files=3 subcats=0
+- [stream sounds] Category:Allt Bhachlaig files=2 subcats=0
+- [stream sounds] Category:Files from Atmospheric Infrared Sounder Flickr stream files=73 subcats=0
+- [stream sounds] Category:Files from SounderBruce Flickr stream files=169 subcats=0
+- [stream sounds] Category:Geal Uisge files=2 subcats=0
+- [stream sounds] Category:Pet Sounds files=32 subcats=0
+- [stream sounds] Category:Shùn Bheinn files=5 subcats=0
+- [stream sounds] Category:SoundCloud files=16 subcats=4
+- [cave sounds] Category:Caves of New York (state) files=9 subcats=4
+- [cave sounds] Category:Heavy Psych Fest files=0 subcats=9
+- [cave sounds] Category:Langse Cave files=7 subcats=0
+- [cave sounds] Category:Moaning Cave files=2 subcats=0
+- [cave sounds] Category:Nick Cave (performance artist) files=20 subcats=0
+- [cave sounds] Category:Nick Cave and the Bad Seeds at Primavera Sound 2022 files=102 subcats=0
+- [cave sounds] Category:Satmarhi temples group, Badoh files=19 subcats=0
+- [cave sounds] Category:Turturiya Dham, Chhattisgarh files=19 subcats=0
+- [desert sounds] Category:Bennett Sousa files=1 subcats=0
+- [desert sounds] Category:Głos pustyni files=1 subcats=0
+- [desert sounds] Category:McMurdo Dry Valleys files=15 subcats=21
+- [desert sounds] Category:Mitch Stetter files=1 subcats=0
+- [desert sounds] Category:Mount Desert Island files=296 subcats=21
+- [desert sounds] Category:Somes Sound files=6 subcats=0
+- [desert sounds] Category:Somes Sound Fjord (Mt. Desert Island, Maine) files=11 subcats=1
+- [desert sounds] Category:Thunder Hole (Acadia National Park) files=45 subcats=1
+- [lake sounds] Category:Loch of Tankerness files=8 subcats=0
+- [lake sounds] Category:Nashville Sounds at Salt Lake Bees (9 August 2009) files=5 subcats=0
+- [lake sounds] Category:Owen Sound, Ontario files=40 subcats=16
+- [lake sounds] Category:Parry Sound, Ontario files=43 subcats=6
+- [lake sounds] Category:Parry Sound (bay) files=38 subcats=2
+- [lake sounds] Category:Puget Sound files=427 subcats=65
+- [lake sounds] Category:Season of 1890 files=44 subcats=0
+- [lake sounds] Category:Sternwheelers on Puget Sound files=27 subcats=0
+- [forest sounds] Category:2023 NOAA NGS MHW DSS 4-Band 8 Bit Imagery: Farragut, AK files=270 subcats=0
+- [forest sounds] Category:A Few Moments with Eddie Cantor files=2 subcats=1
+- [forest sounds] Category:Jockey's Ridge State Park files=142 subcats=0
+- [forest sounds] Category:Old Naches Trail (Federation Forest) files=10 subcats=1
+- [forest sounds] Category:Phonofilm files=8 subcats=0
+- [forest sounds] Category:Prince William Sound files=175 subcats=11
+- [forest sounds] Category:Queen Charlotte Sound files=235 subcats=15
+- [forest sounds] Category:Rokko Forest Sound Museum files=67 subcats=0
+- [insect sounds] Category:Bats on Chinese numismatic charms files=8 subcats=0
+- [insect sounds] Category:Cash coins on Chinese numismatic charms files=3 subcats=0
+- [insect sounds] Category:Cassia on Chinese numismatic charms files=2 subcats=0
+- [insect sounds] Category:Deer on Chinese numismatic charms files=7 subcats=0
+- [insect sounds] Category:Dudley T. Dougherty Natural Sounds Collection files=0 subcats=1
+- [insect sounds] Category:Halberds on Chinese numismatic charms files=1 subcats=0
+- [insect sounds] Category:Peaches on Chinese numismatic charms files=1 subcats=0
+- [insect sounds] Category:Swastikas on Chinese numismatic charms files=1 subcats=0
+- [frog sounds] Category:Bats on Chinese numismatic charms files=8 subcats=0
+- [frog sounds] Category:Cash coins on Chinese numismatic charms files=3 subcats=0
+- [frog sounds] Category:Cassia on Chinese numismatic charms files=2 subcats=0
+- [frog sounds] Category:Deer on Chinese numismatic charms files=7 subcats=0
+- [frog sounds] Category:Dudley T. Dougherty Natural Sounds Collection files=0 subcats=1
+- [frog sounds] Category:Halberds on Chinese numismatic charms files=1 subcats=0
+- [frog sounds] Category:Peaches on Chinese numismatic charms files=1 subcats=0
+- [frog sounds] Category:Singing birds files=134 subcats=6
+- [nature sounds] Category:Auried (Schutzgebiet) files=18 subcats=0
+- [nature sounds] Category:Dan Dugan files=11 subcats=1
+- [nature sounds] Category:Korg NTS-1 digital KIT files=1 subcats=0
+- [nature sounds] Category:Otway Sound files=13 subcats=1
+- [nature sounds] Category:Sounding Seas Dunes Reserve files=1 subcats=0
+- [nature sounds] Category:Traict du Croisic files=14 subcats=0
+- [nature sounds] Category:Wikimedia UK/GLAMSounds files=1 subcats=5
+- [nature sounds] Category:Wildlife sound recordists files=0 subcats=6
+- [audio files of nature] Category:Audio files by David Watts (teacher) files=27 subcats=0
+- [audio files of nature] Category:Audio files of nature files=0 subcats=0
+- [audio files of nature] Category:Audio files of nature by country files=0 subcats=4
+- [audio files of nature] Category:Audio files of nature in Kenya files=38 subcats=3
+- [audio files of nature] Category:Audio files of nature in Namibia files=2 subcats=1
+- [audio files of nature] Category:Audio files of nature in South Africa files=0 subcats=8
+- [audio files of nature] Category:Audio files of nature in Thailand files=10 subcats=1
+- [audio files of nature] Category:Wikimedia UK/GLAMSounds files=1 subcats=5
+- [sounds of water] Category:Cockburn Sound files=61 subcats=8
+- [sounds of water] Category:Eclipse Sound files=6 subcats=0
+- [sounds of water] Category:Mississippi Sound files=20 subcats=0
+- [sounds of water] Category:Somes Sound files=6 subcats=0
+- [sounds of water] Category:Sounds of the Ouvrage "G" de la D.A.T. files=5 subcats=0
+- [sounds of water] Category:Sounds of water files=72 subcats=8
+- [sounds of water] Category:Sounds of water by country files=0 subcats=17
+- [sounds of water] Category:Sounds of water wheels files=2 subcats=0
+- [crickets] Category:Cricket in New Zealand files=31 subcats=13
+- [crickets] Category:Cricket teams files=26 subcats=19
+- [crickets] Category:Crickets files=0 subcats=0
+- [crickets] Category:Crickets as food files=42 subcats=0
+- [crickets] Category:Crickets as pets files=27 subcats=0
+- [crickets] Category:History of cricket files=21 subcats=6
+- [crickets] Category:Test cricket files=23 subcats=17
+- [crickets] Category:The Crickets files=14 subcats=3
+- [cicadas] Category:Aspidisca cicada files=5 subcats=0
+- [cicadas] Category:Cicada files=114 subcats=4
+- [cicadas] Category:Cicada barbara files=23 subcats=0
+- [cicadas] Category:Cicada cretensis files=1 subcats=0
+- [cicadas] Category:Cicada orni files=106 subcats=0
+- [cicadas] Category:Cicadas files=0 subcats=0
+- [cicadas] Category:Cicadas as food files=4 subcats=0
+- [cicadas] Category:Tmetonyx cicada files=2 subcats=0
+- [owls] Category:Guildford Owls files=154 subcats=0
+- [owls] Category:Owls files=0 subcats=0
+- [owls] Category:Owls Head, Maine files=16 subcats=1
+- [owls] Category:Rice Owls football files=2 subcats=9
+- [owls] Category:Rice Owls men's basketball files=5 subcats=3
+- [owls] Category:Strigiformes files=11 subcats=28
+- [owls] Category:Temple Owls football files=12 subcats=9
+- [owls] Category:Temple Owls men's basketball files=7 subcats=6
+- [nightingale] Category:Frank Nightingale files=0 subcats=1
+- [nightingale] Category:Gamaliel Nightingale files=3 subcats=0
+- [nightingale] Category:Mary Nightingale files=1 subcats=0
+- [nightingale] Category:Nightingale files=0 subcats=0
+- [nightingale] Category:Nightingale (software) files=4 subcats=0
+- [nightingale] Category:Nightingale (surname) files=12 subcats=16
+- [nightingale] Category:Robert Nightingale files=14 subcats=0
+- [nightingale] Category:Will Nightingale files=35 subcats=1
