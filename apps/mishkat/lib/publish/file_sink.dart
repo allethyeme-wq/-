@@ -22,4 +22,15 @@ class SystemSink implements PublishSink {
     final f = await _write(png, name);
     await Share.shareXFiles(<XFile>[XFile(f.path, mimeType: 'image/png')], text: text);
   }
+
+  @override
+  Future<String> videoPath(String name) async {
+    final dir = await getApplicationDocumentsDirectory();
+    final out = Directory('${dir.path}/verse_videos')..createSync(recursive: true);
+    return '${out.path}/$name';
+  }
+
+  @override
+  Future<void> shareFile(String path, String mime, String text) =>
+      Share.shareXFiles(<XFile>[XFile(path, mimeType: mime)], text: text);
 }

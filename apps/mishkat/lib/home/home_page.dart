@@ -13,6 +13,7 @@ import 'app_services.dart';
 import '../names/names_page.dart';
 import '../adhkar/adhkar_page.dart';
 import '../publish/file_sink.dart';
+import '../publish/native_encoder.dart';
 import '../publish/publish_page.dart';
 
 class _Section {
@@ -91,7 +92,7 @@ class _HomePageState extends State<HomePage> {
       case 'tasbih':
         if (s != null) page = TasbihPage(store: s.tasbih, config: cfg);
       case 'publishQuran':
-        page = PublishPage(config: cfg, sink: SystemSink());
+        page = PublishPage(config: cfg, sink: SystemSink(), encoderFactory: NativeVideoEncoder.new);
       case 'adhkar':
         page = AdhkarPage(prefs: widget.prefs);
       case 'namesOfAllah':

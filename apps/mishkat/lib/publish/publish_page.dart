@@ -7,11 +7,16 @@ import 'package:mishkat_quran/mishkat_quran.dart';
 import 'package:mishkat_shared/mishkat_shared.dart';
 
 import '../quran/quran_loader.dart';
+import 'video_render.dart';
 
 /// Where an exported card goes (share sheet / saved file). Replaced in tests.
 abstract class PublishSink {
   Future<String> save(Uint8List png, String name);
   Future<void> share(Uint8List png, String name, String text);
+
+  /// A writable path for the video encoder.
+  Future<String> videoPath(String name);
+  Future<void> shareFile(String path, String mime, String text);
 }
 
 /// Maximum verses on one card, so text stays readable.
@@ -88,10 +93,14 @@ Future<Uint8List> capturePng(GlobalKey key, {double pixelRatio = 3}) async {
 }
 
 class PublishPage extends StatefulWidget {
-  const PublishPage({super.key, required this.config, required this.sink, this.loader});
+  const PublishPage({super.key, required this.config, required this.sink, this.loader, this.encoderFactory, this.clipDurations});
   final RemoteConfig config;
   final PublishSink sink;
   final Future<(QuranData, Tafsir)> Function()? loader;
+  final VideoEncoder Function()? encoderFactory;
+
+  /// Recitation clip durations (per verse) when the clips are downloaded; keeps text in step with the recitation.
+  final Future<Map<int, Duration>> Function(int sura, int from, int to)? clipDurations;
 
   @override
   State<PublishPage> createState() => _PublishPageState();
@@ -104,6 +113,41 @@ class _PublishPageState extends State<PublishPage> {
   CardStyle _style = kCardStyles.first;
   double _size = 28;
   String? _msg;
+  double? _progress;
+  bool _cancel = false;
+
+  Future<void> _makeVideo(QuranData data) async {
+    final factory = widget.encoderFactory;
+    if (factory == null) {
+      setState(() => _msg = 'المشفّر غير متاح');
+      return;
+    }
+    setState(() {
+      _progress = 0;
+      _cancel = false;
+      _msg = null;
+    });
+    try {
+      final clips = await widget.clipDurations?.call(_sura, _from, _to);
+      final plan = buildPlan(data, _sura, _from, _to, clipDurations: clips);
+      final path = await widget.sink.videoPath('ayah-$_sura-$_from-$_to.mp4');
+      final out = await renderVideo(
+          plan: plan,
+          encoder: factory(),
+          path: path,
+          style: _style,
+          onProgress: (p) => setState(() => _progress = p),
+          cancelled: () => _cancel);
+      setState(() => _msg = 'تم إنشاء الفيديو: $out');
+      if (widget.config.buttonVisible('publish.share')) {
+        await widget.sink.shareFile(out, 'video/mp4', plan.reference);
+      }
+    } catch (e) {
+      setState(() => _msg = _cancel ? 'أُلغي إنشاء الفيديو' : 'تعذّر إنشاء الفيديو');
+    } finally {
+      setState(() => _progress = null);
+    }
+  }
 
   Future<void> _run(Future<void> Function(Uint8List png) f) async {
     try {
@@ -194,6 +238,12 @@ class _PublishPageState extends State<PublishPage> {
                           }),
                   child: const Text('حفظ الصورة'),
                 ),
+              if (cfg.featureEnabled('videoCreation') && cfg.buttonVisible('publish.create'))
+                FilledButton(
+                  key: const ValueKey('pub-video'),
+                  onPressed: err != null || _progress != null ? null : () => _makeVideo(data),
+                  child: const Text('إنشاء فيديو'),
+                ),
               if (cfg.buttonVisible('publish.share'))
                 FilledButton(
                   key: const ValueKey('pub-share'),
@@ -206,7 +256,11 @@ class _PublishPageState extends State<PublishPage> {
             ]),
             if (_msg != null) Padding(padding: const EdgeInsets.only(top: 8), child: Text(_msg!, key: const ValueKey('pub-msg'))),
             const SizedBox(height: 16),
-            const Text('إنشاء الفيديو: لم يكتمل بعد ويُضاف في تحديث لاحق.', key: ValueKey('pub-video-note')),
+            if (_progress != null) ...<Widget>[
+              LinearProgressIndicator(key: const ValueKey('pub-progress'), value: _progress),
+              TextButton(key: const ValueKey('pub-cancel'), onPressed: () => _cancel = true, child: const Text('إلغاء')),
+            ],
+            const Text('الفيديو الحالي بلا صوت التلاوة (مسار صامت)؛ دمج صوت التلاوة يتطلب فك ترميز الصوت وإذن القارئ.', key: ValueKey('pub-video-note')),
           ]);
         },
       ),
