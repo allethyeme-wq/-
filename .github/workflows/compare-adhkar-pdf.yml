@@ -1,0 +1,31 @@
+name: Compare adhkar vs Hisn PDF
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  c:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Inputs
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq poppler-utils >/dev/null
+          pip install -q pymupdf
+          mkdir -p /tmp/v && cd /tmp/v
+          git clone -q --depth 1 https://github.com/Seen-Arabic/Morning-And-Evening-Adhkar-DB seen
+          curl -sS -o hisn.pdf https://risala.prh.gov.sa/storage/contents/51/ar_hisnulmuslim.pdf
+          pdftotext -enc UTF-8 -raw hisn.pdf raw.txt
+          pdftotext -enc UTF-8 -layout hisn.pdf layout.txt
+          python3 -c "
+          import fitz
+          d=fitz.open('hisn.pdf'); open('mupdf.txt','w',encoding='utf-8').write('\n'.join(p.get_text() for p in d))"
+          wc -c raw.txt layout.txt mupdf.txt
+      - name: Compare
+        run: |
+          { echo "# مطابقة أذكار الصباح والمساء مع PDF حصن المسلم (مجمع الحرمين) — آلية"; echo; 
+            for f in raw layout mupdf; do echo "## الاستخراج: $f"; echo; python3 tools/adhkar/compare_pdf.py /tmp/v/seen /tmp/v/$f.txt; echo; done; } > docs/ADHKAR_PDF_COMPARE.md
+          grep -E "^PDF words|^الملخص|^## " docs/ADHKAR_PDF_COMPARE.md
+          git config user.name mishkat-bot; git config user.email bot@users.noreply.github.com
+          git add docs/ADHKAR_PDF_COMPARE.md; git commit -m "Adhkar vs Hisn PDF comparison (automated)" || exit 0
+          git pull --rebase && git push
