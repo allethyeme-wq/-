@@ -42,6 +42,24 @@ def android(app: Path, f: dict):
             s += f"\ndependencies {{\n    {dep}\n}}\n"
             g.write_text(s, encoding="utf-8")
 
+    if f.get("forceCompileSdk"):
+        root = next((p for p in (app / "android/build.gradle.kts", app / "android/build.gradle") if p.exists()), None)
+        if root is None: fail("root Gradle file not found")
+        r = root.read_text(encoding="utf-8")
+        if "forceCompileSdk" not in r:
+            v = int(f["forceCompileSdk"])
+            if root.suffix == ".kts":
+                r += (f"\n// forceCompileSdk: plugins (e.g. flutter_quick_video_encoder) compile against an old SDK\n"
+                      f"subprojects {{\n    if (name != \"app\") {{\n        val fix = Action<Project> {{\n"
+                      f"            extensions.findByName(\"android\")?.let {{ e ->\n"
+                      f"                e.javaClass.getMethod(\"compileSdkVersion\", Int::class.javaPrimitiveType).invoke(e, {v})\n"
+                      f"            }}\n        }}\n        if (state.executed) fix.execute(this) else afterEvaluate(fix)\n    }}\n}}\n")
+            else:
+                r += (f"\n// forceCompileSdk\nsubprojects {{ sp ->\n    if (sp.name != 'app') {{\n"
+                      f"        def fix = {{ if (sp.extensions.findByName('android')) {{ sp.android.compileSdkVersion {v} }} }}\n"
+                      f"        if (sp.state.executed) fix() else sp.afterEvaluate(fix)\n    }}\n}}\n")
+            root.write_text(r, encoding="utf-8")
+
 def ios(app: Path, f: dict):
     info = app / "ios/Runner/Info.plist"
     with info.open("rb") as fh: d = plistlib.load(fh)

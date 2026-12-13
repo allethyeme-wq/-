@@ -8,5 +8,6 @@
     "android.permission.ACCESS_COARSE_LOCATION"
   ],
   "localNotifications": true,
-  "iosLocationWhenInUseText": "يُستخدم موقعك لحساب مواقيت الصلاة في مدينتك فقط، ويمكنك اختيار المدينة يدوياً بدلاً من ذلك."
+  "iosLocationWhenInUseText": "يُستخدم موقعك لحساب مواقيت الصلاة في مدينتك فقط، ويمكنك اختيار المدينة يدوياً بدلاً من ذلك.",
+  "forceCompileSdk": 35
 }
