@@ -24,7 +24,7 @@ const List<_Section> _sections = <_Section>[
   _Section('quran', MishkatIconId.quran, 'المصحف'),
   _Section('prayer', MishkatIconId.prayer, 'مواقيت الصلاة'),
   _Section('adhkar', MishkatIconId.adhkar, 'الأذكار'),
-  _Section('namesOfAllah', MishkatIconId.namesOfAllah, 'الأسماء الواردة في القرآن'),
+  _Section('namesOfAllah', MishkatIconId.namesOfAllah, 'أسماء الله الحسنى'),
   _Section('tasbih', MishkatIconId.tasbih, 'التسبيح'),
 ];
 

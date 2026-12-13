@@ -1,4 +1,3 @@
-import 'dart:convert';
 import 'dart:io';
 
 import 'package:flutter/material.dart';
@@ -8,10 +7,7 @@ import 'package:mishkat_quran/mishkat_quran.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 NamesBundle _bundle() {
-  final raw = jsonDecode(File('assets/data/names_quran.json').readAsStringSync()) as Map<String, dynamic>;
-  final names = <QuranName>[
-    for (final e in raw['names'] as List) QuranName('${(e as Map)['name']}', e['sura'] as int, e['aya'] as int),
-  ];
+  final names = parseNames(File('assets/data/names_99.json').readAsStringSync());
   const dir = '../../packages/quran/assets/data/';
   final data = QuranData.parse(
       File('${dir}quran-uthmani.txt').readAsStringSync(), File('${dir}quran-data.xml').readAsStringSync());
@@ -22,27 +18,47 @@ NamesBundle _bundle() {
 String _skel(String s) => QuranData.normalize(s).replaceAll('ا', '').replaceAll('ؤ', 'ء').replaceAll('ئ', 'ء');
 
 void main() {
-  test('every name is documented by a real verse that contains it, with a tafsir', () {
+  test('exactly 99 unique names, each with a meaning and documented evidence', () {
     final b = _bundle();
-    expect(b.names.length, greaterThan(60));
-    final seen = <String>{};
+    expect(b.names.length, 99);
+    expect(b.names.map((n) => n.name).toSet().length, 99);
     for (final n in b.names) {
-      expect(seen.add(n.name), isTrue, reason: 'duplicate ${n.name}');
-      final v = b.data.ayah(n.sura, n.aya);
-      expect(v, isNotNull, reason: '${n.name} ${n.sura}:${n.aya}');
-      var bare = _skel(n.name);
-      if (n.name.startsWith('ال') || n.name.startsWith('ٱل')) bare = bare.substring(1);
-      expect(_skel(v!.text).contains(bare), isTrue, reason: '${n.name} not in ${n.sura}:${n.aya}');
-      expect(b.tafsir.of(n.sura, n.aya), isNotNull, reason: 'no tafsir for ${n.sura}:${n.aya}');
+      expect(n.meaning.trim(), isNotEmpty, reason: n.name);
+      if (n.fromQuran) {
+        final v = b.data.ayah(n.sura!, n.aya!);
+        expect(v, isNotNull, reason: '${n.name} ${n.sura}:${n.aya}');
+        expect(b.tafsir.of(n.sura!, n.aya!), isNotNull, reason: 'no tafsir ${n.name}');
+      } else {
+        expect(n.evidence.trim(), isNotEmpty, reason: n.name);
+        expect(n.grade.trim(), isNotEmpty, reason: n.name);
+      }
     }
   });
 
-  test('no claim of the 99 names list in the disclaimer; it denies it', () {
-    expect(kNamesDisclaimer, contains('ليست قائمة الأسماء التسعة والتسعين'));
-    expect(kNamesDisclaimer, contains('ولا مصدراً لحصر الأسماء'));
+  test('undisputed Quran names literally occur in their cited verse; disputed/reserved carry a note', () {
+    final b = _bundle();
+    for (final n in b.names) {
+      if (n.state.isNotEmpty) {
+        expect(n.note.trim(), isNotEmpty, reason: '${n.name} needs a scholarly note');
+        continue;
+      }
+      if (!n.fromQuran) continue;
+      var bare = _skel(n.name);
+      if (n.name.startsWith('ال')) bare = bare.substring(1);
+      expect(_skel(b.data.ayah(n.sura!, n.aya!)!.text).contains(bare), isTrue, reason: '${n.name} not in ${n.sura}:${n.aya}');
+    }
   });
 
-  testWidgets('list, search, favorites persist, detail shows verse + tafsir + reference', (t) async {
+  test('excluded names are absent; the list never claims to be exhaustive', () {
+    final names = _bundle().names.map((n) => n.name).toSet();
+    expect(names.contains('الجواد'), isFalse);
+    expect(names.contains('المحسن'), isFalse);
+    expect(names.containsAll(<String>['الله', 'الوتر', 'الحفي', 'الرب']), isTrue);
+    expect(kNamesDisclaimer, contains('وليست حصراً لجميع أسماء الله'));
+    expect(kNamesDisclaimer, contains('اجتهاد'));
+  });
+
+  testWidgets('list, search, favorites, Quran detail and Sunnah detail', (t) async {
     SharedPreferences.setMockInitialValues(<String, Object>{});
     final prefs = await SharedPreferences.getInstance();
     final b = _bundle();
@@ -60,9 +76,24 @@ void main() {
     expect(prefs.getStringList('names.fav'), <String>['الرحمن']);
     await t.tap(find.byKey(const ValueKey('name-الرحمن')));
     await t.pumpAndSettle();
-    expect(find.byKey(const ValueKey('name-ref')), findsOneWidget);
-    final v = b.data.ayah(1, 3)!.text;
-    expect(find.text(v), findsOneWidget);
+    expect(find.byKey(const ValueKey('name-meaning')), findsOneWidget);
+    expect(find.text(b.data.ayah(1, 3)!.text), findsOneWidget);
     expect(find.byKey(const ValueKey('name-tafsir')), findsOneWidget);
+    await t.pageBack();
+    await t.pumpAndSettle();
+    await t.enterText(find.byKey(const ValueKey('names-search')), 'الوتر');
+    await t.pumpAndSettle();
+    await t.tap(find.byKey(const ValueKey('name-الوتر')));
+    await t.pumpAndSettle();
+    expect(find.byKey(const ValueKey('name-grade')), findsOneWidget);
+    expect(find.textContaining('مسلم ٢٦٧٧'), findsOneWidget);
+    await t.pageBack();
+    await t.pumpAndSettle();
+    await t.enterText(find.byKey(const ValueKey('names-search')), 'الحفي');
+    await t.pumpAndSettle();
+    await t.tap(find.byKey(const ValueKey('name-الحفي')));
+    await t.pumpAndSettle();
+    expect(find.byKey(const ValueKey('name-note')), findsOneWidget);
+    expect(find.textContaining('تردّد الشيخ'), findsOneWidget);
   });
 }

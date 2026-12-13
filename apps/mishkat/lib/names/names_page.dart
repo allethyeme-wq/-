@@ -7,38 +7,55 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import '../quran/quran_loader.dart';
 
-/// A name that appears in the Quran, with the verse it is documented from.
-/// Only the name and the sura:aya reference are stored here; the verse text
-/// (Tanzil) and its tafsir (Muyassar, QuranEnc) are read unmodified from the
-/// bundled Quran files.
+/// One entry of the 99-name list. Quran evidence is a sura:aya whose verse text
+/// (Tanzil) and tafsir (Muyassar, QuranEnc) are read unmodified from the bundled
+/// Quran files; Sunnah evidence is a reference string with the graders' grade.
 class QuranName {
-  const QuranName(this.name, this.sura, this.aya);
+  const QuranName(this.name, this.sura, this.aya,
+      {this.evidence = '', this.grade = '', this.state = '', this.note = '', this.meaning = ''});
   final String name;
-  final int sura;
-  final int aya;
+  final int? sura;
+  final int? aya;
+  final String evidence;
+  final String grade;
+  final String state; // '', 'disputed', 'reserved'
+  final String note;
+  final String meaning;
+  bool get fromQuran => sura != null;
 }
 
 class NamesBundle {
-  const NamesBundle(this.names, this.data, this.tafsir);
+  const NamesBundle(this.names, this.data, this.tafsir, {this.basis = ''});
   final List<QuranName> names;
   final QuranData data;
   final Tafsir tafsir;
+  final String basis;
+}
+
+List<QuranName> parseNames(String json) {
+  final raw = jsonDecode(json) as Map<String, dynamic>;
+  return <QuranName>[
+    for (final e in raw['names'] as List)
+      QuranName('${(e as Map)['name']}', e['sura'] as int?, e['aya'] as int?,
+          evidence: '${e['evidence'] ?? ''}',
+          grade: '${e['grade'] ?? ''}',
+          state: '${e['state'] ?? ''}',
+          note: '${e['note'] ?? ''}',
+          meaning: '${e['meaning'] ?? ''}'),
+  ];
 }
 
 Future<NamesBundle> loadNamesBundle() async {
-  final raw = jsonDecode(await rootBundle.loadString('assets/data/names_quran.json')) as Map<String, dynamic>;
-  final names = <QuranName>[
-    for (final e in raw['names'] as List)
-      QuranName('${(e as Map)['name']}', e['sura'] as int, e['aya'] as int),
-  ];
+  final names = parseNames(await rootBundle.loadString('assets/data/names_99.json'));
   final (data, tafsir) = await loadQuranAssets();
   return NamesBundle(names, data, tafsir);
 }
 
 const String kNamesDisclaimer =
-    'هذه ليست قائمة الأسماء التسعة والتسعين ولا حصراً لأسماء الله الحسنى، ولا يُدّعى فيها اتفاق العلماء على عدد أو ترتيب. '
-    'هي أسماء وردت في القرآن الكريم، وكل اسم موثّق بآية. الشرح المعروض هو تفسير الآية كما ورد في «التفسير الميسر» '
-    'ولا يُعدّ تعريفاً للاسم ولا مصدراً لحصر الأسماء.';
+    'هذه القائمة اجتهاد في جمع تسعة وتسعين اسماً اعتماداً على قائمة الشيخ ابن عثيمين في «القواعد المثلى»، '
+    'وليست حصراً لجميع أسماء الله ولا القائمة النبوية المعيّنة؛ فالحديث الصحيح لم يعيّن الأسماء. '
+    'لكل اسم دليله ودرجته، وما اختُلف في عدّه اسماً أو تردّد فيه العلماء مُنبَّه عليه. '
+    'المعنى المعروض موجز بصياغة تعليمية، وتفسير الآية من «التفسير الميسر» وليس مصدراً لحصر الأسماء.';
 
 class NamesPage extends StatefulWidget {
   const NamesPage({super.key, required this.prefs, this.loader});
@@ -64,7 +81,7 @@ class _NamesPageState extends State<NamesPage> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: const Text('الأسماء الواردة في القرآن'), actions: <Widget>[
+      appBar: AppBar(title: const Text('أسماء الله الحسنى'), actions: <Widget>[
         IconButton(
           key: const ValueKey('names-fav-filter'),
           tooltip: 'المفضلة',
@@ -100,11 +117,10 @@ class _NamesPageState extends State<NamesPage> {
                 itemCount: shown.length,
                 itemBuilder: (_, i) {
                   final n = shown[i];
-                  final info = b.data.sura(n.sura);
                   return ListTile(
                     key: ValueKey('name-${n.name}'),
                     title: Text(n.name),
-                    subtitle: Text('${info.name} : ${n.aya}'),
+                    subtitle: Text(n.fromQuran ? '${b.data.sura(n.sura!).name} : ${n.aya}' : 'السنة: ${n.evidence}'),
                     trailing: IconButton(
                       key: ValueKey('fav-${n.name}'),
                       icon: Icon(_fav.contains(n.name) ? Icons.favorite : Icons.favorite_border),
@@ -131,14 +147,25 @@ class _NameDetail extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final verse = b.data.ayah(n.sura, n.aya);
-    final tafsir = b.tafsir.of(n.sura, n.aya);
-    final sura = b.data.sura(n.sura);
-    return Scaffold(
-      appBar: AppBar(title: Text(n.name)),
-      body: ListView(padding: const EdgeInsets.all(16), children: <Widget>[
-        Text('الإحالة: سورة ${sura.name}، الآية ${n.aya} (نص Tanzil)', key: const ValueKey('name-ref')),
-        const SizedBox(height: 12),
+    final children = <Widget>[
+      Text(n.meaning, key: const ValueKey('name-meaning'), style: Theme.of(context).textTheme.titleMedium),
+      const SizedBox(height: 12),
+    ];
+    if (n.state.isNotEmpty || n.note.isNotEmpty) {
+      children.add(Card(
+        key: const ValueKey('name-note'),
+        child: Padding(
+          padding: const EdgeInsets.all(12),
+          child: Text('${n.state == 'disputed' ? 'مختلف في عدّه اسماً. ' : n.state == 'reserved' ? 'مع تحفظ علمي. ' : ''}${n.note}'),
+        ),
+      ));
+    }
+    if (n.fromQuran) {
+      final verse = b.data.ayah(n.sura!, n.aya!);
+      final tafsir = b.tafsir.of(n.sura!, n.aya!);
+      children.addAll(<Widget>[
+        Text('الدليل: سورة ${b.data.sura(n.sura!).name}، الآية ${n.aya} (نص Tanzil)', key: const ValueKey('name-ref')),
+        const SizedBox(height: 8),
         Text(verse?.text ?? '', key: const ValueKey('name-verse'),
             style: const TextStyle(fontFamily: 'KFGQPCHafs', package: 'mishkat_quran', fontSize: 24, height: 2)),
         const Divider(height: 32),
@@ -146,9 +173,14 @@ class _NameDetail extends StatelessWidget {
         Text(tafsir?.text ?? 'لا يتوفر تفسير لهذه الآية.', key: const ValueKey('name-tafsir')),
         const SizedBox(height: 8),
         Text(b.tafsir.meta.attribution, style: Theme.of(context).textTheme.bodySmall),
-        const SizedBox(height: 16),
-        const Text(kNamesDisclaimer),
-      ]),
-    );
+      ]);
+    } else {
+      children.addAll(<Widget>[
+        Text('الدليل من السنة: ${n.evidence}', key: const ValueKey('name-ref')),
+        Text('الدرجة: ${n.grade}', key: const ValueKey('name-grade')),
+      ]);
+    }
+    children.addAll(const <Widget>[SizedBox(height: 16), Text(kNamesDisclaimer)]);
+    return Scaffold(appBar: AppBar(title: Text(n.name)), body: ListView(padding: const EdgeInsets.all(16), children: children));
   }
 }
