@@ -137,6 +137,8 @@ void main() {
     await t.tap(find.byKey(const ValueKey('set-licenses')));
     await t.pumpAndSettle();
     expect(find.textContaining('Tanzil'), findsWidgets);
+    await t.scrollUntilVisible(find.byKey(const ValueKey('license-everyayah.com')), 200,
+        scrollable: find.byType(Scrollable).first);
     expect(find.textContaining('بانتظار إذن كتابي'), findsWidgets);
   });
 
