@@ -11,6 +11,7 @@ import '../settings/settings_page.dart';
 import '../tasbih/tasbih_page.dart';
 import 'app_services.dart';
 import '../names/names_page.dart';
+import '../adhkar/adhkar_page.dart';
 import 'pending_page.dart';
 
 class _Section {
@@ -88,7 +89,7 @@ class _HomePageState extends State<HomePage> {
       case 'tasbih':
         if (s != null) page = TasbihPage(store: s.tasbih, config: cfg);
       case 'adhkar':
-        page = const PendingContentPage(title: 'الأذكار');
+        page = AdhkarPage(prefs: widget.prefs);
       case 'namesOfAllah':
         page = NamesPage(prefs: widget.prefs);
     }
