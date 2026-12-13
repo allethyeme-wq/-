@@ -126,13 +126,14 @@ void main() {
             child: PublishPage(config: c, sink: _NullSink(), loader: () async => loaded, encoderFactory: () => e, audioFetch: f)));
     await t.pumpWidget(app(RemoteConfig.defaults(), _Enc(), (_) async => wav(0.5, 22050)));
     await t.pumpAndSettle();
-    expect(find.byKey(const ValueKey('pub-reciter')), findsNothing);
-    expect(find.byKey(const ValueKey('pub-video-note')), findsOneWidget);
+    expect(find.byKey(const ValueKey('pub-reciter'), skipOffstage: false), findsNothing);
+    expect(find.byKey(const ValueKey('pub-video-note'), skipOffstage: false), findsOneWidget);
 
     final enc = _Enc();
     final cfg = RemoteConfig.defaults().withFeature('reciterAlafasy', true);
     await t.pumpWidget(app(cfg, enc, (_) async => wav(0.5, 22050)));
     await t.pumpAndSettle();
+    await t.scrollUntilVisible(find.byKey(const ValueKey('pub-reciter')), 300);
     await t.tap(find.byKey(const ValueKey('pub-reciter')));
     await t.pumpAndSettle();
     await t.tap(find.text(alafasy.nameAr).last);
