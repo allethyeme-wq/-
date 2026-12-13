@@ -1,4 +1,4 @@
-name: Probe names hadith
+name: Probe names sources
 on:
   workflow_dispatch:
 permissions:
@@ -8,11 +8,8 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - run: |
-          git clone --depth 1 --filter=blob:none --sparse https://github.com/fawazahmed0/hadith-api h
-          git -C h sparse-checkout set --no-cone '/editions/ara-tirmidhi.json'
-          python3 - <<'PY'
-          import json
-          d=json.load(open('h/editions/ara-tirmidhi.json',encoding='utf-8'))
-          for x in d['hadiths']:
-              if x['hadithnumber']==3507: print(json.dumps(x,ensure_ascii=False,indent=1))
-          PY
+          git clone --depth 1 https://github.com/rn0x/Names_Of_Allah_Json n
+          git -C n log -1 --format='%H %cd %an'
+          ls -la n; cat n/LICENSE* 2>/dev/null | head -15
+          grep -n -i -E "licen|ترخيص|مصدر|source|حقوق" n/README* | head -20
+          for f in n/*.json; do echo $f; head -c 900 $f; echo; done
