@@ -97,6 +97,7 @@ void main() {
       await t.pumpAndSettle();
     }
     expect(find.byKey(const Key('quiz-score')), findsOneWidget);
+    await t.scrollUntilVisible(find.byKey(const Key('quiz-close')), 400);
     await t.tap(find.byKey(const Key('quiz-close')));
     await t.pumpAndSettle();
     expect(prefs.getInt('learn.answered'), 10);
