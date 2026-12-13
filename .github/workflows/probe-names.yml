@@ -1,0 +1,18 @@
+name: Probe names hadith
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  p:
+    runs-on: ubuntu-latest
+    steps:
+      - run: |
+          git clone --depth 1 --filter=blob:none --sparse https://github.com/fawazahmed0/hadith-api h
+          git -C h sparse-checkout set --no-cone '/editions/ara-tirmidhi.json'
+          python3 - <<'PY'
+          import json
+          d=json.load(open('h/editions/ara-tirmidhi.json',encoding='utf-8'))
+          for x in d['hadiths']:
+              if x['hadithnumber']==3507: print(json.dumps(x,ensure_ascii=False,indent=1))
+          PY
