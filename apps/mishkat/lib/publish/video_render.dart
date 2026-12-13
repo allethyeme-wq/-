@@ -103,13 +103,13 @@ Future<String> renderVideo({
           style: TextStyle(fontFamily: 'KFGQPCHafs', package: 'mishkat_quran', fontSize: 44, height: 2, color: style.foreground)),
       textDirection: TextDirection.rtl,
       textAlign: TextAlign.center,
-    )..layout(maxWidth: width - 120.0);
+    )..layout(maxWidth: width * 0.84);
     painters[s] = _SegPainter(tp);
   }
   final refPainter = TextPainter(
     text: TextSpan(text: plan.reference, style: TextStyle(fontSize: 26, color: style.foreground.withValues(alpha: 0.75))),
     textDirection: TextDirection.rtl,
-  )..layout(maxWidth: width - 120.0);
+  )..layout(maxWidth: width * 0.84);
   final audioBytes = Uint8List((kSampleRate ~/ fps) * 2); // zeros = silence
   await encoder.begin(width: width, height: height, fps: fps, path: path);
   for (var i = 0; i < total; i++) {
