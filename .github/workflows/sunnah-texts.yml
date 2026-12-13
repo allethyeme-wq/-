@@ -1,0 +1,17 @@
+name: Sunnah names texts (review material)
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  r:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          git clone --depth 1 --filter=blob:none --sparse https://github.com/fawazahmed0/hadith-api /tmp/h
+          git -C /tmp/h sparse-checkout set --no-cone '/editions/ara-*'
+          { echo "# نصوص أحاديث أسماء السنة (مادة تحقق آلية — ليست محتوى تطبيق)"; python3 tools/names/sunnah_texts.py /tmp/h/editions; } > docs/NAMES_SUNNAH_TEXTS.md
+          git config user.name mishkat-bot; git config user.email bot@users.noreply.github.com
+          git add docs/NAMES_SUNNAH_TEXTS.md; git commit -m "Sunnah names texts (automated)" || exit 0
+          git pull --rebase && git push
