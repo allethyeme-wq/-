@@ -333,3 +333,7 @@ Authors of the article | 6861 | نعم |
 | wind | Wind willows 12 grahame ap.ogg | Public Domain | Kenneth Grahame | 16276 | نعم |
 
 الإجمالي: 308 ملفاً
+
+## الاعتماد الأولي (fetch-sounds)
+اختير ١٢ مقطعاً بعد استبعاد نتائج بحث غير طبيعية (موسيقى، خطب، قراءات). الترخيص لكل ملف في `apps/mishkat/assets/sounds/sounds.json`.
+**لم يُستمع لأي مقطع** بعد (العنوان والوصف فقط)؛ المقطعان `stream1`/`stream2` عنوانهما غير صريح ويحتاجان استماعاً بشرياً. الفئات الناقصة: شلال، نار، بحيرة، صحراء.

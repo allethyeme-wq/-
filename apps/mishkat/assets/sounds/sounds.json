@@ -50,30 +50,6 @@
    "note": "اقتُطع حتى ٩٠ ثانية وحُوّل إلى MP3 أحادي مع تلاشٍ في الطرفين"
   },
   {
-   "id": "waves1",
-   "category": "أمواج المحيط",
-   "categoryId": "waves",
-   "title": "Life on the Ocean Wave",
-   "file": "assets/sounds/waves1.mp3",
-   "license": "Public domain",
-   "author": "U.S. Merchant Marine Academy Band",
-   "source": "https://commons.wikimedia.org/wiki/File:Life_on_the_Ocean_Wave.wav",
-   "bytes": 464186,
-   "note": "اقتُطع حتى ٩٠ ثانية وحُوّل إلى MP3 أحادي مع تلاشٍ في الطرفين"
-  },
-  {
-   "id": "waves2",
-   "category": "أمواج المحيط",
-   "categoryId": "waves",
-   "title": "Square-wave-220-hz-5-seconds",
-   "file": "assets/sounds/waves2.mp3",
-   "license": "CC0",
-   "author": "Sisima70",
-   "source": "https://commons.wikimedia.org/wiki/File:Square-wave-220-hz-5-seconds.wav",
-   "bytes": 40414,
-   "note": "اقتُطع حتى ٩٠ ثانية وحُوّل إلى MP3 أحادي مع تلاشٍ في الطرفين"
-  },
-  {
    "id": "beach1",
    "category": "شاطئ البحر",
    "categoryId": "beach",
@@ -95,30 +71,6 @@
    "author": "NASA/JPL-Caltech/LANL/CNES/CNRS/ISAE-Supaero",
    "source": "https://commons.wikimedia.org/wiki/File:Perseverance_rover%27s_SuperCam_records_wind_on_Mars.oga",
    "bytes": 320199,
-   "note": "اقتُطع حتى ٩٠ ثانية وحُوّل إلى MP3 أحادي مع تلاشٍ في الطرفين"
-  },
-  {
-   "id": "wind2",
-   "category": "رياح",
-   "categoryId": "wind",
-   "title": "Anton Reicha - Wind Quintet Op. 91 No. 1 in C major - 1. Allegro moderato",
-   "file": "assets/sounds/wind2.mp3",
-   "license": "CC BY-SA 2.0",
-   "author": "The Soni Ventorum Wind Quintet, composed of Felix Skowronek, flute; Dan Williams",
-   "source": "https://commons.wikimedia.org/wiki/File:Anton_Reicha_-_Wind_Quintet_Op._91_No._1_in_C_major_-_1._Allegro_moderato.ogg",
-   "bytes": 720604,
-   "note": "اقتُطع حتى ٩٠ ثانية وحُوّل إلى MP3 أحادي مع تلاشٍ في الطرفين"
-  },
-  {
-   "id": "forest1",
-   "category": "طيور الغابة",
-   "categoryId": "forest",
-   "title": "Bird call with so-called separated chirps",
-   "file": "assets/sounds/forest1.mp3",
-   "license": "CC0",
-   "author": "Jidanni",
-   "source": "https://commons.wikimedia.org/wiki/File:Bird_call_with_so-called_separated_chirps.ogg",
-   "bytes": 342560,
    "note": "اقتُطع حتى ٩٠ ثانية وحُوّل إلى MP3 أحادي مع تلاشٍ في الطرفين"
   },
   {
@@ -182,30 +134,6 @@
    "note": "اقتُطع حتى ٩٠ ثانية وحُوّل إلى MP3 أحادي مع تلاشٍ في الطرفين"
   },
   {
-   "id": "waterfall1",
-   "category": "شلال",
-   "categoryId": "waterfall",
-   "title": "Chopin - 12 Études, Op. 10 - No. 1 in C major 'Waterfall' (Edward Neeman)",
-   "file": "assets/sounds/waterfall1.mp3",
-   "license": "Public domain",
-   "author": "Frédéric Chopin",
-   "source": "https://commons.wikimedia.org/wiki/File:Chopin_-_12_%C3%89tudes,_Op._10_-_No._1_in_C_major_%27Waterfall%27_(Edward_Neeman).flac",
-   "bytes": 720945,
-   "note": "اقتُطع حتى ٩٠ ثانية وحُوّل إلى MP3 أحادي مع تلاشٍ في الطرفين"
-  },
-  {
-   "id": "waterfall2",
-   "category": "شلال",
-   "categoryId": "waterfall",
-   "title": "LL-Q150 (fra)-Poslovitch-cascade du Bockloch",
-   "file": "assets/sounds/waterfall2.mp3",
-   "license": "CC0",
-   "author": "Speaker: Poslovitch\nRecorder: Poslovitch",
-   "source": "https://commons.wikimedia.org/wiki/File:LL-Q150_(fra)-Poslovitch-cascade_du_Bockloch.wav",
-   "bytes": 14880,
-   "note": "اقتُطع حتى ٩٠ ثانية وحُوّل إلى MP3 أحادي مع تلاشٍ في الطرفين"
-  },
-  {
    "id": "night1",
    "category": "ليل وصراصير",
    "categoryId": "night",
@@ -215,66 +143,6 @@
    "author": "Glaneur de sons.",
    "source": "https://commons.wikimedia.org/wiki/File:Nature_sounds_ambience_in_a_Dordogne_pond.ogg",
    "bytes": 456872,
-   "note": "اقتُطع حتى ٩٠ ثانية وحُوّل إلى MP3 أحادي مع تلاشٍ في الطرفين"
-  },
-  {
-   "id": "night2",
-   "category": "ليل وصراصير",
-   "categoryId": "night",
-   "title": "55 Rajesh Santumal Kamra Recalls His Family’s Journey from Devlali to Ulhasnagar",
-   "file": "assets/sounds/night2.mp3",
-   "license": "CC BY-SA 4.0",
-   "author": "EngProff",
-   "source": "https://commons.wikimedia.org/wiki/File:55_Rajesh_Santumal_Kamra_Recalls_His_Family%E2%80%99s_Journey_from_Devlali_to_Ulhasnagar.ogg",
-   "bytes": 720604,
-   "note": "اقتُطع حتى ٩٠ ثانية وحُوّل إلى MP3 أحادي مع تلاشٍ في الطرفين"
-  },
-  {
-   "id": "fire1",
-   "category": "نار مشتعلة",
-   "categoryId": "fire",
-   "title": "Friendly Fire Iraq (audio)",
-   "file": "assets/sounds/fire1.mp3",
-   "license": "Public domain",
-   "author": "غير محدد",
-   "source": "https://commons.wikimedia.org/wiki/File:Friendly_Fire_Iraq_(audio).ogg",
-   "bytes": 720604,
-   "note": "اقتُطع حتى ٩٠ ثانية وحُوّل إلى MP3 أحادي مع تلاشٍ في الطرفين"
-  },
-  {
-   "id": "fire2",
-   "category": "نار مشتعلة",
-   "categoryId": "fire",
-   "title": "JFK inaugural address",
-   "file": "assets/sounds/fire2.mp3",
-   "license": "Public domain",
-   "author": "John F. Kennedy",
-   "source": "https://commons.wikimedia.org/wiki/File:JFK_inaugural_address.ogg",
-   "bytes": 720604,
-   "note": "اقتُطع حتى ٩٠ ثانية وحُوّل إلى MP3 أحادي مع تلاشٍ في الطرفين"
-  },
-  {
-   "id": "lake1",
-   "category": "ماء بحيرة",
-   "categoryId": "lake",
-   "title": "Internationale-ind",
-   "file": "assets/sounds/lake1.mp3",
-   "license": "Public domain",
-   "author": "Учхљёная, PKI (Partai Komunis Indonesia), KOM, Pierre De Geyter",
-   "source": "https://commons.wikimedia.org/wiki/File:Internationale-ind.ogg",
-   "bytes": 720604,
-   "note": "اقتُطع حتى ٩٠ ثانية وحُوّل إلى MP3 أحادي مع تلاشٍ في الطرفين"
-  },
-  {
-   "id": "lake2",
-   "category": "ماء بحيرة",
-   "categoryId": "lake",
-   "title": "Araby joyce lw",
-   "file": "assets/sounds/lake2.mp3",
-   "license": "Public domain",
-   "author": "James Joyce, read by Linda Wilcox",
-   "source": "https://commons.wikimedia.org/wiki/File:Araby_joyce_lw.ogg",
-   "bytes": 720604,
    "note": "اقتُطع حتى ٩٠ ثانية وحُوّل إلى MP3 أحادي مع تلاشٍ في الطرفين"
   }
  ]
