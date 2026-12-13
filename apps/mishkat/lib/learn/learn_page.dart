@@ -183,11 +183,14 @@ class _QuizPageState extends State<QuizPage> {
                             ? Colors.red.withValues(alpha: 0.25)
                             : cs.surfaceContainerHighest,
               ),
-              child: ListTile(
-                key: Key('opt-$k'),
-                title: Text(q.options[k]),
-                trailing: _picked == null ? null : Icon(k == q.correct ? Icons.check_circle : k == _picked ? Icons.cancel : null),
-                onTap: () => _pick(k),
+              child: Material(
+                type: MaterialType.transparency,
+                child: ListTile(
+                  key: Key('opt-$k'),
+                  title: Text(q.options[k]),
+                  trailing: _picked == null ? null : Icon(k == q.correct ? Icons.check_circle : k == _picked ? Icons.cancel : null),
+                  onTap: () => _pick(k),
+                ),
               ),
             ),
           ),
