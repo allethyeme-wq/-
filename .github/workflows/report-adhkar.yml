@@ -1,0 +1,30 @@
+name: Adhkar chapter report (morning/evening)
+# Builds the per-item verification report against open hadith editions (fawazahmed0, MIT repo) and Tanzil.
+# Commits only the markdown report (never adhkar text).
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  report:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Fetch inputs
+        run: |
+          mkdir -p /tmp/v && cd /tmp/v
+          git clone --depth 1 https://github.com/Seen-Arabic/Morning-And-Evening-Adhkar-DB seen
+          git clone --depth 1 --filter=blob:none --sparse https://github.com/fawazahmed0/hadith-api hadith
+          git -C hadith sparse-checkout set --no-cone '/editions/ara-*'
+          ls hadith/editions | head -40
+          git -C hadith log -1 --format='commit %H %cd'
+      - name: Report
+        run: |
+          python3 tools/adhkar/report_morning_evening.py /tmp/v/seen /tmp/v/hadith/editions packages/quran/assets/data/quran-uthmani.txt > /tmp/report.md
+          { echo "# تقرير فصل أذكار الصباح والمساء (آلي) — لم يُعتمد"; echo; echo "مولَّد من workflow report-adhkar؛ المصادر: Seen-Arabic (MIT) + fawazahmed0/hadith-api (MIT، مصدر نسخ الأحاديث غير موثّق الحقوق بعد) + Tanzil."; echo; cat /tmp/report.md; } > docs/ADHKAR_REPORT_MORNING_EVENING.md
+          head -30 docs/ADHKAR_REPORT_MORNING_EVENING.md
+      - name: Commit
+        run: |
+          git config user.name "mishkat-bot"; git config user.email "bot@users.noreply.github.com"
+          git add docs/ADHKAR_REPORT_MORNING_EVENING.md; git commit -m "Adhkar morning/evening chapter report (automated)" || exit 0
+          git pull --rebase && git push
