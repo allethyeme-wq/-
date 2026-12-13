@@ -39,3 +39,4 @@ flutter:
     - assets/data/CITIES_SOURCE.json
     - assets/data/names_99.json
     - assets/data/adhkar.json
+    - assets/sounds/

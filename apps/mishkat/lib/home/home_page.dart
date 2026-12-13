@@ -8,6 +8,7 @@ import '../prayer/prayer_engine.dart';
 import '../prayer/prayer_page.dart';
 import '../quran/quran_tab.dart';
 import '../settings/settings_page.dart';
+import '../sounds/sounds_page.dart';
 import '../tasbih/tasbih_page.dart';
 import 'app_services.dart';
 import '../names/names_page.dart';
@@ -30,6 +31,7 @@ const List<_Section> _sections = <_Section>[
   _Section('namesOfAllah', MishkatIconId.namesOfAllah, 'أسماء الله الحسنى'),
   _Section('tasbih', MishkatIconId.tasbih, 'التسبيح'),
   _Section('publishQuran', MishkatIconId.publishQuran, 'نشر الآيات'),
+  _Section('mediaLibrary', MishkatIconId.mediaLibrary, 'الأصوات الطبيعية'),
 ];
 
 /// The real home screen. Sections appear or disappear with the dashboard's
@@ -93,6 +95,8 @@ class _HomePageState extends State<HomePage> {
         if (s != null) page = TasbihPage(store: s.tasbih, config: cfg);
       case 'publishQuran':
         page = PublishPage(config: cfg, sink: SystemSink(), encoderFactory: NativeVideoEncoder.new);
+      case 'mediaLibrary':
+        page = SoundsPage(config: cfg);
       case 'adhkar':
         page = AdhkarPage(prefs: widget.prefs);
       case 'namesOfAllah':
