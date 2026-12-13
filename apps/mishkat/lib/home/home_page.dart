@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:mishkat_shared/mishkat_shared.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import '../learn/learn_page.dart';
 import '../poetry/poetry_page.dart';
 import '../prayer/prayer_engine.dart';
 import '../prayer/prayer_page.dart';
@@ -32,6 +33,7 @@ const List<_Section> _sections = <_Section>[
   _Section('namesOfAllah', MishkatIconId.namesOfAllah, 'أسماء الله الحسنى'),
   _Section('tasbih', MishkatIconId.tasbih, 'التسبيح'),
   _Section('publishQuran', MishkatIconId.publishQuran, 'نشر الآيات'),
+  _Section('learn', MishkatIconId.learn, 'التعلّم'),
   _Section('poetry', MishkatIconId.poetry, 'الشعر'),
   _Section('mediaLibrary', MishkatIconId.mediaLibrary, 'الأصوات الطبيعية'),
 ];
@@ -97,6 +99,8 @@ class _HomePageState extends State<HomePage> {
         if (s != null) page = TasbihPage(store: s.tasbih, config: cfg);
       case 'publishQuran':
         page = PublishPage(config: cfg, sink: SystemSink(), encoderFactory: NativeVideoEncoder.new);
+      case 'learn':
+        page = LearnPage(prefs: widget.prefs, config: cfg);
       case 'poetry':
         page = PoetryPage(prefs: widget.prefs, config: cfg);
       case 'mediaLibrary':
