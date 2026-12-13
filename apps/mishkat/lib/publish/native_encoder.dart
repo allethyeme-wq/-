@@ -16,6 +16,7 @@ class NativeVideoEncoder implements VideoEncoder {
         height: height,
         fps: fps,
         videoBitrate: 2500000,
+        profileLevel: ProfileLevel.any,
         audioChannels: 1,
         audioBitrate: 64000,
         sampleRate: kSampleRate,
