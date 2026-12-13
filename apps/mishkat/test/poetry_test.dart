@@ -51,6 +51,7 @@ void main() {
     expect(prefs.getStringList('poetry.fav'), <String>[poems.first.id]);
     expect(clip, poems.first.plain);
     expect(shared, poems.first.plain);
+    await t.scrollUntilVisible(find.byKey(const Key('poem-source')), 500, scrollable: find.byType(Scrollable).last);
     expect(find.byKey(const Key('poem-source')), findsOneWidget);
 
     final hidden = RemoteConfig.defaults().withButton('poetry.copy', false).withButton('poetry.share', false);
