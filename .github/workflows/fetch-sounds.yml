@@ -12,5 +12,5 @@ jobs:
       - run: python3 tools/sounds/fetch_sounds.py
       - run: |
           git config user.name mishkat-bot; git config user.email bot@users.noreply.github.com
-          git add apps/mishkat/assets/sounds; git commit -m "Nature sounds from Wikimedia Commons (licence-filtered, attributed)" || exit 0
+          git add -A apps/mishkat/assets/sounds; git commit -m "Nature sounds from Wikimedia Commons (licence-filtered, attributed)" || exit 0
           git pull --rebase && git push
