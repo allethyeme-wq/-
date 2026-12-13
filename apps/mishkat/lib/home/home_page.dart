@@ -12,7 +12,6 @@ import '../tasbih/tasbih_page.dart';
 import 'app_services.dart';
 import '../names/names_page.dart';
 import '../adhkar/adhkar_page.dart';
-import 'pending_page.dart';
 
 class _Section {
   const _Section(this.id, this.icon, this.title);
