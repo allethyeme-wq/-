@@ -10,6 +10,9 @@ import 'package:mishkat_app/publish/recitation_audio.dart';
 import 'package:mishkat_app/publish/video_render.dart';
 import 'package:mishkat_app/quran/quran_loader.dart';
 import 'package:mishkat_quran/mishkat_quran.dart';
+import 'package:audio_decode/audio_decode.dart';
+import 'package:http/http.dart' as http;
+import 'package:mishkat_app/publish/file_sink.dart';
 import 'package:path_provider/path_provider.dart';
 
 Uint8List _wav(double seconds, int rate, double hz) {
@@ -101,5 +104,54 @@ void main() {
     expect(tr['vide']!, closeTo(expected, 0.4));
     expect(tr['soun']!, closeTo(expected, 0.4));
     expect((tr['vide']! - tr['soun']!).abs(), lessThan(0.3));
+  });
+
+  testWidgets('REAL recitation (everyayah files, downloaded over the network) -> synced MP4 saved by SystemSink', (t) async {
+    final (data, _) = await loadQuranAssets();
+    final sizes = <int, int>{};
+    final rec = await t.runAsync(() => buildRecitationAudio(
+        reciter: alafasy,
+        sura: 112,
+        from: 1,
+        to: 4,
+        fetch: (u) async {
+          final r = await http.get(Uri.parse(u));
+          expect(r.statusCode, 200, reason: u);
+          sizes[u.hashCode] = r.bodyBytes.length;
+          return r.bodyBytes;
+        }));
+    expect(sizes.length, 4);
+    // Each verse span = decoded clip + fixed gap; clips must be real speech (seconds long, not silent).
+    for (var a = 1; a <= 4; a++) {
+      final span = rec!.durations[a]!.inMilliseconds / 1000;
+      // ignore: avoid_print
+      print('AYAH $a span ${span}s');
+      expect(span, greaterThan(1.5));
+    }
+    var offset = 0;
+    for (var a = 1; a <= 4; a++) {
+      final n = (rec!.durations[a]!.inMicroseconds * kSampleRate / 1e6).round();
+      final speech = rec.samples.sublist(offset, offset + n - (kVerseGap.inMicroseconds * kSampleRate / 1e6).round());
+      final rms = sqrt(speech.fold<double>(0, (acc, v) => acc + v * v) / speech.length);
+      // ignore: avoid_print
+      print('AYAH $a rms ${rms.round()}');
+      expect(rms, greaterThan(300), reason: 'ayah $a should contain audible recitation');
+      // The recitation must be audible right at the start of the verse span (no leading dead air > 0.5 s).
+      final head = speech.sublist(0, (0.5 * kSampleRate).round());
+      expect(head.any((v) => v.abs() > 500), isTrue, reason: 'ayah $a starts late');
+      offset += n;
+    }
+    final plan = buildPlan(data, 112, 1, 4, clipDurations: rec!.durations);
+    final sink = SystemSink();
+    final path = await t.runAsync(() => sink.videoPath('it-real-112.mp4'));
+    final out = await t.runAsync(() => renderVideo(
+        plan: plan, encoder: NativeVideoEncoder(), path: path!, style: kCardStyles.first, width: 360, height: 640, fps: 15, audio: rec.samples));
+    final bytes = File(out!).readAsBytesSync();
+    final tr = _tracks(bytes);
+    // ignore: avoid_print
+    print('REAL TRACKS $tr expected ${plan.total.inMilliseconds / 1000}s size ${bytes.length}');
+    expect(tr.keys, containsAll(<String>['vide', 'soun']));
+    expect((tr['vide']! - tr['soun']!).abs(), lessThan(0.3));
+    expect(tr['soun']!, closeTo(plan.total.inMilliseconds / 1000, 0.4));
   });
 }
