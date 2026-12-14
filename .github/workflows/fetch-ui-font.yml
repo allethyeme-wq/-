@@ -1,0 +1,31 @@
+name: Fetch UI font (IBM Plex Sans Arabic, OFL)
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  font:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Download from google/fonts (OFL) and record provenance
+        run: |
+          set -e
+          D=packages/shared/fonts
+          mkdir -p $D
+          B=https://raw.githubusercontent.com/google/fonts/main/ofl/ibmplexsansarabic
+          for w in Regular Medium SemiBold Bold; do curl -fsSL "$B/IBMPlexSansArabic-$w.ttf" -o "$D/IBMPlexSansArabic-$w.ttf"; done
+          curl -fsSL "$B/OFL.txt" -o $D/OFL-IBMPlexSansArabic.txt
+          head -5 $D/OFL-IBMPlexSansArabic.txt
+          python3 - <<'PY'
+          import hashlib,glob,json
+          out={f.split('/')[-1]:hashlib.sha256(open(f,'rb').read()).hexdigest() for f in sorted(glob.glob('packages/shared/fonts/*.ttf'))}
+          json.dump({'font':'IBM Plex Sans Arabic','license':'SIL OFL 1.1','source':'https://github.com/google/fonts/tree/main/ofl/ibmplexsansarabic','sha256':out},open('packages/shared/fonts/SOURCE.json','w'),indent=1)
+          PY
+          ls -l $D
+      - name: Commit
+        run: |
+          git config user.name "mishkat-bot"; git config user.email "bot@users.noreply.github.com"
+          git add packages/shared/fonts
+          git commit -m "Add IBM Plex Sans Arabic UI font (OFL)" || exit 0
+          git pull --rebase -q; git push -q
