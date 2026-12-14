@@ -39,6 +39,7 @@ class _Loc implements LocationProvider {
   Future<LocationResult> current() async => const LocationResult(LocationOutcome.failed);
 }
 
+const String _only = String.fromEnvironment('SHOT_ONLY');
 const String _tag = String.fromEnvironment('SHOT_TAG', defaultValue: 'run');
 const Map<String, List<double>> _devices = <String, List<double>>{
   'small-360x640': <double>[360, 640, 2],
@@ -140,6 +141,8 @@ Future<void> _loadFonts() async {
 /// Serves assets straight from disk so the real pages (which read rootBundle) fill with real data.
 void _serveAssetsFromDisk() {
   TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger.setMockMessageHandler('flutter/assets', (msg) async {
+    // ignore: avoid_print
+    print('ASSET REQ ${msg == null ? 'null' : utf8.decode(msg.buffer.asUint8List(msg.offsetInBytes, msg.lengthInBytes))}');
     final key = utf8.decode(msg!.buffer.asUint8List(msg.offsetInBytes, msg.lengthInBytes));
     if (key == 'AssetManifest.bin') return const StandardMessageCodec().encodeMessage(<String, Object>{});
     String? path;
@@ -163,6 +166,7 @@ void _serveAssetsFromDisk() {
 void main() {
   setUpAll(_loadFonts);
   for (final e in _devices.entries) {
+    if (_only.isNotEmpty && !e.key.startsWith(_only)) continue;
     testWidgets('screens on ${e.key}', (t) async {
       _serveAssetsFromDisk();
       final d = e.value;

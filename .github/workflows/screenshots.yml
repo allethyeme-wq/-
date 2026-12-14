@@ -3,6 +3,9 @@ name: Design screenshots
 on:
   workflow_dispatch:
     inputs:
+      only:
+        description: device prefix filter (optional)
+        default: ''
       tag:
         description: label for this run (e.g. before / after)
         default: run
@@ -21,7 +24,7 @@ jobs:
         working-directory: apps/mishkat
         run: |
           flutter pub get
-          flutter test test/screenshots/screens_test.dart --dart-define=SHOT_TAG=${{ inputs.tag }}
+          flutter test test/screenshots/screens_test.dart --dart-define=SHOT_TAG=${{ inputs.tag }} --dart-define=SHOT_ONLY=${{ inputs.only }}
       - uses: actions/upload-artifact@v4
         with:
           name: screenshots-${{ inputs.tag }}
