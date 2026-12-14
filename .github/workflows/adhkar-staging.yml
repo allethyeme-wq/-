@@ -1,0 +1,24 @@
+name: Adhkar staging (Hisn al-Muslim, full)
+# The staging JSON (full text of an un-licensed dataset) is uploaded as a workflow ARTIFACT only; the repo gets a text-free markdown report.
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  stage:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          mkdir -p /tmp/v && cd /tmp/v
+          git clone --depth 1 --filter=blob:none --sparse https://github.com/fawazahmed0/hadith-api hadith
+          git -C hadith sparse-checkout set --no-cone '/editions/ara-*'
+      - run: python3 tools/adhkar/build_staging.py /tmp/v/hadith/editions packages/quran/assets/data/quran-uthmani.txt /tmp/adhkar_staging.json docs/ADHKAR_HISN_STAGING_REPORT.md
+      - uses: actions/upload-artifact@v4
+        with:
+          name: adhkar-staging
+          path: /tmp/adhkar_staging.json
+      - run: |
+          git config user.name mishkat-bot; git config user.email bot@users.noreply.github.com
+          git add docs/ADHKAR_HISN_STAGING_REPORT.md; git commit -m "Hisn staging report (text-free)" || exit 0
+          git pull --rebase && git push
