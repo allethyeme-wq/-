@@ -6,6 +6,7 @@ import 'package:mishkat_shared/mishkat_shared.dart';
 import 'design_lab/design_lab_page.dart';
 import 'home/app_services.dart';
 import 'home/home_page.dart';
+import 'push/push_registrar.dart';
 import 'remote/remote_controller.dart';
 import 'remote/remote_overlay.dart';
 import 'settings/app_preferences.dart';
@@ -18,6 +19,7 @@ class MishkatApp extends StatefulWidget {
     this.remoteFactory,
     this.startOnLab = false,
     this.servicesFactory,
+    this.pushFactory,
   });
 
   /// Opens the design lab as the first screen (kept so the Phase 1/2 behaviour
@@ -26,6 +28,9 @@ class MishkatApp extends StatefulWidget {
 
   /// Builds the feature services (notifications, GPS, cities); replaced in tests.
   final Future<AppServices> Function(bool Function() notificationsEnabled)? servicesFactory;
+
+  /// Builds the push-token registrar (null = push disabled, e.g. no Firebase project yet).
+  final PushRegistrar? Function(bool Function() enabled)? pushFactory;
 
   final AppPreferences preferences;
 
@@ -42,6 +47,7 @@ class _MishkatAppState extends State<MishkatApp> with WidgetsBindingObserver {
   late final MotionSettings _motion;
   RemoteController? _remote;
   Future<AppServices>? _services;
+  PushRegistrar? _push;
 
   @override
   void initState() {
@@ -63,6 +69,9 @@ class _MishkatAppState extends State<MishkatApp> with WidgetsBindingObserver {
               notificationsEnabled: enabled,
               ios: defaultTargetPlatform == TargetPlatform.iOS);
     }
+    _push = widget.pushFactory?.call(() => (_remote?.config ?? RemoteConfig.defaults()).featureEnabled('pushNotifications'));
+    _push?.listen();
+    _push?.sync();
     if (_remote != null) {
       WidgetsBinding.instance.addObserver(this);
       _remote!.addListener(_onRemote);
@@ -77,6 +86,7 @@ class _MishkatAppState extends State<MishkatApp> with WidgetsBindingObserver {
     if (state == AppLifecycleState.resumed) {
       _remote?.refresh();
       _services?.then((s) => s.scheduler.sync());
+      _push?.sync();
     }
   }
 

@@ -28,6 +28,7 @@ const Map<String, String> kFeatureLabels = <String, String>{
   'mediaDownloads': 'تنزيل الوسائط',
   'quizzes': 'الاختبارات',
   'prayerNotifications': 'إشعارات الصلاة',
+  'pushNotifications': 'إشعارات الدفع (من لوحة الإدارة)',
 };
 
 const Map<String, String> kMotionLabels = <String, String>{

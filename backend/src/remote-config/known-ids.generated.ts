@@ -27,6 +27,7 @@ export const KNOWN_FEATURES: readonly string[] = [
   "mediaDownloads",
   "quizzes",
   "prayerNotifications",
+  "pushNotifications",
   "reciterAlafasy",
   "reciterSudais",
   "reciterMasad"

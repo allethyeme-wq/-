@@ -51,6 +51,7 @@ export const REMOTE_DEFAULTS = {
     "mediaDownloads": true,
     "quizzes": true,
     "prayerNotifications": true,
+    "pushNotifications": true,
     "reciterAlafasy": false,
     "reciterSudais": false,
     "reciterMasad": false

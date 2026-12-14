@@ -9,7 +9,7 @@
   "features": {
     "tafsir": true, "recitation": true, "repeatAyah": true, "bookmarks": true, "favorites": true,
     "shareImages": true, "videoCreation": true, "naturalSounds": true, "mediaDownloads": true,
-    "quizzes": true, "prayerNotifications": true,
+    "quizzes": true, "prayerNotifications": true, "pushNotifications": true,
     "reciterAlafasy": false, "reciterSudais": false, "reciterMasad": false
   },
   "buttons": {
