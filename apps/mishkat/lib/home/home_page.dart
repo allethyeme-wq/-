@@ -277,7 +277,7 @@ class _SectionTileState extends State<_SectionTile> {
     final p = context.mishkat.palette;
     final tt = Theme.of(context).textTheme;
     final sec = widget.sec;
-    final tint = Color.lerp(p.surface, p.accent, 0.10)!;
+    final tint = Color.lerp(p.surface, p.primary, 0.045)!;
     final shape = _shapeFor(sec.id);
     final feat = widget.wide;
     final fg = feat ? p.onPrimary : p.textPrimary;

@@ -137,7 +137,28 @@ Future<void> _loadFonts() async {
   }
 }
 
+/// Serves assets straight from disk so the real pages (which read rootBundle) fill with real data.
+void _serveAssetsFromDisk() {
+  TestWidgetsFlutterBinding.ensureInitialized();
+  TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger.setMockMessageHandler('flutter/assets', (msg) async {
+    final key = utf8.decode(msg!.buffer.asUint8List(msg.offsetInBytes, msg.lengthInBytes));
+    if (key == 'AssetManifest.bin') return const StandardMessageCodec().encodeMessage(<String, Object>{});
+    String? path;
+    if (key.startsWith('packages/mishkat_quran/')) {
+      path = '../../packages/quran/${key.substring('packages/mishkat_quran/'.length)}';
+    } else if (key.startsWith('packages/mishkat_shared/')) {
+      path = '../../packages/shared/${key.substring('packages/mishkat_shared/'.length)}';
+    } else {
+      path = key;
+    }
+    final f = File(path);
+    if (!f.existsSync()) return null;
+    return ByteData.sublistView(f.readAsBytesSync());
+  });
+}
+
 void main() {
+  _serveAssetsFromDisk();
   setUpAll(_loadFonts);
   for (final e in _devices.entries) {
     testWidgets('screens on ${e.key}', (t) async {
