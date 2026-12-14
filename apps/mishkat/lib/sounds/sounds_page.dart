@@ -251,7 +251,9 @@ class _SoundsPageState extends State<SoundsPage> {
                             borderRadius: BorderRadius.circular(18),
                             border: _current?.id == s.id ? Border.all(color: Colors.white, width: 2) : null,
                           ),
-                          child: ListTile(
+                          child: Material(
+                            type: MaterialType.transparency,
+                            child: ListTile(
                             key: Key('sound-${s.id}'),
                             textColor: Colors.white,
                             iconColor: Colors.white,
@@ -260,6 +262,7 @@ class _SoundsPageState extends State<SoundsPage> {
                             subtitle: Text('${s.author} · ${s.license}',
                                 key: Key('credit-${s.id}'), style: const TextStyle(color: Colors.white70, fontSize: 11)),
                             onTap: () => _toggle(s),
+                          ),
                           ),
                         ),
                       ),
