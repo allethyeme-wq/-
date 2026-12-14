@@ -141,19 +141,28 @@ void main() {
         await back();
       }
 
-      await t.tap(find.byKey(const ValueKey('open-settings')));
-      await _settle(t);
-      await _snap(t, key, e.key, '20-settings');
-      for (final k in <String>['set-themes', 'set-licenses', 'open-lab']) {
-        final f = find.byKey(ValueKey(k));
-        if (f.evaluate().isEmpty) continue;
-        await t.ensureVisible(f);
-        await t.tap(f);
+      Future<void> settings(String? sub, String name) async {
+        await back();
+        await t.tap(find.byKey(const ValueKey('open-settings')));
         await _settle(t);
-        await _snap(t, key, e.key, '21-$k');
-        await t.pageBack();
-        await _settle(t);
+        if (sub != null) {
+          final f = find.byKey(ValueKey(sub));
+          if (f.evaluate().isEmpty) {
+            // ignore: avoid_print
+            print('SKIP $name: $sub not found');
+            return;
+          }
+          await t.ensureVisible(f);
+          await t.tap(f, warnIfMissed: false);
+          await _settle(t);
+        }
+        await _snap(t, key, e.key, name);
       }
+
+      await settings(null, '20-settings');
+      await settings('set-themes', '21-themes');
+      await settings('set-licenses', '22-licenses');
+      await settings('open-lab', '23-lab');
     });
   }
 }
