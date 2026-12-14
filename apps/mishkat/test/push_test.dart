@@ -21,7 +21,7 @@ void main() {
     prefs = await SharedPreferences.getInstance();
   });
 
-  PushRegistrar make(_Src s, List<String> log, {bool on = true, bool fail = false}) => PushRegistrar(
+  PushRegistrar make(PushTokenSource s, List<String> log, {bool on = true, bool fail = false}) => PushRegistrar(
         source: s,
         prefs: prefs,
         enabled: () => on,
