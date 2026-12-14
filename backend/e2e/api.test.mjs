@@ -174,6 +174,27 @@ test('refresh rotates; reuse of the old refresh token kills the session; logout 
   assert.equal((await api('GET', '/v1/admin/me', { token: t3 })).status, 401);
 });
 
+test('push: devices register publicly; notifications need a permission, send once, stats count devices (real Postgres)', async () => {
+  const T1 = 'e2e-android-token-'.padEnd(40, 'x');
+  const T2 = 'e2e-ios-token-'.padEnd(40, 'y');
+  assert.equal((await api('POST', '/v1/devices', { body: { token: T1, platform: 'android', appVersion: '1.0.0' } })).status, 204);
+  assert.equal((await api('POST', '/v1/devices', { body: { token: T1, platform: 'android', appVersion: '1.0.1' } })).status, 204);
+  assert.equal((await api('POST', '/v1/devices', { body: { token: T2, platform: 'ios' } })).status, 204);
+  assert.equal((await api('POST', '/v1/devices', { body: { token: 'short', platform: 'ios' } })).status, 400);
+  assert.equal((await api('GET', '/v1/admin/notifications')).status, 401);
+  const c = await api('POST', '/v1/admin/notifications', { token, body: { title: 'اختبار', body: 'نص', platforms: ['android'] } });
+  assert.equal(c.status, 201);
+  const sent = await api('POST', `/v1/admin/notifications/${c.json.id}/send`, { token });
+  assert.equal(sent.status, 201);
+  assert.equal(sent.json.status, 'sent');
+  assert.equal(sent.json.sent, 1);
+  assert.equal((await api('POST', `/v1/admin/notifications/${c.json.id}/send`, { token })).status, 409);
+  const l = await api('GET', '/v1/admin/notifications', { token });
+  assert.equal(l.json.devices.android, 1);
+  assert.equal(l.json.devices.ios, 1);
+  assert.equal((await api('DELETE', '/v1/devices', { body: { token: T2 } })).status, 204);
+});
+
 test('the account locks after repeated failures', async () => {
   for (let i = 0; i < 5; i++) await api('POST', '/v1/admin/auth/login', { body: { username: 'owner', password: 'Wrong-Password-1' } });
   const r = await api('POST', '/v1/admin/auth/login', { body: { username: 'owner', password: PASS } });

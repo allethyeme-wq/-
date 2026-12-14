@@ -54,6 +54,31 @@ export interface AnnouncementRecord {
   updatedAt: string;
 }
 
+export interface DeviceRecord {
+  id: string;
+  platform: 'android' | 'ios';
+  token: string;
+  appVersion: string;
+  locale: string;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface NotificationRecord {
+  id: string;
+  title: string;
+  body: string;
+  linkUrl: string;
+  platforms: string[];
+  status: 'draft' | 'sent';
+  sent: number;
+  failed: number;
+  provider: string;
+  createdBy: string | null;
+  createdAt: string;
+  sentAt: string | null;
+}
+
 export interface AuditRecord {
   id: string;
   adminId: string | null;
@@ -106,6 +131,16 @@ export interface Store {
   updateAnnouncement(a: AnnouncementRecord): Promise<void>;
   deleteAnnouncement(id: string): Promise<boolean>;
   listAnnouncements(): Promise<AnnouncementRecord[]>;
+
+  // push devices + notifications
+  /** Inserts, or refreshes the existing row with the same token. */
+  upsertDevice(d: DeviceRecord): Promise<void>;
+  deleteDeviceByToken(token: string): Promise<boolean>;
+  listDevices(): Promise<DeviceRecord[]>;
+  createNotification(n: NotificationRecord): Promise<void>;
+  getNotification(id: string): Promise<NotificationRecord | null>;
+  updateNotification(n: NotificationRecord): Promise<void>;
+  listNotifications(): Promise<NotificationRecord[]>;
 
   // audit
   appendAudit(record: AuditRecord): Promise<void>;

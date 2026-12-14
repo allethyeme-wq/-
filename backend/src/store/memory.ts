@@ -1,5 +1,5 @@
 import type {
-  AdminRecord, AnnouncementRecord, AuditRecord, ConfigVersionRecord, SessionRecord, Store,
+  AdminRecord, AnnouncementRecord, AuditRecord, ConfigVersionRecord, DeviceRecord, NotificationRecord, SessionRecord, Store,
 } from './store.ts';
 import { ConfigConflict } from './store.ts';
 
@@ -12,6 +12,8 @@ export class MemoryStore implements Store {
   configs: ConfigVersionRecord[] = [];
   announcements: Map<string, AnnouncementRecord> = new Map();
   audit: AuditRecord[] = [];
+  devices: Map<string, DeviceRecord> = new Map();
+  notifications: Map<string, NotificationRecord> = new Map();
 
   async createAdmin(admin: AdminRecord): Promise<void> {
     for (const a of this.admins.values()) if (a.username === admin.username) throw new Error('username already exists');
@@ -113,5 +115,29 @@ export class MemoryStore implements Store {
   }
   async listAudit(limit: number): Promise<AuditRecord[]> {
     return this.audit.slice(-limit).reverse().map(clone);
+  }
+
+  async upsertDevice(d: DeviceRecord): Promise<void> {
+    const cur = this.devices.get(d.token);
+    this.devices.set(d.token, clone(cur ? { ...cur, platform: d.platform, appVersion: d.appVersion, locale: d.locale, updatedAt: d.updatedAt } : d));
+  }
+  async deleteDeviceByToken(token: string): Promise<boolean> {
+    return this.devices.delete(token);
+  }
+  async listDevices(): Promise<DeviceRecord[]> {
+    return [...this.devices.values()].map(clone);
+  }
+  async createNotification(n: NotificationRecord): Promise<void> {
+    this.notifications.set(n.id, clone(n));
+  }
+  async getNotification(id: string): Promise<NotificationRecord | null> {
+    const n = this.notifications.get(id);
+    return n ? clone(n) : null;
+  }
+  async updateNotification(n: NotificationRecord): Promise<void> {
+    if (this.notifications.has(n.id)) this.notifications.set(n.id, clone(n));
+  }
+  async listNotifications(): Promise<NotificationRecord[]> {
+    return [...this.notifications.values()].map(clone).sort((x, y) => y.createdAt.localeCompare(x.createdAt));
   }
 }

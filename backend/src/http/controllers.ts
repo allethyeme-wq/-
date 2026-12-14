@@ -53,6 +53,20 @@ export class PublicController {
     return { version: snap.version, updatedAt: snap.updatedAt, config: snap.config };
   }
 
+  @Post('devices')
+  @HttpCode(204)
+  async registerDevice(@Req() req: any, @Body() body: any) {
+    limit(this.ctx.publicLimiter, `dev:${clientIp(req)}`);
+    await this.ctx.notifications.registerDevice(body);
+  }
+
+  @Delete('devices')
+  @HttpCode(204)
+  async unregisterDevice(@Req() req: any, @Body() body: any) {
+    limit(this.ctx.publicLimiter, `dev:${clientIp(req)}`);
+    await this.ctx.notifications.unregisterDevice(body);
+  }
+
   @Get('messages')
   async messages(@Req() req: any, @Res({ passthrough: true }) res: any, @Query('platform') platform?: string, @Query('appVersion') appVersion?: string) {
     limit(this.ctx.publicLimiter, `pub:${clientIp(req)}`);
@@ -167,6 +181,24 @@ export class AdminController {
   }
 
   // ---- audit
+  @Get('notifications')
+  async notifications(@Headers('authorization') auth?: string) {
+    await authorize(this.ctx, auth, 'notifications:read');
+    return { notifications: await this.ctx.notifications.list(), devices: await this.ctx.notifications.stats() };
+  }
+
+  @Post('notifications')
+  async createNotification(@Headers('authorization') auth: string | undefined, @Body() body: any) {
+    const a = await authorize(this.ctx, auth, 'notifications:write');
+    return this.ctx.notifications.create(actorOf(a), body);
+  }
+
+  @Post('notifications/:id/send')
+  async sendNotification(@Headers('authorization') auth: string | undefined, @Param('id') id: string) {
+    const a = await authorize(this.ctx, auth, 'notifications:write');
+    return this.ctx.notifications.send(actorOf(a), id);
+  }
+
   @Get('audit')
   async audit(@Headers('authorization') auth: string | undefined, @Query('limit') lim?: string) {
     await authorize(this.ctx, auth, 'audit:read');

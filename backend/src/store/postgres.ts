@@ -1,7 +1,7 @@
 import { Pool } from 'pg';
 import type { PoolClient } from 'pg';
 import type {
-  AdminRecord, AnnouncementRecord, AuditRecord, ConfigVersionRecord, SessionRecord, Store,
+  AdminRecord, AnnouncementRecord, AuditRecord, ConfigVersionRecord, DeviceRecord, NotificationRecord, SessionRecord, Store,
 } from './store.ts';
 import { ConfigConflict } from './store.ts';
 
@@ -36,6 +36,15 @@ function announcementFrom(r: any): AnnouncementRecord {
     platforms: r.platforms, minAppVersion: r.min_app_version, maxAppVersion: r.max_app_version,
     publishAt: isoReq(r.publish_at), expiresAt: iso(r.expires_at), active: r.active, createdBy: r.created_by,
     createdAt: isoReq(r.created_at), updatedAt: isoReq(r.updated_at),
+  };
+}
+function deviceFrom(r: any): DeviceRecord {
+  return { id: r.id, platform: r.platform, token: r.token, appVersion: r.app_version, locale: r.locale, createdAt: isoReq(r.created_at), updatedAt: isoReq(r.updated_at) };
+}
+function notificationFrom(r: any): NotificationRecord {
+  return {
+    id: r.id, title: r.title, body: r.body, linkUrl: r.link_url, platforms: r.platforms, status: r.status, sent: r.sent, failed: r.failed,
+    provider: r.provider, createdBy: r.created_by, createdAt: isoReq(r.created_at), sentAt: iso(r.sent_at),
   };
 }
 function auditFrom(r: any): AuditRecord {
@@ -199,6 +208,42 @@ export class PostgresStore implements Store {
   async listAnnouncements(): Promise<AnnouncementRecord[]> {
     const r = await this.pool.query('SELECT * FROM announcements ORDER BY created_at DESC');
     return r.rows.map(announcementFrom);
+  }
+
+  // ---- push devices + notifications
+  async upsertDevice(d: DeviceRecord): Promise<void> {
+    await this.pool.query(
+      `INSERT INTO devices (id, platform, token, app_version, locale, created_at, updated_at) VALUES ($1,$2,$3,$4,$5,$6,$7)
+       ON CONFLICT (token) DO UPDATE SET platform=EXCLUDED.platform, app_version=EXCLUDED.app_version, locale=EXCLUDED.locale, updated_at=EXCLUDED.updated_at`,
+      [d.id, d.platform, d.token, d.appVersion, d.locale, d.createdAt, d.updatedAt],
+    );
+  }
+  async deleteDeviceByToken(token: string): Promise<boolean> {
+    const r = await this.pool.query('DELETE FROM devices WHERE token = $1', [token]);
+    return (r.rowCount ?? 0) > 0;
+  }
+  async listDevices(): Promise<DeviceRecord[]> {
+    const r = await this.pool.query('SELECT * FROM devices ORDER BY created_at');
+    return r.rows.map(deviceFrom);
+  }
+  async createNotification(n: NotificationRecord): Promise<void> {
+    await this.pool.query(
+      `INSERT INTO notifications (id, title, body, link_url, platforms, status, sent, failed, provider, created_by, created_at, sent_at)
+       VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12)`,
+      [n.id, n.title, n.body, n.linkUrl, n.platforms, n.status, n.sent, n.failed, n.provider, n.createdBy, n.createdAt, n.sentAt],
+    );
+  }
+  async getNotification(id: string): Promise<NotificationRecord | null> {
+    if (!UUID.test(id)) return null;
+    const r = await this.pool.query('SELECT * FROM notifications WHERE id = $1', [id]);
+    return r.rows[0] ? notificationFrom(r.rows[0]) : null;
+  }
+  async updateNotification(n: NotificationRecord): Promise<void> {
+    await this.pool.query('UPDATE notifications SET status=$2, sent=$3, failed=$4, provider=$5, sent_at=$6 WHERE id=$1', [n.id, n.status, n.sent, n.failed, n.provider, n.sentAt]);
+  }
+  async listNotifications(): Promise<NotificationRecord[]> {
+    const r = await this.pool.query('SELECT * FROM notifications ORDER BY created_at DESC LIMIT 200');
+    return r.rows.map(notificationFrom);
   }
 
   // ---- audit
