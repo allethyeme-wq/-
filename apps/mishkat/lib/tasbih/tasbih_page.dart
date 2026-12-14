@@ -22,7 +22,6 @@ class TasbihPage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final cs = Theme.of(context).colorScheme;
     return Scaffold(
       appBar: AppBar(title: const Text('التسبيح')),
       body: ListenableBuilder(
@@ -44,21 +43,51 @@ class TasbihPage extends StatelessWidget {
                 child: GestureDetector(
                   key: const ValueKey('tasbih-tap'),
                   onTap: _tap,
-                  child: SizedBox(
-                    width: 240,
-                    height: 240,
-                    child: Stack(alignment: Alignment.center, children: <Widget>[
-                      SizedBox.expand(
-                        child: CircularProgressIndicator(
-                          value: target > 0 ? store.count / target : 0,
-                          strokeWidth: 10,
-                          backgroundColor: cs.surfaceContainerHighest,
-                        ),
+                  child: TweenAnimationBuilder<double>(
+                    key: ValueKey('pulse-${store.count}'),
+                    tween: Tween<double>(begin: store.count == 0 ? 1 : 1.05, end: 1),
+                    duration: const Duration(milliseconds: 180),
+                    curve: Curves.easeOut,
+                    builder: (_, v, child) => Transform.scale(scale: v, child: child),
+                    child: Container(
+                      width: 270,
+                      height: 270,
+                      decoration: BoxDecoration(
+                        shape: BoxShape.circle,
+                        gradient: LinearGradient(
+                            begin: Alignment.topRight,
+                            end: Alignment.bottomLeft,
+                            colors: <Color>[context.mishkat.palette.primary, context.mishkat.palette.primaryEnd]),
+                        boxShadow: <BoxShadow>[
+                          BoxShadow(color: context.mishkat.palette.primary.withValues(alpha: 0.30), blurRadius: 28, offset: const Offset(0, 12)),
+                        ],
                       ),
-                      Text(arabicDigits(store.count),
-                          key: const ValueKey('tasbih-count'),
-                          style: Theme.of(context).textTheme.displayLarge),
-                    ]),
+                      child: Stack(alignment: Alignment.center, children: <Widget>[
+                        Padding(
+                          padding: const EdgeInsets.all(10),
+                          child: SizedBox.expand(
+                            child: CircularProgressIndicator(
+                              value: target > 0 ? store.count / target : 0,
+                              strokeWidth: 8,
+                              strokeCap: StrokeCap.round,
+                              color: context.mishkat.palette.onPrimary,
+                              backgroundColor: context.mishkat.palette.onPrimary.withValues(alpha: 0.22),
+                            ),
+                          ),
+                        ),
+                        Column(mainAxisSize: MainAxisSize.min, children: <Widget>[
+                          Text(arabicDigits(store.count),
+                              key: const ValueKey('tasbih-count'),
+                              style: Theme.of(context).textTheme.displayLarge?.copyWith(
+                                  fontSize: 84, fontWeight: FontWeight.w700, color: context.mishkat.palette.onPrimary)),
+                          Text(target > 0 ? 'من ${arabicDigits(target)}' : 'عدّ حر',
+                              style: Theme.of(context)
+                                  .textTheme
+                                  .titleMedium
+                                  ?.copyWith(color: context.mishkat.palette.onPrimary.withValues(alpha: 0.85))),
+                        ]),
+                      ]),
+                    ),
                   ),
                 ),
               ),
@@ -89,12 +118,20 @@ class TasbihPage extends StatelessWidget {
                   onChanged: store.setVibrate,
                 ),
               ]),
-              const Divider(),
-              Text('الإحصاءات', style: Theme.of(context).textTheme.titleMedium),
-              _stat('اليوم', store.today, key: 'stat-today'),
-              _stat('آخر ٧ أيام', store.week, key: 'stat-week'),
-              _stat('الإجمالي', store.total, key: 'stat-total'),
-              _stat('الدورات المكتملة', store.rounds, key: 'stat-rounds'),
+              const SizedBox(height: 18),
+              Text('الإحصاءات', style: Theme.of(context).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w700)),
+              const SizedBox(height: 8),
+              Row(children: <Widget>[
+                Expanded(child: _stat(context, 'اليوم', store.today, key: 'stat-today')),
+                const SizedBox(width: 8),
+                Expanded(child: _stat(context, 'آخر ٧ أيام', store.week, key: 'stat-week')),
+              ]),
+              const SizedBox(height: 8),
+              Row(children: <Widget>[
+                Expanded(child: _stat(context, 'الإجمالي', store.total, key: 'stat-total')),
+                const SizedBox(width: 8),
+                Expanded(child: _stat(context, 'الدورات المكتملة', store.rounds, key: 'stat-rounds')),
+              ]),
               ListTile(
                 key: const ValueKey('daily-goal'),
                 title: Text(store.dailyGoal == 0
@@ -138,11 +175,19 @@ class TasbihPage extends StatelessWidget {
     );
   }
 
-  Widget _stat(String label, int v, {required String key}) => ListTile(
-        dense: true,
-        title: Text(label),
-        trailing: Text(arabicDigits(v), key: ValueKey(key)),
-      );
+  Widget _stat(BuildContext context, String label, int v, {required String key}) {
+    final p = context.mishkat.palette;
+    final tt = Theme.of(context).textTheme;
+    return Container(
+      padding: const EdgeInsets.symmetric(vertical: 14, horizontal: 12),
+      decoration: BoxDecoration(color: p.surface, borderRadius: BorderRadius.circular(18), border: Border.all(color: p.outline)),
+      child: Column(children: <Widget>[
+        Text(arabicDigits(v), key: ValueKey(key), style: tt.headlineSmall?.copyWith(fontWeight: FontWeight.w700, color: p.primary)),
+        const SizedBox(height: 2),
+        Text(label, style: tt.bodySmall?.copyWith(color: p.textSecondary)),
+      ]),
+    );
+  }
 
   Future<void> _addDhikr(BuildContext context) async {
     final text = await showDialog<String>(context: context, builder: (_) => const _TextDialog(title: 'ذكر جديد', hint: 'اكتب الذكر'));
