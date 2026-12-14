@@ -7,6 +7,8 @@ root = pathlib.Path(__file__).resolve().parents[2]
 TERMS = {'rain': 'rain drops', 'storm': 'thunderstorm lightning', 'waterfall': 'waterfall', 'sea': 'sea waves beach', 'river': 'river stream',
          'wind': 'windy field grass', 'night': 'night sky stars', 'lake': 'lake mountains reflection', 'forest': 'forest sunlight trees',
          'birds': 'bird branch', 'fire': 'campfire flames', 'cave': 'cave', 'insects': 'cicada', 'desert': 'desert dunes'}
+import os
+if os.environ.get('TERMS_JSON'): TERMS = json.loads(os.environ['TERMS_JSON'])
 def api(p):
     u = 'https://commons.wikimedia.org/w/api.php?' + urllib.parse.urlencode(p | {'format': 'json'})
     for w in (1.5, 10, 30, 60):
@@ -36,7 +38,7 @@ for cid, term in TERMS.items():
             time.sleep(1.5); got += 1
             rep.append(f"| {fn} | {p['title'][5:]} | {lic} | {clean(m.get('Artist', {}).get('value'))[:60]} | {ii.get('descriptionurl')} |")
             print(rep[-1], flush=True)
-(root / 'docs/SOUND_IMAGES_CANDIDATES.md').write_text('\n'.join(rep), encoding='utf-8')
+(root / ('docs/SOUND_IMAGES_CANDIDATES2.md' if os.environ.get('TERMS_JSON') else 'docs/SOUND_IMAGES_CANDIDATES.md')).write_text('\n'.join(rep), encoding='utf-8')
 # contact sheets (one per category) so they can be reviewed visually
 for cid in TERMS:
     fs = sorted(outdir.glob(f'{cid}_*.jpg'))

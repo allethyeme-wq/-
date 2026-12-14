@@ -11,8 +11,10 @@ jobs:
       - uses: actions/checkout@v4
       - run: sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg
       - run: python3 tools/sounds/fetch_images.py
+        env:
+          TERMS_JSON: '{"wind":"wheat field wind","fire":"fire flames","fire2":"bonfire","fire3":"fireplace","wind2":"sand dune wind","wind3":"grass meadow"}'
       - run: |
           git config user.name mishkat-bot; git config user.email bot@users.noreply.github.com
           mkdir -p docs/img_review && cp build/img_candidates/sheet_*.jpg docs/img_review/
-          git add docs/SOUND_IMAGES_CANDIDATES.md docs/img_review; git commit -m "Image candidates + contact sheets" || exit 0
+          git add docs/SOUND_IMAGES_CANDIDATES*.md docs/img_review; git commit -m "Image candidates + contact sheets" || exit 0
           git pull --rebase && git push
