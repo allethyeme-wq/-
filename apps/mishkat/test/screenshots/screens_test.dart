@@ -91,8 +91,8 @@ Widget _app(SharedPreferences raw, RemoteConfig cfg, GlobalKey shot) {
 }
 
 Future<void> _settle(WidgetTester t) async {
-  for (var i = 0; i < 12; i++) {
-    await t.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 15)));
+  for (var i = 0; i < 40; i++) {
+    await t.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 60)));
     await t.pump(const Duration(milliseconds: 120));
   }
 }

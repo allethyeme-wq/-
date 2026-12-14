@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 import 'package:mishkat_shared/mishkat_shared.dart';
@@ -121,69 +122,267 @@ class _HomePageState extends State<HomePage> {
     final cfg = widget.config;
     final visible = _sections.where((s) => cfg.sectionEnabled(s.id)).toList();
     final s = _services;
+    final cs = Theme.of(context).colorScheme;
+    final tt = Theme.of(context).textTheme;
+    final motion = MishkatMotion.of(context);
+    final featured = visible.where((e) => e.id == 'quran').toList();
+    final rest = visible.where((e) => e.id != 'quran').toList();
+
+    Widget animated(int i, Widget child) {
+      if (motion.reduced) return child;
+      return TweenAnimationBuilder<double>(
+        tween: Tween<double>(begin: 0, end: 1),
+        duration: Duration(milliseconds: 380 + 55 * (i > 8 ? 8 : i)),
+        curve: Curves.easeOutCubic,
+        builder: (_, v, c) => Opacity(opacity: v, child: Transform.translate(offset: Offset(0, 18 * (1 - v)), child: c)),
+        child: child,
+      );
+    }
+
     return Scaffold(
-      appBar: AppBar(
-        title: const Text('مِشكاة'),
-        backgroundColor: Colors.transparent,
-        elevation: 0,
-        scrolledUnderElevation: 0,
-        actions: <Widget>[
-          if (cfg.sectionEnabled('settings'))
-            IconButton(
-              key: const ValueKey('open-settings'),
-              tooltip: 'الإعدادات',
-              icon: const MishkatIcon(MishkatIconId.settings),
-              onPressed: () => Navigator.of(context).push<void>(MaterialPageRoute<void>(
-                builder: (_) => Directionality(
-                  textDirection: TextDirection.rtl,
-                  child: SettingsPage(
-                    theme: widget.theme,
-                    motion: widget.motion,
-                    prefs: widget.prefs,
-                    config: cfg,
-                  ),
-                ),
-              )),
-            ),
-        ],
-      ),
       body: SafeArea(
-        child: ListView(
-          padding: const EdgeInsets.all(16),
-          children: <Widget>[
-            if (cfg.sectionEnabled('prayer') && s != null) _NextPrayerCard(services: s, onTap: () => _open(context, 'prayer')),
-            const SizedBox(height: 8),
-            GridView.count(
-              shrinkWrap: true,
-              physics: const NeverScrollableScrollPhysics(),
-              crossAxisCount: 2,
-              mainAxisSpacing: 12,
-              crossAxisSpacing: 12,
-              childAspectRatio: 1.25,
-              children: <Widget>[
-                for (final sec in visible)
-                  Card(
-                    key: ValueKey('section-${sec.id}'),
-                    child: InkWell(
-                      borderRadius: BorderRadius.circular(16),
-                      onTap: () => _open(context, sec.id),
-                      child: Column(
-                        mainAxisAlignment: MainAxisAlignment.center,
-                        children: <Widget>[
-                          MishkatIcon(sec.icon, size: 36, color: Theme.of(context).colorScheme.primary),
-                          const SizedBox(height: 8),
-                          Text(sec.title, textAlign: TextAlign.center),
-                        ],
+        child: LayoutBuilder(builder: (context, box) {
+          final wide = box.maxWidth >= 600;
+          final cols = wide ? 3 : 2;
+          return ListView(
+            padding: EdgeInsets.fromLTRB(wide ? 32 : 18, 8, wide ? 32 : 18, 28),
+            children: <Widget>[
+              Row(children: <Widget>[
+                Expanded(
+                  child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: <Widget>[
+                    Text('السلام عليكم', style: tt.bodyMedium?.copyWith(color: cs.onSurfaceVariant)),
+                    Text('مِشكاة', style: tt.headlineMedium?.copyWith(fontWeight: FontWeight.w700, color: cs.primary)),
+                  ]),
+                ),
+                if (cfg.sectionEnabled('settings'))
+                  IconButton.filledTonal(
+                    key: const ValueKey('open-settings'),
+                    tooltip: 'الإعدادات',
+                    icon: const MishkatIcon(MishkatIconId.settings),
+                    onPressed: () => Navigator.of(context).push<void>(MaterialPageRoute<void>(
+                      builder: (_) => Directionality(
+                        textDirection: TextDirection.rtl,
+                        child: SettingsPage(theme: widget.theme, motion: widget.motion, prefs: widget.prefs, config: cfg),
                       ),
-                    ),
+                    )),
                   ),
-              ],
+              ]),
+              const SizedBox(height: 14),
+              if (cfg.sectionEnabled('prayer') && s != null)
+                animated(0, _NextPrayerCard(services: s, onTap: () => _open(context, 'prayer'))),
+              const SizedBox(height: 14),
+              for (final sec in featured)
+                animated(1, _SectionTile(sec: sec, wide: true, onTap: () => _open(context, sec.id))),
+              if (featured.isNotEmpty) const SizedBox(height: 12),
+              _TileGrid(
+                cols: cols,
+                children: <Widget>[
+                  for (var i = 0; i < rest.length; i++)
+                    animated(i + 2, _SectionTile(sec: rest[i], onTap: () => _open(context, rest[i].id))),
+                ],
+              ),
+            ],
+          );
+        }),
+      ),
+    );
+  }
+}
+
+/// Lays tiles out in equal-height rows; a last odd tile stretches across the row.
+class _TileGrid extends StatelessWidget {
+  const _TileGrid({required this.cols, required this.children});
+  final int cols;
+  final List<Widget> children;
+
+  @override
+  Widget build(BuildContext context) {
+    final rows = <Widget>[];
+    for (var i = 0; i < children.length; i += cols) {
+      final chunk = children.sublist(i, i + cols > children.length ? children.length : i + cols);
+      rows.add(Padding(
+        padding: const EdgeInsets.only(bottom: 12),
+        child: IntrinsicHeight(
+          child: Row(crossAxisAlignment: CrossAxisAlignment.stretch, children: <Widget>[
+            for (var k = 0; k < chunk.length; k++) ...<Widget>[
+              if (k > 0) const SizedBox(width: 12),
+              Expanded(child: chunk[k]),
+            ],
+          ]),
+        ),
+      ));
+    }
+    return Column(children: rows);
+  }
+}
+
+// Each section gets its own silhouette and tint so the grid reads as a set of distinct places,
+// not one repeated button. Tints are mixed from the active theme, so all ten themes keep working.
+BorderRadius _shapeFor(String id) {
+  switch (id) {
+    case 'quran':
+      return const BorderRadius.only(
+          topLeft: Radius.circular(26), topRight: Radius.circular(26), bottomLeft: Radius.circular(26), bottomRight: Radius.circular(26));
+    case 'prayer':
+      return const BorderRadius.only(
+          topLeft: Radius.circular(40), topRight: Radius.circular(40), bottomLeft: Radius.circular(14), bottomRight: Radius.circular(14));
+    case 'adhkar':
+      return const BorderRadius.only(
+          topLeft: Radius.circular(30), bottomRight: Radius.circular(30), topRight: Radius.circular(10), bottomLeft: Radius.circular(10));
+    case 'namesOfAllah':
+      return BorderRadius.circular(34);
+    case 'tasbih':
+      return const BorderRadius.only(
+          topRight: Radius.circular(30), bottomLeft: Radius.circular(30), topLeft: Radius.circular(10), bottomRight: Radius.circular(10));
+    case 'publishQuran':
+      return BorderRadius.circular(14);
+    case 'learn':
+      return const BorderRadius.only(
+          topLeft: Radius.circular(40), topRight: Radius.circular(12), bottomLeft: Radius.circular(12), bottomRight: Radius.circular(40));
+    case 'poetry':
+      return const BorderRadius.only(
+          topLeft: Radius.circular(12), topRight: Radius.circular(40), bottomLeft: Radius.circular(40), bottomRight: Radius.circular(12));
+    default:
+      return BorderRadius.circular(26);
+  }
+}
+
+const Map<String, String> _blurb = <String, String>{
+  'quran': 'اقرأ واستمع وتدبّر',
+  'prayer': 'الأوقات والتنبيهات',
+  'adhkar': 'أذكار اليوم والليلة',
+  'namesOfAllah': 'تسعة وتسعون اسماً',
+  'tasbih': 'عدّاد وأهداف يومية',
+  'publishQuran': 'فيديو وصورة للآيات',
+  'learn': 'اختبارات وبطاقات',
+  'poetry': 'من عيون الشعر العربي',
+  'mediaLibrary': 'أصوات الطبيعة للسكينة',
+};
+
+class _SectionTile extends StatefulWidget {
+  const _SectionTile({required this.sec, required this.onTap, this.wide = false});
+  final _Section sec;
+  final VoidCallback onTap;
+  final bool wide;
+
+  @override
+  State<_SectionTile> createState() => _SectionTileState();
+}
+
+class _SectionTileState extends State<_SectionTile> {
+  bool _down = false;
+
+  @override
+  Widget build(BuildContext context) {
+    final p = context.mishkat.palette;
+    final tt = Theme.of(context).textTheme;
+    final sec = widget.sec;
+    final tint = Color.lerp(p.surface, p.accent, 0.10)!;
+    final shape = _shapeFor(sec.id);
+    final feat = widget.wide;
+    final fg = feat ? p.onPrimary : p.textPrimary;
+    return AnimatedScale(
+      scale: _down ? 0.97 : 1,
+      duration: const Duration(milliseconds: 120),
+      child: Material(
+        key: ValueKey('section-${sec.id}'),
+        color: Colors.transparent,
+        child: Ink(
+          decoration: BoxDecoration(
+            borderRadius: shape,
+            gradient: feat
+                ? LinearGradient(begin: Alignment.topRight, end: Alignment.bottomLeft, colors: <Color>[p.primary, p.primaryEnd])
+                : null,
+            color: feat ? null : tint,
+            border: Border.all(color: feat ? Colors.transparent : p.outline),
+            boxShadow: <BoxShadow>[
+              BoxShadow(color: p.primary.withValues(alpha: feat ? 0.22 : 0.07), blurRadius: feat ? 22 : 12, offset: const Offset(0, 6)),
+            ],
+          ),
+          child: InkWell(
+            borderRadius: shape,
+            onTap: widget.onTap,
+            onHighlightChanged: (v) => setState(() => _down = v),
+            child: Padding(
+              padding: EdgeInsets.symmetric(horizontal: 16, vertical: feat ? 22 : 18),
+              child: feat
+                  ? Row(children: <Widget>[
+                      _IconBadge(icon: sec.icon, color: p.onPrimary, bg: p.onPrimary.withValues(alpha: 0.18), size: 30),
+                      const SizedBox(width: 14),
+                      Expanded(
+                        child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: <Widget>[
+                          Text(sec.title, style: tt.titleLarge?.copyWith(color: fg, fontWeight: FontWeight.w700)),
+                          const SizedBox(height: 2),
+                          Text(_blurb[sec.id] ?? '', style: tt.bodyMedium?.copyWith(color: fg.withValues(alpha: 0.85))),
+                        ]),
+                      ),
+                      Icon(Icons.chevron_left, color: fg),
+                    ])
+                  : Column(crossAxisAlignment: CrossAxisAlignment.start, children: <Widget>[
+                      _IconBadge(icon: sec.icon, color: p.primary, bg: p.primary.withValues(alpha: 0.10), size: 26),
+                      const SizedBox(height: 14),
+                      Text(sec.title, style: tt.titleMedium?.copyWith(fontWeight: FontWeight.w700, color: fg)),
+                      const SizedBox(height: 2),
+                      Text(_blurb[sec.id] ?? '', style: tt.bodySmall?.copyWith(color: p.textSecondary)),
+                    ]),
             ),
-          ],
+          ),
         ),
       ),
     );
   }
+}
+
+class _IconBadge extends StatelessWidget {
+  const _IconBadge({required this.icon, required this.color, required this.bg, required this.size});
+  final MishkatIconId icon;
+  final Color color;
+  final Color bg;
+  final double size;
+
+  @override
+  Widget build(BuildContext context) => Container(
+        width: size + 22,
+        height: size + 22,
+        decoration: BoxDecoration(color: bg, shape: BoxShape.circle),
+        alignment: Alignment.center,
+        child: MishkatIcon(icon, size: size, color: color),
+      );
+}
+
+/// Subtle eight-point star lattice drawn behind the prayer card.
+class _StarPainter extends CustomPainter {
+  _StarPainter(this.color);
+  final Color color;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final paint = Paint()
+      ..color = color
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 1.2;
+    const step = 46.0;
+    for (double y = 0; y < size.height + step; y += step) {
+      for (double x = 0; x < size.width + step; x += step) {
+        final c = Offset(x + (y / step).floor() % 2 * step / 2, y);
+        final path = Path();
+        for (var i = 0; i < 8; i++) {
+          final r = i.isEven ? 16.0 : 8.0;
+          final a = i * 3.14159265 / 4 - 3.14159265 / 8;
+          final pt = c + Offset(r * _cos(a), r * _sin(a));
+          i == 0 ? path.moveTo(pt.dx, pt.dy) : path.lineTo(pt.dx, pt.dy);
+        }
+        path.close();
+        canvas.drawPath(path, paint);
+      }
+    }
+  }
+
+  static double _cos(double a) => math.cos(a);
+  static double _sin(double a) => math.sin(a);
+
+  @override
+  bool shouldRepaint(_StarPainter old) => old.color != color;
 }
 
 class _NextPrayerCard extends StatelessWidget {
@@ -194,21 +393,51 @@ class _NextPrayerCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final st = services.prayer.status();
-    final cs = Theme.of(context).colorScheme;
-    return Card(
+    final p = context.mishkat.palette;
+    final tt = Theme.of(context).textTheme;
+    final decorative = MishkatMotion.of(context).decorative;
+    return Material(
       key: const ValueKey('home-next-prayer'),
-      color: cs.primaryContainer,
-      child: InkWell(
-        borderRadius: BorderRadius.circular(16),
-        onTap: onTap,
-        child: Padding(
-          padding: const EdgeInsets.all(16),
-          child: Column(children: <Widget>[
-            Text(services.prayer.settings.city.label, style: Theme.of(context).textTheme.labelLarge),
-            Text('${kPrayerNames[st.next]} — ${fmtClock(st.nextTime)}',
-                key: const ValueKey('home-next-name'), style: Theme.of(context).textTheme.headlineSmall),
-            Text('متبقٍ ${fmtDuration(st.untilNext)}', key: const ValueKey('home-countdown')),
-          ]),
+      color: Colors.transparent,
+      child: Ink(
+        decoration: BoxDecoration(
+          borderRadius: BorderRadius.circular(28),
+          gradient: LinearGradient(begin: Alignment.topRight, end: Alignment.bottomLeft, colors: <Color>[p.primary, p.primaryEnd]),
+          boxShadow: <BoxShadow>[BoxShadow(color: p.primary.withValues(alpha: 0.28), blurRadius: 24, offset: const Offset(0, 10))],
+        ),
+        child: InkWell(
+          borderRadius: BorderRadius.circular(28),
+          onTap: onTap,
+          child: ClipRRect(
+            borderRadius: BorderRadius.circular(28),
+            child: Stack(children: <Widget>[
+              if (decorative)
+                Positioned.fill(child: CustomPaint(painter: _StarPainter(p.onPrimary.withValues(alpha: 0.07)))),
+              Padding(
+                padding: const EdgeInsets.fromLTRB(20, 18, 20, 18),
+                child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: <Widget>[
+                  Row(children: <Widget>[
+                    Icon(Icons.place_outlined, size: 16, color: p.onPrimary.withValues(alpha: 0.85)),
+                    const SizedBox(width: 4),
+                    Text(services.prayer.settings.city.label,
+                        style: tt.labelLarge?.copyWith(color: p.onPrimary.withValues(alpha: 0.9))),
+                  ]),
+                  const SizedBox(height: 10),
+                  Text('الصلاة القادمة', style: tt.bodySmall?.copyWith(color: p.onPrimary.withValues(alpha: 0.8))),
+                  Text('${kPrayerNames[st.next]} — ${fmtClock(st.nextTime)}',
+                      key: const ValueKey('home-next-name'),
+                      style: tt.headlineMedium?.copyWith(color: p.onPrimary, fontWeight: FontWeight.w700)),
+                  const SizedBox(height: 10),
+                  Container(
+                    padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+                    decoration: BoxDecoration(color: p.onPrimary.withValues(alpha: 0.18), borderRadius: BorderRadius.circular(20)),
+                    child: Text('متبقٍ ${fmtDuration(st.untilNext)}',
+                        key: const ValueKey('home-countdown'), style: tt.bodyMedium?.copyWith(color: p.onPrimary)),
+                  ),
+                ]),
+              ),
+            ]),
+          ),
         ),
       ),
     );
