@@ -2,6 +2,7 @@ import 'dart:convert';
 
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:mishkat_shared/mishkat_shared.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 /// One dhikr. Only items marked `verified` (text, tashkeel, source and takhrij
@@ -109,11 +110,26 @@ class _AdhkarPageState extends State<AdhkarPage> {
             if (!snap.hasData) return const Center(child: CircularProgressIndicator());
             final chapters = snap.data!;
             if (chapters.isEmpty) {
-              return const Center(
+              final pal = context.mishkat.palette;
+              final tt = Theme.of(context).textTheme;
+              return Center(
                 child: Padding(
-                  padding: EdgeInsets.all(24),
-                  child: Text('الأذكار قيد المراجعة والتوثيق، ولن يظهر نص قبل التحقق من نصه وتشكيله وتخريجه.',
-                      key: ValueKey('adhkar-pending'), textAlign: TextAlign.center),
+                  padding: const EdgeInsets.all(28),
+                  child: Column(mainAxisSize: MainAxisSize.min, children: <Widget>[
+                    Container(
+                      width: 96,
+                      height: 96,
+                      decoration: BoxDecoration(color: pal.primary.withValues(alpha: 0.10), shape: BoxShape.circle),
+                      child: Icon(Icons.verified_outlined, size: 44, color: pal.primary),
+                    ),
+                    const SizedBox(height: 20),
+                    Text('الأذكار قيد التوثيق', style: tt.titleLarge?.copyWith(fontWeight: FontWeight.w700)),
+                    const SizedBox(height: 10),
+                    Text('الأذكار قيد المراجعة والتوثيق، ولن يظهر نص قبل التحقق من نصه وتشكيله وتخريجه.',
+                        key: const ValueKey('adhkar-pending'),
+                        textAlign: TextAlign.center,
+                        style: tt.bodyMedium?.copyWith(color: pal.textSecondary, height: 1.7)),
+                  ]),
                 ),
               );
             }

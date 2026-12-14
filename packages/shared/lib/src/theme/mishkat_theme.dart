@@ -60,7 +60,7 @@ ThemeData buildMishkatTheme(MishkatThemeSpec spec) {
       style: FilledButton.styleFrom(
         minimumSize: const Size(48, 48),
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(spec.button.radius)),
-        textStyle: const TextStyle(fontWeight: FontWeight.w600, fontSize: 16),
+        textStyle: textTheme.labelLarge?.copyWith(fontWeight: FontWeight.w600, fontSize: 16),
       ),
     ),
     snackBarTheme: SnackBarThemeData(

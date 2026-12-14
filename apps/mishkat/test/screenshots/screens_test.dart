@@ -208,7 +208,7 @@ void main() {
       for (var i = 0; i < _sections.length; i++) {
         final f = find.byKey(ValueKey('section-${_sections[i]}'));
         if (f.evaluate().isEmpty) continue;
-        await t.ensureVisible(f);
+        await t.scrollUntilVisible(f, 150, scrollable: find.byType(Scrollable).first);
         await t.tap(f);
         await _settle(t);
         await _snap(t, key, e.key, '${(i + 1).toString().padLeft(2, '0')}-${_sections[i]}');

@@ -92,7 +92,6 @@ class _PrayerPageState extends State<PrayerPage> {
           final st = c.status();
           final day = c.today();
           final iq = c.iqamaStatus();
-          final cs = Theme.of(context).colorScheme;
           return ListView(
             padding: const EdgeInsets.all(16),
             children: <Widget>[
@@ -119,40 +118,9 @@ class _PrayerPageState extends State<PrayerPage> {
                     onPressed: () => _useGps(context),
                   ),
                 ),
-              Card(
-                color: cs.primaryContainer,
-                child: Padding(
-                  padding: const EdgeInsets.all(16),
-                  child: Column(children: <Widget>[
-                    Text('الصلاة القادمة', style: Theme.of(context).textTheme.labelLarge),
-                    Text(kPrayerNames[st.next]!,
-                        key: const ValueKey('next-prayer'), style: Theme.of(context).textTheme.headlineMedium),
-                    Text(fmtClock(st.nextTime), key: const ValueKey('next-time')),
-                    const SizedBox(height: 8),
-                    Text('متبقٍ ${fmtDuration(st.untilNext)}',
-                        key: const ValueKey('countdown'), style: Theme.of(context).textTheme.titleLarge),
-                    const SizedBox(height: 8),
-                    Text('مضى على صلاة ${kPrayerNames[st.previous]} ${fmtDuration(st.sincePrevious)}',
-                        key: const ValueKey('since-previous')),
-                    if (iq != null)
-                      Padding(
-                        padding: const EdgeInsets.only(top: 8),
-                        child: Text('الإقامة (${kPrayerNames[iq.prayer]}) بعد ${fmtDuration(iq.remaining)}',
-                            key: const ValueKey('iqama-countdown'),
-                            style: TextStyle(color: cs.primary, fontWeight: FontWeight.bold)),
-                      ),
-                  ]),
-                ),
-              ),
-              const SizedBox(height: 8),
-              for (final p in PrayerId.values)
-                ListTile(
-                  key: ValueKey('row-${p.name}'),
-                  selected: p == st.next,
-                  title: Text(kPrayerNames[p]!),
-                  subtitle: c.iqama.of(p) != null ? Text('الإقامة بعد ${arabicDigits(c.iqama.of(p)!)} د') : null,
-                  trailing: Text(fmtClock(day.times[p]!), key: ValueKey('time-${p.name}')),
-                ),
+              _HeroCard(st: st, iq: iq),
+              const SizedBox(height: 14),
+              for (final p in PrayerId.values) _PrayerRow(id: p, c: c, day: day, isNext: p == st.next),
             ],
           );
         },
@@ -404,4 +372,87 @@ class _Stepper extends StatelessWidget {
           onPressed: value < max ? () => onChanged(value + 1) : null,
         ),
       ]);
+}
+
+class _HeroCard extends StatelessWidget {
+  const _HeroCard({required this.st, required this.iq});
+  final dynamic st;
+  final dynamic iq;
+
+  @override
+  Widget build(BuildContext context) {
+    final p = context.mishkat.palette;
+    final tt = Theme.of(context).textTheme;
+    final on = p.onPrimary;
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.fromLTRB(20, 20, 20, 18),
+      decoration: BoxDecoration(
+        borderRadius: BorderRadius.circular(28),
+        gradient: LinearGradient(begin: Alignment.topRight, end: Alignment.bottomLeft, colors: <Color>[p.primary, p.primaryEnd]),
+        boxShadow: <BoxShadow>[BoxShadow(color: p.primary.withValues(alpha: 0.25), blurRadius: 22, offset: const Offset(0, 8))],
+      ),
+      child: Column(children: <Widget>[
+        Text('الصلاة القادمة', style: tt.labelLarge?.copyWith(color: on.withValues(alpha: 0.85))),
+        const SizedBox(height: 2),
+        Text(kPrayerNames[st.next]!, key: const ValueKey('next-prayer'),
+            style: tt.displaySmall?.copyWith(color: on, fontWeight: FontWeight.w700)),
+        Text(fmtClock(st.nextTime), key: const ValueKey('next-time'), style: tt.titleLarge?.copyWith(color: on)),
+        const SizedBox(height: 12),
+        Container(
+          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+          decoration: BoxDecoration(color: on.withValues(alpha: 0.18), borderRadius: BorderRadius.circular(22)),
+          child: Text('متبقٍ ${fmtDuration(st.untilNext)}',
+              key: const ValueKey('countdown'), style: tt.titleMedium?.copyWith(color: on, fontWeight: FontWeight.w600)),
+        ),
+        const SizedBox(height: 10),
+        Text('مضى على صلاة ${kPrayerNames[st.previous]} ${fmtDuration(st.sincePrevious)}',
+            key: const ValueKey('since-previous'), style: tt.bodySmall?.copyWith(color: on.withValues(alpha: 0.85))),
+        if (iq != null)
+          Padding(
+            padding: const EdgeInsets.only(top: 8),
+            child: Text('الإقامة (${kPrayerNames[iq.prayer]}) بعد ${fmtDuration(iq.remaining)}',
+                key: const ValueKey('iqama-countdown'), style: tt.bodyMedium?.copyWith(color: on, fontWeight: FontWeight.bold)),
+          ),
+      ]),
+    );
+  }
+}
+
+class _PrayerRow extends StatelessWidget {
+  const _PrayerRow({required this.id, required this.c, required this.day, required this.isNext});
+  final PrayerId id;
+  final dynamic c;
+  final dynamic day;
+  final bool isNext;
+
+  @override
+  Widget build(BuildContext context) {
+    final p = context.mishkat.palette;
+    final tt = Theme.of(context).textTheme;
+    final iqama = c.iqama.of(id);
+    return Container(
+      key: ValueKey('row-${id.name}'),
+      margin: const EdgeInsets.only(bottom: 8),
+      padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 14),
+      decoration: BoxDecoration(
+        color: isNext ? p.primary.withValues(alpha: 0.10) : p.surface,
+        borderRadius: BorderRadius.circular(18),
+        border: Border.all(color: isNext ? p.primary : p.outline, width: isNext ? 1.5 : 1),
+      ),
+      child: Row(children: <Widget>[
+        Expanded(
+          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: <Widget>[
+            Text(kPrayerNames[id]!,
+                style: tt.titleMedium?.copyWith(fontWeight: FontWeight.w700, color: isNext ? p.primary : p.textPrimary)),
+            if (iqama != null)
+              Text('الإقامة بعد ${arabicDigits(iqama)} د', style: tt.bodySmall?.copyWith(color: p.textSecondary)),
+          ]),
+        ),
+        Text(fmtClock(day.times[id]!),
+            key: ValueKey('time-${id.name}'),
+            style: tt.titleMedium?.copyWith(fontWeight: FontWeight.w600, color: isNext ? p.primary : p.textPrimary)),
+      ]),
+    );
+  }
 }

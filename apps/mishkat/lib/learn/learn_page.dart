@@ -54,26 +54,23 @@ class _LearnPageState extends State<LearnPage> {
             ),
             const SizedBox(height: 12),
             for (final t in LearnTopic.values)
-              Card(
-                child: ListTile(
-                  key: Key('topic-${t.name}'),
-                  leading: Icon(t == LearnTopic.quran ? Icons.menu_book : t == LearnTopic.names ? Icons.auto_awesome : Icons.shuffle, size: 32),
-                  title: Text(learnTopicTitle(t)),
-                  subtitle: Text('١٠ أسئلة · أفضل نتيجة ${_store.best(t.name)}٪', key: Key('best-${t.name}')),
-                  trailing: const Icon(Icons.chevron_left),
-                  onTap: () => _start(b, t),
-                ),
+              _LearnTile(
+                tileKey: Key('topic-${t.name}'),
+                icon: t == LearnTopic.quran ? Icons.menu_book : t == LearnTopic.names ? Icons.auto_awesome : Icons.shuffle,
+                title: learnTopicTitle(t),
+                subtitle: Text('١٠ أسئلة · أفضل نتيجة ${_store.best(t.name)}٪', key: Key('best-${t.name}')),
+                onTap: () => _start(b, t),
               ),
             if (b.names.isNotEmpty)
-              Card(
-                child: ListTile(
-                  key: const Key('open-flash'),
-                  leading: const Icon(Icons.style, size: 32),
-                  title: const Text('بطاقات أسماء الله الحسنى'),
-                  subtitle: const Text('اقلب البطاقة لترى المعنى'),
-                  onTap: () => Navigator.of(context).push<void>(MaterialPageRoute<void>(
-                      builder: (_) => Directionality(textDirection: TextDirection.rtl, child: FlashcardsPage(names: b.names.where((n) => n.state.isEmpty && n.meaning.isNotEmpty).toList())))),
-                ),
+              _LearnTile(
+                tileKey: const Key('open-flash'),
+                icon: Icons.style,
+                title: 'بطاقات أسماء الله الحسنى',
+                subtitle: const Text('اقلب البطاقة لترى المعنى'),
+                onTap: () => Navigator.of(context).push<void>(MaterialPageRoute<void>(
+                    builder: (_) => Directionality(
+                        textDirection: TextDirection.rtl,
+                        child: FlashcardsPage(names: b.names.where((n) => n.state.isEmpty && n.meaning.isNotEmpty).toList())))),
               ),
             const Padding(
               padding: EdgeInsets.only(top: 8),
@@ -248,6 +245,53 @@ class _FlashcardsPageState extends State<FlashcardsPage> {
           ]),
         ),
       ]),
+    );
+  }
+}
+
+class _LearnTile extends StatelessWidget {
+  const _LearnTile({required this.tileKey, required this.icon, required this.title, required this.subtitle, required this.onTap});
+  final Key tileKey;
+  final IconData icon;
+  final String title;
+  final Widget subtitle;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final p = context.mishkat.palette;
+    final tt = Theme.of(context).textTheme;
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 10),
+      child: Material(
+        key: tileKey,
+        color: p.surface,
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(22), side: BorderSide(color: p.outline)),
+        child: InkWell(
+          borderRadius: BorderRadius.circular(22),
+          onTap: onTap,
+          child: Padding(
+            padding: const EdgeInsets.all(14),
+            child: Row(children: <Widget>[
+              Container(
+                width: 52,
+                height: 52,
+                decoration: BoxDecoration(color: p.primary.withValues(alpha: 0.10), borderRadius: BorderRadius.circular(16)),
+                child: Icon(icon, color: p.primary, size: 28),
+              ),
+              const SizedBox(width: 14),
+              Expanded(
+                child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: <Widget>[
+                  Text(title, style: tt.titleMedium?.copyWith(fontWeight: FontWeight.w700)),
+                  const SizedBox(height: 2),
+                  DefaultTextStyle(style: tt.bodySmall!.copyWith(color: p.textSecondary), child: subtitle),
+                ]),
+              ),
+              Icon(Icons.chevron_left, color: p.textSecondary),
+            ]),
+          ),
+        ),
+      ),
     );
   }
 }
