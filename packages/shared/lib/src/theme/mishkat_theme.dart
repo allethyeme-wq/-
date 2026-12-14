@@ -50,7 +50,7 @@ ThemeData buildMishkatTheme(MishkatThemeSpec spec) {
       centerTitle: false,
       titleTextStyle: textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w700, color: p.textPrimary),
     ),
-    cardTheme: CardTheme(
+    cardTheme: CardThemeData(
       color: p.surface,
       elevation: 0,
       margin: EdgeInsets.zero,
