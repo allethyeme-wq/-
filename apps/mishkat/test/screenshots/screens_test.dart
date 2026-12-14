@@ -1,0 +1,153 @@
+// Visual review harness. Renders every screen at several device sizes with the real bundled fonts and
+// writes PNGs to build/screenshots/<tag>/<device>/<screen>.png. NOT a pass/fail design verdict: the
+// images are reviewed by eye. Only asserts that each screen could be reached and drawn.
+import 'dart:convert';
+import 'dart:io';
+import 'dart:ui' as ui;
+
+import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:http/http.dart' as http;
+import 'package:http/testing.dart';
+import 'package:mishkat_app/app.dart';
+import 'package:mishkat_app/home/app_services.dart';
+import 'package:mishkat_app/prayer/location_provider.dart';
+import 'package:mishkat_app/prayer/prayer_controller.dart';
+import 'package:mishkat_app/prayer/prayer_engine.dart';
+import 'package:mishkat_app/prayer/prayer_notifier.dart';
+import 'package:mishkat_app/remote/remote_controller.dart';
+import 'package:mishkat_app/settings/app_preferences.dart';
+import 'package:mishkat_app/tasbih/tasbih_store.dart';
+import 'package:mishkat_shared/mishkat_shared.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+
+class _Notifier implements PrayerNotifier {
+  @override
+  Future<bool> permissionGranted() async => true;
+  @override
+  Future<bool> requestPermission() async => true;
+  @override
+  Future<void> reschedule(List<PlannedAlert> a) async {}
+  @override
+  Future<void> cancelAll() async {}
+}
+
+class _Loc implements LocationProvider {
+  @override
+  Future<LocationResult> current() async => const LocationResult(LocationOutcome.failed);
+}
+
+const String _tag = String.fromEnvironment('SHOT_TAG', defaultValue: 'run');
+const Map<String, List<double>> _devices = <String, List<double>>{
+  'small-360x640': <double>[360, 640, 2],
+  'medium-390x844': <double>[390, 844, 2],
+  'large-430x932': <double>[430, 932, 2],
+  'tablet-768x1024': <double>[768, 1024, 1.5],
+};
+const List<String> _sections = <String>[
+  'quran', 'prayer', 'adhkar', 'namesOfAllah', 'tasbih', 'publishQuran', 'learn', 'poetry', 'mediaLibrary'
+];
+
+Widget _app(SharedPreferences raw, RemoteConfig cfg, GlobalKey shot) {
+  final catalog = CityCatalog.parse(File('assets/data/cities.json').readAsStringSync());
+  return RepaintBoundary(
+    key: shot,
+    child: MishkatApp(
+      preferences: AppPreferences(raw),
+      remoteFactory: (theme) => createRemoteController(
+        baseUrl: 'https://api.test',
+        theme: theme,
+        cache: MemoryConfigCache(),
+        appVersion: '0.1.0',
+        platform: 'android',
+        api: PublicApi(
+          baseUrl: 'https://api.test',
+          client: MockClient((req) async {
+            if (req.url.path == '/v1/config') {
+              return http.Response(jsonEncode({'version': 1, 'updatedAt': 't', 'config': cfg.toJson()}), 200,
+                  headers: {'content-type': 'application/json', 'etag': '"c1"'});
+            }
+            if (req.url.path == '/v1/messages') {
+              return http.Response(jsonEncode({'messages': <Object>[]}), 200,
+                  headers: {'content-type': 'application/json'});
+            }
+            return http.Response('{}', 404);
+          }),
+        ),
+      ),
+      servicesFactory: (enabled) async {
+        final prayer = PrayerController(prefs: raw, catalog: catalog, now: () => DateTime.utc(2026, 12, 13, 12));
+        return AppServices(
+          prayer: prayer,
+          tasbih: TasbihStore(raw),
+          scheduler: AlertScheduler(controller: prayer, notifier: _Notifier(), featureEnabled: enabled, ios: false),
+          location: _Loc(),
+        );
+      },
+    ),
+  );
+}
+
+Future<void> _snap(WidgetTester t, GlobalKey key, String device, String name) async {
+  await t.pump(const Duration(milliseconds: 400));
+  await t.runAsync(() async {
+    final b = key.currentContext!.findRenderObject()! as RenderRepaintBoundary;
+    final img = await b.toImage(pixelRatio: 1.0);
+    final data = await img.toByteData(format: ui.ImageByteFormat.png);
+    final f = File('build/screenshots/$_tag/$device/$name.png');
+    f.createSync(recursive: true);
+    f.writeAsBytesSync(data!.buffer.asUint8List());
+  });
+}
+
+void main() {
+  for (final e in _devices.entries) {
+    testWidgets('screens on ${e.key}', (t) async {
+      final d = e.value;
+      t.view.physicalSize = Size(d[0] * d[2], d[1] * d[2]);
+      t.view.devicePixelRatio = d[2];
+      addTearDown(t.view.reset);
+      SharedPreferences.setMockInitialValues(<String, Object>{});
+      final raw = await SharedPreferences.getInstance();
+      var cfg = RemoteConfig.defaults();
+      for (final s in _sections) {
+        cfg = cfg.withSection(s, true);
+      }
+      final key = GlobalKey();
+      await t.pumpWidget(_app(raw, cfg, key));
+      await t.pumpAndSettle();
+      await _snap(t, key, e.key, '00-home');
+
+      Future<void> back() async {
+        await t.pumpWidget(const SizedBox());
+        await t.pumpWidget(_app(raw, cfg, key));
+        await t.pumpAndSettle();
+      }
+
+      for (var i = 0; i < _sections.length; i++) {
+        final f = find.byKey(ValueKey('section-${_sections[i]}'));
+        if (f.evaluate().isEmpty) continue;
+        await t.ensureVisible(f);
+        await t.tap(f);
+        await t.pumpAndSettle();
+        await _snap(t, key, e.key, '${(i + 1).toString().padLeft(2, '0')}-${_sections[i]}');
+        await back();
+      }
+
+      await t.tap(find.byKey(const ValueKey('open-settings')));
+      await t.pumpAndSettle();
+      await _snap(t, key, e.key, '20-settings');
+      for (final k in <String>['set-themes', 'set-licenses', 'open-lab']) {
+        final f = find.byKey(ValueKey(k));
+        if (f.evaluate().isEmpty) continue;
+        await t.ensureVisible(f);
+        await t.tap(f);
+        await t.pumpAndSettle();
+        await _snap(t, key, e.key, '21-$k');
+        await t.pageBack();
+        await t.pumpAndSettle();
+      }
+    });
+  }
+}

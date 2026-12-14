@@ -18,6 +18,7 @@ const List<LicenseItem> kLicenseItems = <LicenseItem>[
   LicenseItem('QuranEnc.com', 'التفسير الميسر (مجمع الملك فهد) — النص دون تعديل',
       'شروط QuranEnc: عدم التعديل مع الإسناد وذكر المصدر', 'موثّق', 'https://quranenc.com'),
   LicenseItem('أسماء الله الحسنى (٩٩)', 'اجتهاد في جمع ٩٩ اسماً على قائمة ابن عثيمين في القواعد المثلى؛ أدلة القرآن من Tanzil وتفسير الآية من الميسر، وأدلة السنة بدرجات المحدّثين؛ المعاني صياغة أصلية موجزة', 'نص Tanzil وتفسير QuranEnc دون تعديل', 'موثّق', 'https://quranenc.com'),
+  LicenseItem('IBM Plex Sans Arabic', 'خط الواجهة العربي', 'SIL OFL 1.1', 'موثّق', 'https://github.com/IBM/plex'),
   LicenseItem('GeoNames', 'قائمة المدن وإحداثياتها ومناطقها الزمنية', 'CC BY 4.0', 'موثّق', 'https://www.geonames.org'),
   LicenseItem('adhan_dart', 'مكتبة حساب مواقيت الصلاة', 'MIT', 'موثّق', 'https://pub.dev/packages/adhan_dart'),
   LicenseItem('everyayah.com', 'تلاوات العفاسي والسديس (ملف لكل آية)', 'لا ترخيص صريح',

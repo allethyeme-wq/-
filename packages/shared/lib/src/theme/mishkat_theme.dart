@@ -25,7 +25,12 @@ ThemeData buildMishkatTheme(MishkatThemeSpec spec) {
     onSurfaceVariant: p.textSecondary,
   );
 
-  final base = ThemeData(brightness: spec.brightness, useMaterial3: true);
+  final base = ThemeData(
+    brightness: spec.brightness,
+    useMaterial3: true,
+    fontFamily: 'IBMPlexSansArabic',
+    package: 'mishkat_shared',
+  );
   final textTheme = base.textTheme.apply(
     bodyColor: p.textPrimary,
     displayColor: p.textPrimary,

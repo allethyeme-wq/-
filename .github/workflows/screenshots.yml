@@ -1,0 +1,28 @@
+name: Design screenshots
+# Renders every screen at four device sizes (flutter test, real bundled fonts) and uploads the PNGs.
+on:
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: label for this run (e.g. before / after)
+        default: run
+permissions:
+  contents: read
+jobs:
+  shots:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+      - name: Screenshots
+        working-directory: apps/mishkat
+        run: |
+          flutter pub get
+          flutter test test/screenshots/screens_test.dart --dart-define=SHOT_TAG=${{ inputs.tag }}
+      - uses: actions/upload-artifact@v4
+        with:
+          name: screenshots-${{ inputs.tag }}
+          path: apps/mishkat/build/screenshots
