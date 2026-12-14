@@ -7,6 +7,7 @@ import 'dart:ui' as ui;
 
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
@@ -91,6 +92,7 @@ Widget _app(SharedPreferences raw, RemoteConfig cfg, GlobalKey shot) {
 
 Future<void> _settle(WidgetTester t) async {
   for (var i = 0; i < 12; i++) {
+    await t.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 15)));
     await t.pump(const Duration(milliseconds: 120));
   }
 }
@@ -107,7 +109,36 @@ Future<void> _snap(WidgetTester t, GlobalKey key, String device, String name) as
   });
 }
 
+Future<void> _loadFont(String family, List<String> paths) async {
+  final l = FontLoader(family);
+  var any = false;
+  for (final p in paths) {
+    final f = File(p);
+    if (f.existsSync()) {
+      l.addFont(Future<ByteData>.value(ByteData.sublistView(f.readAsBytesSync())));
+      any = true;
+    }
+  }
+  // ignore: avoid_print
+  print('font $family loaded=$any');
+  if (any) await l.load();
+}
+
+Future<void> _loadFonts() async {
+  const ui = '../../packages/shared/fonts/IBMPlexSansArabic-';
+  for (final fam in <String>['IBMPlexSansArabic', 'packages/mishkat_shared/IBMPlexSansArabic']) {
+    await _loadFont(fam, <String>['${ui}Regular.ttf']);
+  }
+  await _loadFont('packages/mishkat_quran/KFGQPCHafs', <String>['../../packages/quran/assets/data/UthmanicHafs.ttf']);
+  await _loadFont('KFGQPCHafs', <String>['../../packages/quran/assets/data/UthmanicHafs.ttf']);
+  final root = Platform.environment['FLUTTER_ROOT'];
+  if (root != null) {
+    await _loadFont('MaterialIcons', <String>['$root/bin/cache/artifacts/material_fonts/MaterialIcons-Regular.otf']);
+  }
+}
+
 void main() {
+  setUpAll(_loadFonts);
   for (final e in _devices.entries) {
     testWidgets('screens on ${e.key}', (t) async {
       final d = e.value;
