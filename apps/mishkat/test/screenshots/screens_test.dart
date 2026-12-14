@@ -89,6 +89,12 @@ Widget _app(SharedPreferences raw, RemoteConfig cfg, GlobalKey shot) {
   );
 }
 
+Future<void> _settle(WidgetTester t) async {
+  for (var i = 0; i < 12; i++) {
+    await t.pump(const Duration(milliseconds: 120));
+  }
+}
+
 Future<void> _snap(WidgetTester t, GlobalKey key, String device, String name) async {
   await t.pump(const Duration(milliseconds: 400));
   await t.runAsync(() async {
@@ -116,13 +122,13 @@ void main() {
       }
       final key = GlobalKey();
       await t.pumpWidget(_app(raw, cfg, key));
-      await t.pumpAndSettle();
+      await _settle(t);
       await _snap(t, key, e.key, '00-home');
 
       Future<void> back() async {
         await t.pumpWidget(const SizedBox());
         await t.pumpWidget(_app(raw, cfg, key));
-        await t.pumpAndSettle();
+        await _settle(t);
       }
 
       for (var i = 0; i < _sections.length; i++) {
@@ -130,23 +136,23 @@ void main() {
         if (f.evaluate().isEmpty) continue;
         await t.ensureVisible(f);
         await t.tap(f);
-        await t.pumpAndSettle();
+        await _settle(t);
         await _snap(t, key, e.key, '${(i + 1).toString().padLeft(2, '0')}-${_sections[i]}');
         await back();
       }
 
       await t.tap(find.byKey(const ValueKey('open-settings')));
-      await t.pumpAndSettle();
+      await _settle(t);
       await _snap(t, key, e.key, '20-settings');
       for (final k in <String>['set-themes', 'set-licenses', 'open-lab']) {
         final f = find.byKey(ValueKey(k));
         if (f.evaluate().isEmpty) continue;
         await t.ensureVisible(f);
         await t.tap(f);
-        await t.pumpAndSettle();
+        await _settle(t);
         await _snap(t, key, e.key, '21-$k');
         await t.pageBack();
-        await t.pumpAndSettle();
+        await _settle(t);
       }
     });
   }
