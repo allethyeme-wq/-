@@ -182,6 +182,9 @@ test('push: devices register publicly; notifications need a permission, send onc
   assert.equal((await api('POST', '/v1/devices', { body: { token: T2, platform: 'ios' } })).status, 204);
   assert.equal((await api('POST', '/v1/devices', { body: { token: 'short', platform: 'ios' } })).status, 400);
   assert.equal((await api('GET', '/v1/admin/notifications')).status, 401);
+  const lg = await api('POST', '/v1/admin/auth/login', { body: { username: 'owner', password: PASS } });
+  assert.equal(lg.status, 200, JSON.stringify(lg.json));
+  const token = lg.json.tokens.accessToken;
   const c = await api('POST', '/v1/admin/notifications', { token, body: { title: 'اختبار', body: 'نص', platforms: ['android'] } });
   assert.equal(c.status, 201);
   const sent = await api('POST', `/v1/admin/notifications/${c.json.id}/send`, { token });
