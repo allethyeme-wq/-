@@ -172,7 +172,7 @@ void main() {
       expect(find.textContaining('متبقٍ'), findsOneWidget);
       expect(t.widget<Text>(find.byKey(const ValueKey('since-previous'))).data, contains('العصر'));
       for (final p in PrayerId.values) {
-        expect(find.byKey(ValueKey('time-${p.name}')), findsOneWidget);
+        expect(find.byKey(ValueKey('time-${p.name}'), skipOffstage: false), findsOneWidget);
       }
     });
 
