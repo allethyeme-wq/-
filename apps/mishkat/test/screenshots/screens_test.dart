@@ -139,7 +139,6 @@ Future<void> _loadFonts() async {
 
 /// Serves assets straight from disk so the real pages (which read rootBundle) fill with real data.
 void _serveAssetsFromDisk() {
-  TestWidgetsFlutterBinding.ensureInitialized();
   TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger.setMockMessageHandler('flutter/assets', (msg) async {
     final key = utf8.decode(msg!.buffer.asUint8List(msg.offsetInBytes, msg.lengthInBytes));
     if (key == 'AssetManifest.bin') return const StandardMessageCodec().encodeMessage(<String, Object>{});
@@ -152,16 +151,20 @@ void _serveAssetsFromDisk() {
       path = key;
     }
     final f = File(path);
-    if (!f.existsSync()) return null;
+    if (!f.existsSync()) {
+      // ignore: avoid_print
+      print('ASSET MISSING $key -> $path');
+      return null;
+    }
     return ByteData.sublistView(f.readAsBytesSync());
   });
 }
 
 void main() {
-  _serveAssetsFromDisk();
   setUpAll(_loadFonts);
   for (final e in _devices.entries) {
     testWidgets('screens on ${e.key}', (t) async {
+      _serveAssetsFromDisk();
       final d = e.value;
       t.view.physicalSize = Size(d[0] * d[2], d[1] * d[2]);
       t.view.devicePixelRatio = d[2];

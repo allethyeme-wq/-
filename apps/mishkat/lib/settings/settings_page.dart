@@ -33,51 +33,117 @@ class SettingsPage extends StatelessWidget {
     return Scaffold(
       appBar: AppBar(title: const Text('الإعدادات')),
       body: ListView(
+        padding: const EdgeInsets.fromLTRB(18, 8, 18, 28),
         children: <Widget>[
+          const _GroupLabel('التخصيص'),
           if (config.buttonVisible('settings.themes'))
-            ListTile(
+            _SettingTile(
               key: const ValueKey('set-themes'),
-              leading: const MishkatIcon(MishkatIconId.themes),
-              title: const Text('المظهر والثيمات'),
+              icon: const MishkatIcon(MishkatIconId.themes),
+              title: 'المظهر والثيمات',
+              subtitle: 'عشرة ثيمات بالهوية البيضاء الأساسية',
               onTap: () => _push(
                 context,
                 Scaffold(appBar: AppBar(title: const Text('المظهر والثيمات')), body: ThemesTab(controller: theme)),
               ),
             ),
-          ListTile(
+          _SettingTile(
             key: const ValueKey('set-motion'),
-            leading: const MishkatIcon(MishkatIconId.settings),
-            title: const Text('الحركة والاهتزاز'),
+            icon: const MishkatIcon(MishkatIconId.settings),
+            title: 'الحركة والاهتزاز',
+            subtitle: 'الانتقالات والتأثيرات واللمس',
             onTap: () => _push(
               context,
               Scaffold(appBar: AppBar(title: const Text('الحركة والاهتزاز')), body: MotionTab(settings: motion)),
             ),
           ),
+          const _GroupLabel('عن التطبيق'),
           if (config.buttonVisible('settings.contactDeveloper'))
-            ListTile(
+            _SettingTile(
               key: const ValueKey('set-contact'),
-              leading: const MishkatIcon(MishkatIconId.info),
-              title: Text(config.text('developer.title', fallback: 'عن المطور')),
+              icon: const MishkatIcon(MishkatIconId.info),
+              title: config.text('developer.title', fallback: 'عن المطور'),
+              subtitle: 'التواصل والملاحظات',
               onTap: () => _push(context, _ContactPage(config: config)),
             ),
           if (config.buttonVisible('settings.licenses'))
-            ListTile(
+            _SettingTile(
               key: const ValueKey('set-licenses'),
-              leading: const MishkatIcon(MishkatIconId.info),
-              title: const Text('التراخيص والإسناد'),
+              icon: const MishkatIcon(MishkatIconId.info),
+              title: 'التراخيص والإسناد',
+              subtitle: 'مصادر المحتوى وحالة الحقوق',
               onTap: () => _push(context, const _LicensesPage()),
             ),
-          const Divider(),
-          ListTile(
+          const _GroupLabel('للمطورين'),
+          _SettingTile(
             key: const ValueKey('open-lab'),
-            leading: const Icon(Icons.science_outlined),
-            title: const Text('مختبر التصميم (للمطورين)'),
+            icon: const Icon(Icons.science_outlined),
+            title: 'مختبر التصميم',
+            subtitle: 'معاينة الأزرار والحركة والثيمات',
             onTap: () => _push(
               context,
               DesignLabPage(theme: theme, motion: motion, quranPrefs: prefs, config: config),
             ),
           ),
         ],
+      ),
+    );
+  }
+}
+
+class _GroupLabel extends StatelessWidget {
+  const _GroupLabel(this.text);
+  final String text;
+
+  @override
+  Widget build(BuildContext context) => Padding(
+        padding: const EdgeInsets.fromLTRB(4, 18, 4, 8),
+        child: Text(text,
+            style: Theme.of(context).textTheme.labelLarge?.copyWith(color: context.mishkat.palette.textSecondary, fontWeight: FontWeight.w600)),
+      );
+}
+
+class _SettingTile extends StatelessWidget {
+  const _SettingTile({super.key, required this.icon, required this.title, required this.subtitle, required this.onTap});
+  final Widget icon;
+  final String title;
+  final String subtitle;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final p = context.mishkat.palette;
+    final tt = Theme.of(context).textTheme;
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 10),
+      child: Material(
+        color: p.surface,
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20), side: BorderSide(color: p.outline)),
+        child: InkWell(
+          borderRadius: BorderRadius.circular(20),
+          onTap: onTap,
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 14),
+            child: Row(children: <Widget>[
+              Container(
+                width: 46,
+                height: 46,
+                decoration: BoxDecoration(color: p.primary.withValues(alpha: 0.10), borderRadius: BorderRadius.circular(14)),
+                alignment: Alignment.center,
+                child: IconTheme(data: IconThemeData(color: p.primary, size: 24), child: icon),
+              ),
+              const SizedBox(width: 14),
+              Expanded(
+                child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: <Widget>[
+                  Text(title, style: tt.titleMedium?.copyWith(fontWeight: FontWeight.w600)),
+                  const SizedBox(height: 2),
+                  Text(subtitle, style: tt.bodySmall?.copyWith(color: p.textSecondary)),
+                ]),
+              ),
+              Icon(Icons.chevron_left, color: p.textSecondary),
+            ]),
+          ),
+        ),
       ),
     );
   }

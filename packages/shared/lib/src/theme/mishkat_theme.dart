@@ -42,6 +42,31 @@ ThemeData buildMishkatTheme(MishkatThemeSpec spec) {
     canvasColor: p.background,
     dividerColor: p.outline,
     textTheme: textTheme,
+    appBarTheme: AppBarTheme(
+      backgroundColor: p.background,
+      foregroundColor: p.textPrimary,
+      elevation: 0,
+      scrolledUnderElevation: 0,
+      centerTitle: false,
+      titleTextStyle: textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w700, color: p.textPrimary),
+    ),
+    cardTheme: CardTheme(
+      color: p.surface,
+      elevation: 0,
+      margin: EdgeInsets.zero,
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20), side: BorderSide(color: p.outline)),
+    ),
+    filledButtonTheme: FilledButtonThemeData(
+      style: FilledButton.styleFrom(
+        minimumSize: const Size(48, 48),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(spec.button.radius)),
+        textStyle: const TextStyle(fontWeight: FontWeight.w600, fontSize: 16),
+      ),
+    ),
+    snackBarTheme: SnackBarThemeData(
+      behavior: SnackBarBehavior.floating,
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+    ),
     pageTransitionsTheme: kMishkatPageTransitions,
     extensions: <ThemeExtension<dynamic>>[MishkatThemeExtension(spec)],
   );
