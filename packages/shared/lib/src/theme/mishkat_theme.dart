@@ -53,7 +53,7 @@ ThemeData buildMishkatTheme(MishkatThemeSpec spec) {
     cardTheme: CardThemeData(
       color: p.surface,
       elevation: 0,
-      margin: EdgeInsets.zero,
+      margin: const EdgeInsets.symmetric(vertical: 5),
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20), side: BorderSide(color: p.outline)),
     ),
     filledButtonTheme: FilledButtonThemeData(

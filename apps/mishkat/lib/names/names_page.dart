@@ -1,6 +1,7 @@
 import 'dart:convert';
 
 import 'package:flutter/material.dart';
+import 'package:mishkat_shared/mishkat_shared.dart';
 import 'package:flutter/services.dart';
 import 'package:mishkat_quran/mishkat_quran.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -108,27 +109,70 @@ class _NamesPageState extends State<NamesPage> {
                 onChanged: (v) => setState(() => _q = v),
               ),
             ),
-            const Padding(
-              padding: EdgeInsets.all(12),
-              child: Text(kNamesDisclaimer, key: ValueKey('names-disclaimer')),
+            Container(
+              margin: const EdgeInsets.fromLTRB(12, 10, 12, 4),
+              padding: const EdgeInsets.all(12),
+              decoration: BoxDecoration(
+                color: context.mishkat.palette.accent.withValues(alpha: 0.12),
+                borderRadius: BorderRadius.circular(16),
+                border: Border.all(color: context.mishkat.palette.accent.withValues(alpha: 0.5)),
+              ),
+              child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: <Widget>[
+                Icon(Icons.info_outline, size: 18, color: context.mishkat.palette.textSecondary),
+                const SizedBox(width: 8),
+                const Expanded(
+                  child: Text(kNamesDisclaimer,
+                      key: ValueKey('names-disclaimer'), style: TextStyle(fontSize: 12.5, height: 1.6)),
+                ),
+              ]),
             ),
             Expanded(
               child: ListView.builder(
                 itemCount: shown.length,
                 itemBuilder: (_, i) {
                   final n = shown[i];
-                  return ListTile(
-                    key: ValueKey('name-${n.name}'),
-                    title: Text(n.name),
-                    subtitle: Text(n.fromQuran ? '${b.data.sura(n.sura!).name} : ${n.aya}' : 'السنة: ${n.evidence}'),
-                    trailing: IconButton(
-                      key: ValueKey('fav-${n.name}'),
-                      icon: Icon(_fav.contains(n.name) ? Icons.favorite : Icons.favorite_border),
-                      onPressed: () => _toggle(n.name),
+                  final p = context.mishkat.palette;
+                  final tt = Theme.of(context).textTheme;
+                  return Padding(
+                    padding: const EdgeInsets.fromLTRB(12, 4, 12, 4),
+                    child: Material(
+                      key: ValueKey('name-${n.name}'),
+                      color: p.surface,
+                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20), side: BorderSide(color: p.outline)),
+                      child: InkWell(
+                        borderRadius: BorderRadius.circular(20),
+                        onTap: () => Navigator.of(context).push<void>(MaterialPageRoute<void>(
+                          builder: (_) => Directionality(textDirection: TextDirection.rtl, child: _NameDetail(n, b)),
+                        )),
+                        child: Padding(
+                          padding: const EdgeInsets.fromLTRB(14, 8, 6, 8),
+                          child: Row(children: <Widget>[
+                            Container(
+                              width: 40,
+                              height: 40,
+                              alignment: Alignment.center,
+                              decoration: BoxDecoration(color: p.primary.withValues(alpha: 0.10), shape: BoxShape.circle),
+                              child: Text(arabicIndex(b.names.indexOf(n) + 1),
+                                  style: tt.labelLarge?.copyWith(color: p.primary, fontWeight: FontWeight.w700)),
+                            ),
+                            const SizedBox(width: 14),
+                            Expanded(
+                              child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: <Widget>[
+                                Text(n.name, style: tt.titleLarge?.copyWith(fontWeight: FontWeight.w700)),
+                                Text(n.fromQuran ? '${b.data.sura(n.sura!).name} : ${n.aya}' : 'السنة: ${n.evidence}',
+                                    style: tt.bodySmall?.copyWith(color: p.textSecondary)),
+                              ]),
+                            ),
+                            IconButton(
+                              key: ValueKey('fav-${n.name}'),
+                              icon: Icon(_fav.contains(n.name) ? Icons.favorite : Icons.favorite_border,
+                                  color: _fav.contains(n.name) ? p.primary : p.textSecondary),
+                              onPressed: () => _toggle(n.name),
+                            ),
+                          ]),
+                        ),
+                      ),
                     ),
-                    onTap: () => Navigator.of(context).push<void>(MaterialPageRoute<void>(
-                      builder: (_) => Directionality(textDirection: TextDirection.rtl, child: _NameDetail(n, b)),
-                    )),
                   );
                 },
               ),
@@ -184,3 +228,6 @@ class _NameDetail extends StatelessWidget {
     return Scaffold(appBar: AppBar(title: Text(n.name)), body: ListView(padding: const EdgeInsets.all(16), children: children));
   }
 }
+
+/// 1 -> ١ (Arabic-Indic digits) for the list badge.
+String arabicIndex(int n) => n.toString().split('').map((c) => String.fromCharCode(0x0660 + int.parse(c))).join();
