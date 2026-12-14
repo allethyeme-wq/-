@@ -9,11 +9,12 @@ import 'package:mishkat_shared/mishkat_shared.dart';
 
 /// In-memory imitation of the backend's admin API (same status codes and shapes).
 class FakeBackend {
-  FakeBackend({this.permissions = const ['config:read', 'config:write', 'messages:read', 'messages:write', 'audit:read']});
+  FakeBackend({this.permissions = const ['config:read', 'config:write', 'messages:read', 'messages:write', 'audit:read', 'notifications:read', 'notifications:write']});
 
   final List<String> permissions;
   final List<RemoteConfig> history = [RemoteConfig.defaults()]; // index = version - 1
   final List<Map<String, dynamic>> messages = [];
+  final List<Map<String, dynamic>> pushes = [];
   final List<String> requests = [];
   Map<String, dynamic>? lastPut;
   int _id = 0;
@@ -65,6 +66,20 @@ class FakeBackend {
     if (path == '/v1/admin/config/rollback') {
       history.add(history[(body['toVersion'] as int) - 1]);
       return _json(_snap());
+    }
+    if (path == '/v1/admin/notifications' && req.method == 'GET') {
+      return _json({'notifications': pushes, 'devices': {'android': 2, 'ios': 1}});
+    }
+    if (path == '/v1/admin/notifications' && req.method == 'POST') {
+      final n = {'id': 'n${++_id}', 'title': body['title'], 'body': body['body'] ?? '', 'platforms': body['platforms'] ?? [], 'status': 'draft', 'sent': 0, 'failed': 0};
+      pushes.add(n);
+      return _json(n, 201);
+    }
+    if (path.startsWith('/v1/admin/notifications/') && path.endsWith('/send')) {
+      final n = pushes.firstWhere((x) => x['id'] == path.split('/')[4]);
+      n['status'] = 'sent';
+      n['sent'] = 3;
+      return _json(n, 201);
     }
     if (path == '/v1/admin/messages' && req.method == 'GET') return _json({'messages': messages});
     if (path == '/v1/admin/messages' && req.method == 'POST') {
@@ -288,6 +303,26 @@ void main() {
     await tester.pumpAndSettle();
     expect(be.messages, isEmpty);
     expect(find.text('لا توجد رسائل'), findsOneWidget);
+  });
+
+  testWidgets('notifications: shows device counts, creates a draft, sends only after confirmation', (tester) async {
+    final be = FakeBackend();
+    await _boot(tester, be, signedIn: true);
+    await _open(tester, 'الإشعارات');
+    expect(find.textContaining('Android 2'), findsOneWidget);
+    await tester.tap(find.byKey(const ValueKey('push-add')));
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byKey(const ValueKey('push-title')), 'تذكير');
+    await tester.tap(find.byKey(const ValueKey('push-save')));
+    await tester.pumpAndSettle();
+    expect(be.pushes.single['status'], 'draft');
+    await tester.tap(find.byKey(const ValueKey('push-send-n1')));
+    await tester.pumpAndSettle();
+    expect(be.pushes.single['status'], 'draft', reason: 'not sent before confirming');
+    await tester.tap(find.text('إرسال').last);
+    await tester.pumpAndSettle();
+    expect(be.pushes.single['status'], 'sent');
+    expect(find.textContaining('أُرسل: 3'), findsOneWidget);
   });
 
   testWidgets('versions: rollback after confirmation publishes the old settings as a new version', (tester) async {

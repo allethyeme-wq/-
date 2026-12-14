@@ -240,3 +240,31 @@ class Announcement {
         status: (j['status'] ?? 'live') as String,
       );
 }
+
+
+class PushNotification {
+  const PushNotification({required this.id, required this.title, required this.body, required this.platforms, required this.status, required this.sent, required this.failed});
+  factory PushNotification.fromJson(Map<String, dynamic> j) => PushNotification(
+        id: j['id'] as String,
+        title: j['title'] as String,
+        body: (j['body'] ?? '') as String,
+        platforms: [for (final p in (j['platforms'] ?? const <dynamic>[]) as List) p as String],
+        status: j['status'] as String,
+        sent: (j['sent'] ?? 0) as int,
+        failed: (j['failed'] ?? 0) as int,
+      );
+  final String id, title, body, status;
+  final List<String> platforms;
+  final int sent, failed;
+}
+
+class PushOverview {
+  const PushOverview({required this.notifications, required this.android, required this.ios});
+  factory PushOverview.fromJson(Map<String, dynamic> j) => PushOverview(
+        notifications: [for (final n in j['notifications'] as List) PushNotification.fromJson(Map<String, dynamic>.from(n as Map))],
+        android: ((j['devices'] as Map)['android'] ?? 0) as int,
+        ios: ((j['devices'] as Map)['ios'] ?? 0) as int,
+      );
+  final List<PushNotification> notifications;
+  final int android, ios;
+}

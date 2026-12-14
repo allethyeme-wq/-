@@ -7,6 +7,7 @@ import 'common.dart';
 import 'developer_page.dart';
 import 'features_page.dart';
 import 'messages_page.dart';
+import 'notifications_page.dart';
 import 'texts_page.dart';
 import 'themes_page.dart';
 import 'versions_page.dart';
@@ -32,6 +33,7 @@ class DashboardPage extends StatelessWidget {
       (MishkatIconId.info, 'النصوص', 'عناوين ونصوص التطبيق', () => TextsPage(controller: controller)),
       (MishkatIconId.settings, 'المطوّر والصيانة والتحديث', 'بيانات التواصل، وضع الصيانة، إصدارات التحديث', () => DeveloperPage(controller: controller)),
       (MishkatIconId.info, 'الرسائل والإعلانات', 'إنشاء وجدولة واستهداف الرسائل', () => MessagesPage(controller: controller)),
+      (MishkatIconId.info, 'الإشعارات', 'إشعارات الدفع لأجهزة المستخدمين', () => NotificationsPage(controller: controller)),
       (MishkatIconId.info, 'النسخ والاسترجاع', 'سجل التغييرات والرجوع لنسخة سابقة', () => VersionsPage(controller: controller)),
       (MishkatIconId.info, 'سجل العمليات', 'من غيّر ماذا ومتى', () => AuditPage(controller: controller)),
     ];

@@ -14,6 +14,7 @@ class AdminController extends ChangeNotifier {
   RemoteConfigSnapshot? server; // last saved version
   RemoteConfig? draft; // working copy being edited
   List<Announcement> messages = const <Announcement>[];
+  PushOverview push = const PushOverview(notifications: <PushNotification>[], android: 0, ios: 0);
   List<ConfigVersionInfo> versions = const <ConfigVersionInfo>[];
   List<AuditEntry> audit = const <AuditEntry>[];
 
@@ -90,6 +91,7 @@ class AdminController extends ChangeNotifier {
     server = null;
     draft = null;
     messages = const <Announcement>[];
+    push = const PushOverview(notifications: <PushNotification>[], android: 0, ios: 0);
     versions = const <ConfigVersionInfo>[];
     audit = const <AuditEntry>[];
     error = null;
@@ -186,6 +188,30 @@ class AdminController extends ChangeNotifier {
     final ok = await _run(() async {
       await api.deleteMessage(id);
       messages = await api.listMessages();
+      return true;
+    });
+    return ok ?? false;
+  }
+
+  Future<void> loadPush() async {
+    final p = await _run(() => api.listNotifications());
+    if (p != null) push = p;
+    notifyListeners();
+  }
+
+  Future<bool> createNotification(Map<String, dynamic> fields) async {
+    final ok = await _run(() async {
+      await api.createNotification(fields);
+      push = await api.listNotifications();
+      return true;
+    });
+    return ok ?? false;
+  }
+
+  Future<bool> sendNotification(String id) async {
+    final ok = await _run(() async {
+      await api.sendNotification(id);
+      push = await api.listNotifications();
       return true;
     });
     return ok ?? false;

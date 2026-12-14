@@ -88,6 +88,16 @@ class PublicApi {
     return ConfigFetch.fresh(RemoteConfigSnapshot.fromJson(body, etag: r.headers['etag']));
   }
 
+  /// Registers (or refreshes) this device's push token. The token comes from FCM; this class never sees keys.
+  Future<void> registerDevice({required String token, required String platform, required String appVersion, String locale = ''}) async {
+    final res = await _client.post(
+      _uri(baseUrl, '/v1/devices', const <String, String>{}),
+      headers: const <String, String>{'content-type': 'application/json'},
+      body: jsonEncode(<String, String>{'token': token, 'platform': platform, 'appVersion': appVersion, 'locale': locale}),
+    );
+    if (res.statusCode != 204) throw ApiException(res.statusCode, 'device', 'تعذّر تسجيل الجهاز');
+  }
+
   Future<List<Announcement>> fetchMessages({required String platform, required String appVersion}) async {
     final r = await _send(
       () => _client.get(_uri(baseUrl, '/v1/messages', {'platform': platform, 'appVersion': appVersion})),
@@ -305,6 +315,15 @@ class AdminApi {
   Future<void> deleteMessage(String id) async {
     await _authed('DELETE', '/v1/admin/messages/$id');
   }
+
+  Future<PushOverview> listNotifications() async =>
+      PushOverview.fromJson(_decode(await _authed('GET', '/v1/admin/notifications')) as Map<String, dynamic>);
+
+  Future<PushNotification> createNotification(Map<String, dynamic> fields) async =>
+      PushNotification.fromJson(_decode(await _authed('POST', '/v1/admin/notifications', body: fields)) as Map<String, dynamic>);
+
+  Future<PushNotification> sendNotification(String id) async =>
+      PushNotification.fromJson(_decode(await _authed('POST', '/v1/admin/notifications/$id/send')) as Map<String, dynamic>);
 
   Future<List<AuditEntry>> audit({int limit = 100}) async {
     final b = _decode(await _authed('GET', '/v1/admin/audit', query: {'limit': '$limit'})) as Map<String, dynamic>;
