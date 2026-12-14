@@ -19,6 +19,24 @@ List<NatureSound> parseSounds(String json) {
   }).toList();
 }
 
+class SoundImage {
+  const SoundImage(this.category, this.file, this.license, this.author, this.source);
+  final String category, file, license, author, source;
+}
+
+Future<Map<String, SoundImage>> loadSoundImages() async {
+  try {
+    final m = jsonDecode(await rootBundle.loadString('assets/sounds/img/images.json')) as Map<String, dynamic>;
+    return <String, SoundImage>{
+      for (final e in m['items'] as List<dynamic>)
+        (e as Map<String, dynamic>)['category'] as String:
+            SoundImage(e['category'] as String, e['file'] as String, e['license'] as String, e['author'] as String, e['source'] as String),
+    };
+  } catch (_) {
+    return <String, SoundImage>{};
+  }
+}
+
 /// Looping player abstraction (faked in tests).
 abstract class SoundPlayer {
   Future<void> play(String assetPath);
@@ -77,6 +95,7 @@ class SoundsPage extends StatefulWidget {
 class _SoundsPageState extends State<SoundsPage> {
   late final SoundPlayer _player = widget.player ?? JustAudioSoundPlayer();
   List<NatureSound>? _items;
+  Map<String, SoundImage> _images = <String, SoundImage>{};
   NatureSound? _current;
   bool _playing = false;
   double _volume = 0.8;
@@ -86,6 +105,7 @@ class _SoundsPageState extends State<SoundsPage> {
   void initState() {
     super.initState();
     widget.loader().then((v) => mounted ? setState(() => _items = v) : null);
+    loadSoundImages().then((v) => mounted ? setState(() => _images = v) : null);
   }
 
   @override
@@ -123,16 +143,35 @@ class _SoundsPageState extends State<SoundsPage> {
     await _start(items[(i + d + items.length) % items.length]);
   }
 
+  /// Photo backdrop for a category (gradient underneath while it loads or if missing) with a dark scrim for legibility.
+  Widget _backdrop(String cat, Widget child, {double? height, BorderRadius? radius}) {
+    final look = soundLook(cat);
+    final img = _images[cat];
+    return ClipRRect(
+      borderRadius: radius ?? BorderRadius.circular(18),
+      child: Stack(children: <Widget>[
+        Positioned.fill(child: DecoratedBox(decoration: BoxDecoration(gradient: LinearGradient(colors: look.$2)))),
+        if (img != null)
+          Positioned.fill(
+              child: Image.asset(img.file, key: Key('bg-$cat'), fit: BoxFit.cover, errorBuilder: (_, __, ___) => const SizedBox.shrink())),
+        Positioned.fill(
+            child: DecoratedBox(
+                decoration: BoxDecoration(
+                    gradient: LinearGradient(
+                        begin: Alignment.topCenter,
+                        end: Alignment.bottomCenter,
+                        colors: <Color>[Colors.black.withValues(alpha: 0.10), Colors.black.withValues(alpha: 0.62)])))),
+        SizedBox(height: height, child: child),
+      ]),
+    );
+  }
+
   Widget _bar() {
     final s = _current!;
-    final look = soundLook(s.category);
-    return Container(
+    return KeyedSubtree(
       key: const Key('sound-bar'),
+      child: _backdrop(s.category, radius: const BorderRadius.vertical(top: Radius.circular(24)), Padding(
       padding: const EdgeInsets.fromLTRB(16, 12, 16, 16),
-      decoration: BoxDecoration(
-        gradient: LinearGradient(colors: look.$2),
-        borderRadius: const BorderRadius.vertical(top: Radius.circular(24)),
-      ),
       child: SafeArea(
         top: false,
         child: Column(mainAxisSize: MainAxisSize.min, children: <Widget>[
@@ -164,7 +203,7 @@ class _SoundsPageState extends State<SoundsPage> {
           ]),
         ]),
       ),
-    );
+    )));
   }
 
   @override
@@ -185,8 +224,22 @@ class _SoundsPageState extends State<SoundsPage> {
                   if (_error != null) Text(_error!, key: const Key('sounds-error')),
                   for (final c in cats) ...<Widget>[
                     Padding(
-                      padding: const EdgeInsets.only(top: 12, bottom: 8),
-                      child: Text(c, key: Key('cat-$c'), style: Theme.of(context).textTheme.titleMedium),
+                      padding: const EdgeInsets.only(top: 14, bottom: 10),
+                      child: _backdrop(
+                        c,
+                        height: 120,
+                        Padding(
+                          padding: const EdgeInsets.all(16),
+                          child: Align(
+                            alignment: AlignmentDirectional.bottomStart,
+                            child: Row(mainAxisSize: MainAxisSize.min, children: <Widget>[
+                              Icon(soundLook(c).$1, color: Colors.white),
+                              const SizedBox(width: 8),
+                              Text(c, key: Key('cat-$c'), style: Theme.of(context).textTheme.headlineSmall?.copyWith(color: Colors.white, fontWeight: FontWeight.w700)),
+                            ]),
+                          ),
+                        ),
+                      ),
                     ),
                     for (final s in items.where((e) => e.category == c))
                       Padding(
@@ -194,7 +247,7 @@ class _SoundsPageState extends State<SoundsPage> {
                         child: AnimatedContainer(
                           duration: const Duration(milliseconds: 300),
                           decoration: BoxDecoration(
-                            gradient: LinearGradient(colors: soundLook(c).$2),
+                            color: soundLook(c).$2.last.withValues(alpha: 0.92),
                             borderRadius: BorderRadius.circular(18),
                             border: _current?.id == s.id ? Border.all(color: Colors.white, width: 2) : null,
                           ),
@@ -211,6 +264,15 @@ class _SoundsPageState extends State<SoundsPage> {
                         ),
                       ),
                   ],
+                  if (_images.isNotEmpty)
+                    ExpansionTile(
+                      key: const Key('photo-credits'),
+                      title: const Text('حقوق صور الخلفيات'),
+                      children: <Widget>[
+                        for (final i in _images.values)
+                          ListTile(dense: true, title: Text('${i.category}: ${i.author}'), subtitle: Text('${i.license} · ${i.source}', style: const TextStyle(fontSize: 10))),
+                      ],
+                    ),
                   const Padding(
                     padding: EdgeInsets.only(top: 8),
                     child: Text('المقاطع من ويكيميديا كومنز بتراخيص مفتوحة؛ المؤلف والترخيص ظاهران تحت كل مقطع.',

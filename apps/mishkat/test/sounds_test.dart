@@ -1,3 +1,4 @@
+import 'dart:convert';
 import 'dart:io';
 
 import 'package:flutter/material.dart';
@@ -27,6 +28,22 @@ void main() {
       expect(s.author, isNotEmpty);
       expect(s.source, startsWith('https://'));
       expect(File('assets/sounds/${s.file.split('/').last}').existsSync(), isTrue, reason: s.id);
+    }
+  });
+
+  test('every category photo has licence, author, source and a real file', () {
+    final m = jsonDecode(File('assets/sounds/img/images.json').readAsStringSync()) as Map<String, dynamic>;
+    final items = m['items'] as List<dynamic>;
+    expect(items.length, greaterThanOrEqualTo(12));
+    final sounds = parseSounds(File('assets/sounds/sounds.json').readAsStringSync());
+    for (final c in sounds.map((s) => s.category).toSet()) {
+      expect(items.any((e) => (e as Map<String, dynamic>)['category'] == c), isTrue, reason: 'no photo for $c');
+    }
+    for (final e in items) {
+      final x = e as Map<String, dynamic>;
+      expect((x['license'] as String).toUpperCase(), isNot(contains('NC')));
+      expect(x['author'], isNotEmpty);
+      expect(File('assets/sounds/img/${(x['file'] as String).split('/').last}').existsSync(), isTrue);
     }
   });
 
