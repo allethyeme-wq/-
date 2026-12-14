@@ -170,6 +170,21 @@ void main() {
     testWidgets('screens on ${e.key}', (t) async {
       _serveAssetsFromDisk();
       final d = e.value;
+      await t.runAsync(() async {
+        for (final k in <String>[
+          'assets/data/names_99.json', 'assets/data/adhkar.json', 'assets/data/poems.json', 'assets/data/cities.json',
+          'assets/sounds/sounds.json', 'assets/sounds/img/images.json',
+          'packages/mishkat_quran/assets/data/quran-uthmani.txt', 'packages/mishkat_quran/assets/data/quran-data.xml',
+          'packages/mishkat_quran/assets/data/tafsir-muyassar.json',
+        ]) {
+          try {
+            await rootBundle.loadString(k);
+          } catch (err) {
+            // ignore: avoid_print
+            print('PRELOAD FAIL $k $err');
+          }
+        }
+      });
       t.view.physicalSize = Size(d[0] * d[2], d[1] * d[2]);
       t.view.devicePixelRatio = d[2];
       addTearDown(t.view.reset);
