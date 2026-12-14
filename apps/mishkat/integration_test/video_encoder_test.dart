@@ -10,7 +10,6 @@ import 'package:mishkat_app/publish/recitation_audio.dart';
 import 'package:mishkat_app/publish/video_render.dart';
 import 'package:mishkat_app/quran/quran_loader.dart';
 import 'package:mishkat_quran/mishkat_quran.dart';
-import 'package:audio_decode/audio_decode.dart';
 import 'package:http/http.dart' as http;
 import 'package:mishkat_app/publish/file_sink.dart';
 import 'package:path_provider/path_provider.dart';
