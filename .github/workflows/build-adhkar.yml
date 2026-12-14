@@ -1,0 +1,23 @@
+name: Build adhkar.json (morning/evening)
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Fetch inputs
+        run: |
+          mkdir -p /tmp/v && cd /tmp/v
+          git clone --depth 1 https://github.com/Seen-Arabic/Morning-And-Evening-Adhkar-DB seen
+          git clone --depth 1 --filter=blob:none --sparse https://github.com/fawazahmed0/hadith-api hadith
+          git -C hadith sparse-checkout set --no-cone '/editions/ara-*'
+      - name: Build
+        run: python3 tools/adhkar/build_adhkar_json.py /tmp/v/seen /tmp/v/hadith/editions packages/quran/assets/data/quran-uthmani.txt apps/mishkat/assets/data/adhkar.json
+      - name: Commit
+        run: |
+          git config user.name "mishkat-bot"; git config user.email "bot@users.noreply.github.com"
+          git add apps/mishkat/assets/data/adhkar.json; git commit -m "Build adhkar.json (morning/evening) with statuses" || exit 0
+          git pull --rebase -q; git push -q
