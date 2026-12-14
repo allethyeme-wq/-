@@ -1,0 +1,122 @@
+{
+ "schema": 1,
+ "items": [
+  {
+   "category": "مطر",
+   "file": "assets/sounds/img/rain_3.jpg",
+   "license": "CC BY-SA 4.0",
+   "author": "Ermell",
+   "source": "https://commons.wikimedia.org/wiki/File:Delphinium_elatum-20200616-RM-080831.jpg",
+   "title": "Delphinium elatum-20200616-RM-080831.jpg",
+   "bytes": 134714
+  },
+  {
+   "category": "عواصف",
+   "file": "assets/sounds/img/storm_1.jpg",
+   "license": "CC BY-SA 4.0",
+   "author": "Friedrich Haag",
+   "source": "https://commons.wikimedia.org/wiki/File:004_2018_05_14_Extremes_Wetter.jpg",
+   "title": "004 2018 05 14 Extremes Wetter.jpg",
+   "bytes": 21209
+  },
+  {
+   "category": "شلالات",
+   "file": "assets/sounds/img/waterfall_2.jpg",
+   "license": "CC BY-SA 3.0",
+   "author": "Chettouh Nabil",
+   "source": "https://commons.wikimedia.org/wiki/File:Cascade_de_A%C3%AFn_Legradj_%C3%A0_Bordj_Bou_Arreredj.jpg",
+   "title": "Cascade de Aïn Legradj à Bordj Bou Arreredj.jpg",
+   "bytes": 150011
+  },
+  {
+   "category": "بحر",
+   "file": "assets/sounds/img/sea_4.jpg",
+   "license": "CC BY-SA 4.0",
+   "author": "Dietmar Rabich",
+   "source": "https://commons.wikimedia.org/wiki/File:Costa_Adeje_(Tenerife,_Spain),_Playa_del_Veril_--_2026_--_5279.jpg",
+   "title": "Costa Adeje (Tenerife, Spain), Playa del Veril -- 2026 -- 5279.jpg",
+   "bytes": 124307
+  },
+  {
+   "category": "أنهار",
+   "file": "assets/sounds/img/river_4.jpg",
+   "license": "CC BY-SA 4.0",
+   "author": "Michal Klajban",
+   "source": "https://commons.wikimedia.org/wiki/File:Dobson_Stream_by_Wharfedale_hut_with_the_moon,_Mt_Oxford_area,_Canterbury,_New_Zealand.jpg",
+   "title": "Dobson Stream by Wharfedale hut with the moon, Mt Oxford area, Canterbury, New Zealand.jpg",
+   "bytes": 168041
+  },
+  {
+   "category": "رياح",
+   "file": "assets/sounds/img/wind_1.jpg",
+   "license": "CC BY-SA 4.0",
+   "author": "Dietmar Rabich",
+   "source": "https://commons.wikimedia.org/wiki/File:Haltern_am_See,_Naturpark_Hohe_Mark,_Weizenfeld_--_2024_--_4442.jpg",
+   "title": "Haltern am See, Naturpark Hohe Mark, Weizenfeld -- 2024 -- 4442.jpg",
+   "bytes": 53166
+  },
+  {
+   "category": "ليل",
+   "file": "assets/sounds/img/night_1.jpg",
+   "license": "CC BY-SA 4.0",
+   "author": "Giles Laurent",
+   "source": "https://commons.wikimedia.org/wiki/File:036_Milky_Way_during_Perseids_seen_from_Oeschinensee_with_water_reflections_Photo_by_Giles_Laurent.jpg",
+   "title": "036 Milky Way during Perseids seen from Oeschinensee with water reflections Photo by Giles Laurent.jpg",
+   "bytes": 179597
+  },
+  {
+   "category": "بحيرات",
+   "file": "assets/sounds/img/lake_2.jpg",
+   "license": "CC BY-SA 3.0",
+   "author": "Daniel Kraft",
+   "source": "https://commons.wikimedia.org/wiki/File:Glencoe_Lochan_reflections_3_20211022.jpg",
+   "title": "Glencoe Lochan reflections 3 20211022.jpg",
+   "bytes": 80726
+  },
+  {
+   "category": "غابات",
+   "file": "assets/sounds/img/forest_5.jpg",
+   "license": "CC BY-SA 4.0",
+   "author": "Dietmar Rabich",
+   "source": "https://commons.wikimedia.org/wiki/File:D%C3%BClmen,_Rorup,_NSG_Roruper_Holz_--_2021_--_8187-91.jpg",
+   "title": "Dülmen, Rorup, NSG Roruper Holz -- 2021 -- 8187-91.jpg",
+   "bytes": 171194
+  },
+  {
+   "category": "طيور",
+   "file": "assets/sounds/img/birds_3.jpg",
+   "license": "CC BY-SA 4.0",
+   "author": "Vimal Rajyaguru",
+   "source": "https://commons.wikimedia.org/wiki/File:Blue-throated_Blue_Flycatcher,_Thattekad,_Vimal_Rajyaguru,_01.jpg",
+   "title": "Blue-throated Blue Flycatcher, Thattekad, Vimal Rajyaguru, 01.jpg",
+   "bytes": 51990
+  },
+  {
+   "category": "نار",
+   "file": "assets/sounds/img/fire_4.jpg",
+   "license": "CC BY-SA 3.0",
+   "author": "MarcusObal",
+   "source": "https://commons.wikimedia.org/wiki/File:FIRE_01.JPG",
+   "title": "FIRE 01.JPG",
+   "bytes": 86524
+  },
+  {
+   "category": "كهوف",
+   "file": "assets/sounds/img/cave_2.jpg",
+   "license": "CC BY-SA 4.0",
+   "author": "JOSE HUMBERTO MATIAS DE PAULA",
+   "source": "https://commons.wikimedia.org/wiki/File:Catedral_II.jpg",
+   "title": "Catedral II.jpg",
+   "bytes": 224709
+  },
+  {
+   "category": "حشرات",
+   "file": "assets/sounds/img/insects_1.jpg",
+   "license": "CC BY-SA 4.0",
+   "author": "Petro Stelte",
+   "source": "https://commons.wikimedia.org/wiki/File:Cicada-Sitia-Lasithi-Crete-Greece.jpg",
+   "title": "Cicada-Sitia-Lasithi-Crete-Greece.jpg",
+   "bytes": 66308
+  }
+ ]
+}
