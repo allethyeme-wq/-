@@ -40,6 +40,9 @@ class _Loc implements LocationProvider {
 }
 
 const String _only = String.fromEnvironment('SHOT_ONLY');
+const bool _themesMode = bool.fromEnvironment('SHOT_THEMES');
+const List<String> _themeIds = <String>['white', 'ramadan', 'ramadan_nights', 'laylat_alqadr', 'eid_fitr', 'dhulqada', 'dhulhijjah_ten', 'arafah', 'eid_adha', 'hijri_new_year', 'islamic_occasions'];
+const Set<String> _themeScreens = <String>{'quran', 'prayer', 'tasbih', 'namesOfAllah', 'learn', 'mediaLibrary'};
 const String _tag = String.fromEnvironment('SHOT_TAG', defaultValue: 'run');
 const Map<String, List<double>> _devices = <String, List<double>>{
   'small-360x640': <double>[360, 640, 2],
@@ -165,8 +168,20 @@ void _serveAssetsFromDisk() {
 
 void main() {
   setUpAll(_loadFonts);
-  for (final e in _devices.entries) {
-    if (_only.isNotEmpty && !e.key.startsWith(_only)) continue;
+  final runs = <MapEntry<String, List<double>>>[];
+  final themeOf = <String, String?>{};
+  if (_themesMode) {
+    for (final th in _themeIds) {
+      runs.add(MapEntry<String, List<double>>('theme-$th', _devices['medium-390x844']!));
+      themeOf['theme-$th'] = th;
+    }
+  } else {
+    for (final e in _devices.entries) {
+      if (_only.isNotEmpty && !e.key.startsWith(_only)) continue;
+      runs.add(e);
+    }
+  }
+  for (final e in runs) {
     testWidgets('screens on ${e.key}', (t) async {
       _serveAssetsFromDisk();
       final d = e.value;
@@ -188,7 +203,7 @@ void main() {
       t.view.physicalSize = Size(d[0] * d[2], d[1] * d[2]);
       t.view.devicePixelRatio = d[2];
       addTearDown(t.view.reset);
-      SharedPreferences.setMockInitialValues(<String, Object>{});
+      SharedPreferences.setMockInitialValues(<String, Object>{if (themeOf[e.key] != null) 'theme_id': themeOf[e.key]!});
       final raw = await SharedPreferences.getInstance();
       var cfg = RemoteConfig.defaults();
       for (final s in _sections) {
@@ -206,6 +221,7 @@ void main() {
       }
 
       for (var i = 0; i < _sections.length; i++) {
+        if (_themesMode && !_themeScreens.contains(_sections[i])) continue;
         final f = find.byKey(ValueKey('section-${_sections[i]}'));
         if (f.evaluate().isEmpty) continue;
         if (i >= 5) {
@@ -237,6 +253,7 @@ void main() {
       }
 
       await settings(null, '20-settings');
+      if (_themesMode) return;
       await settings('set-themes', '21-themes');
       await settings('set-licenses', '22-licenses');
       await settings('open-lab', '23-lab');

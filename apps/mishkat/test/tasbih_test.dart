@@ -133,8 +133,8 @@ void main() {
       await t.tap(find.byKey(const ValueKey('tasbih-tap')));
       await t.pump();
       expect(s.count, 2);
-      expect(t.widget<Text>(find.byKey(const ValueKey('tasbih-count'))).data, '٢');
-      expect(t.widget<Text>(find.byKey(const ValueKey('stat-today'))).data, '٢');
+      expect(t.widget<Text>(find.byKey(const ValueKey('tasbih-count'))).data, '2');
+      expect(t.widget<Text>(find.byKey(const ValueKey('stat-today'))).data, '2');
       expect(haptics.length, 2);
     });
 

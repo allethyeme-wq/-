@@ -48,7 +48,7 @@ class _LearnPageState extends State<LearnPage> {
                 child: Row(mainAxisAlignment: MainAxisAlignment.spaceAround, children: <Widget>[
                   _Stat('${_store.streak}', 'أيام متتالية', Icons.local_fire_department),
                   _Stat('${_store.answered}', 'سؤالاً أُجيب', Icons.quiz),
-                  _Stat('$acc٪', 'الدقة', Icons.track_changes),
+                  _Stat('$acc%', 'الدقة', Icons.track_changes),
                 ]),
               ),
             ),
@@ -58,7 +58,7 @@ class _LearnPageState extends State<LearnPage> {
                 tileKey: Key('topic-${t.name}'),
                 icon: t == LearnTopic.quran ? Icons.menu_book : t == LearnTopic.names ? Icons.auto_awesome : Icons.shuffle,
                 title: learnTopicTitle(t),
-                subtitle: Text('١٠ أسئلة · أفضل نتيجة ${_store.best(t.name)}٪', key: Key('best-${t.name}')),
+                subtitle: Text('10 أسئلة · أفضل نتيجة ${_store.best(t.name)}%', key: Key('best-${t.name}')),
                 onTap: () => _start(b, t),
               ),
             if (b.names.isNotEmpty)

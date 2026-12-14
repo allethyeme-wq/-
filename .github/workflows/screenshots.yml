@@ -6,6 +6,9 @@ on:
       only:
         description: device prefix filter (optional)
         default: ''
+      themes:
+        description: render all themes (true/false)
+        default: 'false'
       tag:
         description: label for this run (e.g. before / after)
         default: run
@@ -24,7 +27,7 @@ jobs:
         working-directory: apps/mishkat
         run: |
           flutter pub get
-          flutter test test/screenshots/screens_test.dart --dart-define=SHOT_TAG=${{ inputs.tag }} --dart-define=SHOT_ONLY=${{ inputs.only }}
+          flutter test test/screenshots/screens_test.dart --dart-define=SHOT_TAG=${{ inputs.tag }} --dart-define=SHOT_ONLY=${{ inputs.only }} --dart-define=SHOT_THEMES=${{ inputs.themes }}
       - uses: actions/upload-artifact@v4
         with:
           name: screenshots-${{ inputs.tag }}

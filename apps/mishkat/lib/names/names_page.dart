@@ -152,7 +152,7 @@ class _NamesPageState extends State<NamesPage> {
                               height: 40,
                               alignment: Alignment.center,
                               decoration: BoxDecoration(color: p.primary.withValues(alpha: 0.10), shape: BoxShape.circle),
-                              child: Text(arabicIndex(b.names.indexOf(n) + 1),
+                              child: Text('${b.names.indexOf(n) + 1}',
                                   style: tt.labelLarge?.copyWith(color: p.primary, fontWeight: FontWeight.w700)),
                             ),
                             const SizedBox(width: 14),
@@ -229,5 +229,3 @@ class _NameDetail extends StatelessWidget {
   }
 }
 
-/// 1 -> ١ (Arabic-Indic digits) for the list badge.
-String arabicIndex(int n) => n.toString().split('').map((c) => String.fromCharCode(0x0660 + int.parse(c))).join();

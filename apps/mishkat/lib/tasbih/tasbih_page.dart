@@ -76,11 +76,11 @@ class TasbihPage extends StatelessWidget {
                           ),
                         ),
                         Column(mainAxisSize: MainAxisSize.min, children: <Widget>[
-                          Text(arabicDigits(store.count),
+                          Text(latinDigits(store.count),
                               key: const ValueKey('tasbih-count'),
                               style: Theme.of(context).textTheme.displayLarge?.copyWith(
                                   fontSize: 84, fontWeight: FontWeight.w700, color: context.mishkat.palette.onPrimary)),
-                          Text(target > 0 ? 'من ${arabicDigits(target)}' : 'عدّ حر',
+                          Text(target > 0 ? 'من ${latinDigits(target)}' : 'عدّ حر',
                               style: Theme.of(context)
                                   .textTheme
                                   .titleMedium
@@ -96,7 +96,7 @@ class TasbihPage extends StatelessWidget {
                 for (final t in const <int>[33, 99, 100, 0])
                   ChoiceChip(
                     key: ValueKey('target-$t'),
-                    label: Text(t == 0 ? 'حر' : arabicDigits(t)),
+                    label: Text(t == 0 ? 'حر' : latinDigits(t)),
                     selected: target == t,
                     onSelected: (_) => store.setTarget(t),
                   ),
@@ -124,7 +124,7 @@ class TasbihPage extends StatelessWidget {
               Row(children: <Widget>[
                 Expanded(child: _stat(context, 'اليوم', store.today, key: 'stat-today')),
                 const SizedBox(width: 8),
-                Expanded(child: _stat(context, 'آخر ٧ أيام', store.week, key: 'stat-week')),
+                Expanded(child: _stat(context, 'آخر 7 أيام', store.week, key: 'stat-week')),
               ]),
               const SizedBox(height: 8),
               Row(children: <Widget>[
@@ -136,7 +136,7 @@ class TasbihPage extends StatelessWidget {
                 key: const ValueKey('daily-goal'),
                 title: Text(store.dailyGoal == 0
                     ? 'الهدف اليومي: غير محدد'
-                    : 'الهدف اليومي: ${arabicDigits(store.dailyGoal)}'
+                    : 'الهدف اليومي: ${latinDigits(store.dailyGoal)}'
                         '${store.dailyGoalReached ? ' — تحقّق ✓' : ''}'),
                 trailing: const Icon(Icons.edit_outlined),
                 onTap: () => _editGoal(context),
@@ -182,7 +182,7 @@ class TasbihPage extends StatelessWidget {
       padding: const EdgeInsets.symmetric(vertical: 14, horizontal: 12),
       decoration: BoxDecoration(color: p.surface, borderRadius: BorderRadius.circular(18), border: Border.all(color: p.outline)),
       child: Column(children: <Widget>[
-        Text(arabicDigits(v), key: ValueKey(key), style: tt.headlineSmall?.copyWith(fontWeight: FontWeight.w700, color: p.primary)),
+        Text(latinDigits(v), key: ValueKey(key), style: tt.headlineSmall?.copyWith(fontWeight: FontWeight.w700, color: p.primary)),
         const SizedBox(height: 2),
         Text(label, style: tt.bodySmall?.copyWith(color: p.textSecondary)),
       ]),
@@ -197,7 +197,7 @@ class TasbihPage extends StatelessWidget {
   Future<void> _editGoal(BuildContext context) async {
     final text = await showDialog<String>(
         context: context,
-        builder: (_) => const _TextDialog(title: 'الهدف اليومي', hint: 'عدد (٠ لإلغاء الهدف)', numeric: true));
+        builder: (_) => const _TextDialog(title: 'الهدف اليومي', hint: 'عدد (0 لإلغاء الهدف)', numeric: true));
     final n = int.tryParse(text ?? '');
     if (n != null) await store.setDailyGoal(n);
   }

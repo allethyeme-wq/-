@@ -13,12 +13,12 @@ import 'prayer_engine.dart';
 String fmtClock(tz.TZDateTime t) {
   final h12 = t.hour % 12 == 0 ? 12 : t.hour % 12;
   final mm = t.minute.toString().padLeft(2, '0');
-  return '${arabicDigits(h12)}:${mm.split('').map((c) => arabicDigits(int.parse(c))).join()} ${t.hour < 12 ? 'ص' : 'م'}';
+  return '$h12:$mm ${t.hour < 12 ? 'ص' : 'م'}';
 }
 
 String fmtDuration(Duration d) {
   final s = d.inSeconds < 0 ? 0 : d.inSeconds;
-  String two(int n) => n.toString().padLeft(2, '0').split('').map((c) => arabicDigits(int.parse(c))).join();
+  String two(int n) => n.toString().padLeft(2, '0');
   return '${two(s ~/ 3600)}:${two(s % 3600 ~/ 60)}:${two(s % 60)}';
 }
 
@@ -446,7 +446,7 @@ class _PrayerRow extends StatelessWidget {
             Text(kPrayerNames[id]!,
                 style: tt.titleMedium?.copyWith(fontWeight: FontWeight.w700, color: isNext ? p.primary : p.textPrimary)),
             if (iqama != null)
-              Text('الإقامة بعد ${arabicDigits(iqama)} د', style: tt.bodySmall?.copyWith(color: p.textSecondary)),
+              Text('الإقامة بعد ${latinDigits(iqama)} د', style: tt.bodySmall?.copyWith(color: p.textSecondary)),
           ]),
         ),
         Text(fmtClock(day.times[id]!),
