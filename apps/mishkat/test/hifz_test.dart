@@ -62,6 +62,7 @@ void main() {
     await t.pumpWidget(app());
     await t.pumpAndSettle();
     expect(find.byKey(const ValueKey('hifz-learned')), findsOneWidget);
+    await t.scrollUntilVisible(find.byKey(const ValueKey('hifz-start')), 300, scrollable: find.byType(Scrollable).first);
     await t.tap(find.byKey(const ValueKey('hifz-start')));
     await t.pumpAndSettle();
     expect(find.byKey(const ValueKey('hifz-progress')), findsOneWidget);
@@ -76,7 +77,7 @@ void main() {
       await t.tap(find.byKey(const ValueKey('hifz-done')));
       await t.pumpAndSettle();
     }
-    expect(find.byKey(const ValueKey('hifz-start')), findsOneWidget);
+    expect(find.byKey(const ValueKey('hifz-start'), skipOffstage: false), findsOneWidget);
     expect(HifzStore(prefs, now: () => day).learnedInSura(112), 4);
     day = DateTime(2026, 12, 16);
     await t.pumpWidget(const SizedBox());
