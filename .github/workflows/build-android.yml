@@ -53,10 +53,12 @@ jobs:
       - name: Build arm64-only APK (smaller; fits all current phones) and log size breakdown
         working-directory: apps/${{ inputs.app }}
         run: |
+          cp build/app/outputs/flutter-apk/app-release.apk /tmp/universal.apk
           flutter build apk --release --split-per-abi --target-platform android-arm64 --dart-define=API_BASE_URL="$API_BASE_URL"
           ls -l build/app/outputs/flutter-apk/
           flutter build apk --release --target-platform android-arm64 --analyze-size --dart-define=API_BASE_URL="$API_BASE_URL" | tail -40 || true
           cp build/app/outputs/flutter-apk/app-arm64-v8a-release.apk /tmp/arm64.apk
+          cp /tmp/universal.apk build/app/outputs/flutter-apk/app-release.apk
       - name: Name and verify the APK
         run: |
           read_id() { python3 -c "import json,sys;print(json.load(open('apps/${{ inputs.app }}/platform/app_identity.json',encoding='utf-8'))[sys.argv[1]])" "$1"; }
