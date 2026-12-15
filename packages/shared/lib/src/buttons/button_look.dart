@@ -3,7 +3,7 @@ import 'package:flutter/material.dart';
 import '../theme/theme_spec.dart';
 
 /// Builds the outline shape of a theme's button template.
-ShapeBorder mishkatButtonShape(ButtonTemplateSpec b, {Color? borderColor, double? borderWidth}) {
+OutlinedBorder mishkatButtonShape(ButtonTemplateSpec b, {Color? borderColor, double? borderWidth}) {
   final width = borderWidth ?? b.borderWidth;
   final side = width > 0 ? BorderSide(color: borderColor ?? Colors.transparent, width: width) : BorderSide.none;
   switch (b.shape) {
@@ -94,7 +94,7 @@ ShapeDecoration buttonDecoration(
 
 /// Larger-radius variant of the button template used for cards and tiles, so an occasion's
 /// silhouette (pill, bevel, arch, continuous curve) carries from its buttons to its surfaces.
-ShapeBorder mishkatSurfaceShape(ButtonTemplateSpec b, {Color? borderColor, double borderWidth = 1}) {
+OutlinedBorder mishkatSurfaceShape(ButtonTemplateSpec b, {Color? borderColor, double borderWidth = 1}) {
   final side = borderWidth > 0 ? BorderSide(color: borderColor ?? Colors.transparent, width: borderWidth) : BorderSide.none;
   switch (b.shape) {
     case ButtonShapeKind.rounded:
