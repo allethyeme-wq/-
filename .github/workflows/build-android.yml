@@ -69,6 +69,8 @@ jobs:
           tools/verify_apk.sh "dist/${NAME}.apk" "$APPID"
           cp /tmp/arm64.apk "dist/${NAME}-arm64.apk"
           tools/verify_apk.sh "dist/${NAME}-arm64.apk" "$APPID"
+          python3 tools/apk_size_report.py "dist/${NAME}-arm64.apk" | tee "dist/${NAME}-size-report.txt" >> "$GITHUB_STEP_SUMMARY"
+          python3 tools/apk_size_report.py "dist/${NAME}-arm64.apk"
           sha256sum "dist/${NAME}-arm64.apk" | tee "dist/${NAME}-arm64.apk.sha256"
           sha256sum "dist/${NAME}.apk" | tee "dist/${NAME}.apk.sha256"
       - uses: actions/upload-artifact@v4
