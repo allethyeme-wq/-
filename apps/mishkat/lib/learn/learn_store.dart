@@ -17,6 +17,7 @@ class LearnStore {
     if (pct > best(topic)) await _p.setInt('learn.best.$topic', pct);
     await _p.setInt('learn.answered', answered + total);
     await _p.setInt('learn.correct', correct + score);
+    await addXp(score * 10);
     final today = _day(_now());
     final last = _p.getString('learn.lastDay');
     if (last != today) {
@@ -24,5 +25,23 @@ class LearnStore {
       await _p.setInt('learn.streak', last == y ? streak + 1 : 1);
       await _p.setString('learn.lastDay', today);
     }
+  }
+
+  // ---- XP, level and daily challenge ----
+  int get xp => _p.getInt('learn.xp') ?? 0;
+  int get level => xp ~/ 300 + 1;
+  int get xpIntoLevel => xp % 300;
+  String get _dayKey => _day(_now());
+  bool get dailyDone => _p.getInt('learn.daily.$_dayKey') != null;
+  int get dailyScore => _p.getInt('learn.daily.$_dayKey') ?? 0;
+  int get dailySeed => int.parse(_dayKey);
+  int get dailiesCompleted => _p.getKeys().where((k) => k.startsWith('learn.daily.')).length;
+
+  Future<void> addXp(int n) => _p.setInt('learn.xp', xp + n);
+
+  Future<void> recordDaily(int score) async {
+    if (dailyDone) return;
+    await _p.setInt('learn.daily.$_dayKey', score);
+    await addXp(50);
   }
 }

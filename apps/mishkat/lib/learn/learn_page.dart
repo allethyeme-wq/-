@@ -7,23 +7,33 @@ import 'learn_store.dart';
 import 'quiz_engine.dart';
 
 class LearnPage extends StatefulWidget {
-  const LearnPage({super.key, required this.prefs, required this.config, this.loader, this.seed});
+  const LearnPage({super.key, required this.prefs, required this.config, this.loader, this.seed, this.now});
   final SharedPreferences prefs;
   final RemoteConfig config;
   final Future<NamesBundle> Function()? loader;
   final int? seed;
+  final DateTime Function()? now;
   @override
   State<LearnPage> createState() => _LearnPageState();
 }
 
 class _LearnPageState extends State<LearnPage> {
   late final Future<NamesBundle> _b = (widget.loader ?? loadNamesBundle)();
-  late final LearnStore _store = LearnStore(widget.prefs);
+  late final LearnStore _store = LearnStore(widget.prefs, now: widget.now);
+  LearnLevel _level = LearnLevel.medium;
 
   Future<void> _start(NamesBundle b, LearnTopic t) async {
-    final qs = QuizEngine(b.data, b.names, seed: widget.seed).build(t, 10);
+    final qs = QuizEngine(b.data, b.names, seed: widget.seed).build(t, 10, level: _level);
     await Navigator.of(context).push<void>(MaterialPageRoute<void>(
         builder: (_) => Directionality(textDirection: TextDirection.rtl, child: QuizPage(topic: t, questions: qs, store: _store))));
+    if (mounted) setState(() {});
+  }
+
+  Future<void> _daily(NamesBundle b) async {
+    final qs = QuizEngine(b.data, b.names, seed: _store.dailySeed).build(LearnTopic.mixed, 10);
+    await Navigator.of(context).push<void>(MaterialPageRoute<void>(
+        builder: (_) => Directionality(
+            textDirection: TextDirection.rtl, child: QuizPage(topic: LearnTopic.mixed, questions: qs, store: _store, daily: true))));
     if (mounted) setState(() {});
   }
 
@@ -49,8 +59,38 @@ class _LearnPageState extends State<LearnPage> {
                   _Stat('${_store.streak}', 'أيام متتالية', Icons.local_fire_department),
                   _Stat('${_store.answered}', 'سؤالاً أُجيب', Icons.quiz),
                   _Stat('$acc%', 'الدقة', Icons.track_changes),
+                  _Stat('${_store.level}', 'المستوى', Icons.military_tech),
                 ]),
               ),
+            ),
+            Padding(
+              padding: const EdgeInsets.symmetric(vertical: 6),
+              child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: <Widget>[
+                Text('نقاط الخبرة: ${_store.xpIntoLevel} / 300', key: const Key('learn-xp'), style: const TextStyle(fontSize: 12)),
+                const SizedBox(height: 4),
+                ClipRRect(
+                  borderRadius: BorderRadius.circular(6),
+                  child: LinearProgressIndicator(value: _store.xpIntoLevel / 300, minHeight: 8),
+                ),
+              ]),
+            ),
+            _LearnTile(
+              tileKey: const Key('daily-challenge'),
+              icon: _store.dailyDone ? Icons.check_circle : Icons.bolt,
+              title: 'تحدي اليوم',
+              subtitle: Text(_store.dailyDone ? 'أُنجز اليوم: ${_store.dailyScore} / 10' : '10 أسئلة جديدة كل يوم · +50 نقطة'),
+              onTap: _store.dailyDone ? () {} : () => _daily(b),
+            ),
+            const SizedBox(height: 8),
+            SegmentedButton<LearnLevel>(
+              key: const Key('level-picker'),
+              segments: const <ButtonSegment<LearnLevel>>[
+                ButtonSegment<LearnLevel>(value: LearnLevel.easy, label: Text('سهل'), icon: Icon(Icons.sentiment_satisfied_alt)),
+                ButtonSegment<LearnLevel>(value: LearnLevel.medium, label: Text('متوسط'), icon: Icon(Icons.trending_up)),
+                ButtonSegment<LearnLevel>(value: LearnLevel.hard, label: Text('صعب'), icon: Icon(Icons.local_fire_department)),
+              ],
+              selected: <LearnLevel>{_level},
+              onSelectionChanged: (v) => setState(() => _level = v.first),
             ),
             const SizedBox(height: 12),
             for (final t in LearnTopic.values)
@@ -92,7 +132,8 @@ class _Stat extends StatelessWidget {
 }
 
 class QuizPage extends StatefulWidget {
-  const QuizPage({super.key, required this.topic, required this.questions, required this.store});
+  const QuizPage({super.key, required this.topic, required this.questions, required this.store, this.daily = false});
+  final bool daily;
   final LearnTopic topic;
   final List<Question> questions;
   final LearnStore store;
@@ -122,6 +163,7 @@ class _QuizPageState extends State<QuizPage> {
   Future<void> _next() async {
     if (_i + 1 >= widget.questions.length) {
       await widget.store.record(widget.topic.name, _score, widget.questions.length);
+      if (widget.daily) await widget.store.recordDaily(_score);
       setState(() => _done = true);
     } else {
       setState(() {

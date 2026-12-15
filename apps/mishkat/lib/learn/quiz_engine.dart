@@ -23,6 +23,8 @@ String learnTopicTitle(LearnTopic t) => switch (t) {
 
 /// Builds questions ONLY from data already verified in the app (Tanzil metadata/text; names list with its meanings).
 /// Nothing is typed by hand, so no religious statement can be invented here.
+enum LearnLevel { easy, medium, hard }
+
 class QuizEngine {
   QuizEngine(this.data, this.names, {int? seed}) : _r = Random(seed);
   final QuranData data;
@@ -109,20 +111,26 @@ class QuizEngine {
         explanation: 'هو اسم الله «${n.name}».');
   }
 
-  Question one(LearnTopic t) {
-    final gens = <Question Function()>[
+  Question one(LearnTopic t, [LearnLevel? level]) {
+    final byLevel = <LearnLevel, Set<Question Function()>>{
+      LearnLevel.easy: <Question Function()>{type, order, ayas, nameMeaning},
+      LearnLevel.medium: <Question Function()>{next, juzStart, nameMeaning, nameFromMeaning},
+      LearnLevel.hard: <Question Function()>{ayahSura, juzStart, nameFromMeaning},
+    };
+    final all = <Question Function()>[
       if (t != LearnTopic.names) ...<Question Function()>[ayas, type, order, next, ayahSura, juzStart],
       if (t != LearnTopic.quran) ...<Question Function()>[nameMeaning, nameFromMeaning],
     ];
-    return gens[_r.nextInt(gens.length)]();
+    final gens = level == null ? all : all.where(byLevel[level]!.contains).toList();
+    return (gens.isEmpty ? all : gens)[_r.nextInt(gens.isEmpty ? all.length : gens.length)]();
   }
 
-  List<Question> build(LearnTopic t, int count) {
+  List<Question> build(LearnTopic t, int count, {LearnLevel? level}) {
     final seen = <String>{};
     final out = <Question>[];
     var guard = 0;
     while (out.length < count && guard++ < count * 20) {
-      final q = one(t);
+      final q = one(t, level);
       if (seen.add(q.prompt)) out.add(q);
     }
     return out;

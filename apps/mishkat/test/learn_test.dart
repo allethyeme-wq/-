@@ -114,4 +114,37 @@ void main() {
     await t.pumpAndSettle();
     expect(find.text('2 / ${names.where((n) => n.state.isEmpty && n.meaning.isNotEmpty).length}'), findsOneWidget);
   });
+
+  test('levels restrict the question types and the daily challenge is deterministic per day', () {
+    final easy = QuizEngine(data, names, seed: 3).build(LearnTopic.quran, 60, level: LearnLevel.easy);
+    expect(easy.every((q) => !q.prompt.startsWith('في أي سورة') && !q.prompt.startsWith('يبدأ الجزء')), isTrue);
+    final hard = QuizEngine(data, names, seed: 3).build(LearnTopic.quran, 40, level: LearnLevel.hard);
+    expect(hard.every((q) => q.prompt.startsWith('في أي سورة') || q.prompt.startsWith('يبدأ الجزء')), isTrue);
+    final a = QuizEngine(data, names, seed: 20261215).build(LearnTopic.mixed, 10).map((q) => q.prompt).toList();
+    final b = QuizEngine(data, names, seed: 20261215).build(LearnTopic.mixed, 10).map((q) => q.prompt).toList();
+    expect(a, b);
+  });
+
+  test('XP, level and the once-a-day challenge', () async {
+    SharedPreferences.setMockInitialValues(<String, Object>{});
+    final prefs = await SharedPreferences.getInstance();
+    var day = DateTime(2026, 12, 15);
+    final s = LearnStore(prefs, now: () => day);
+    expect(s.level, 1);
+    await s.record('mixed', 8, 10);
+    expect(s.xp, 80);
+    await s.recordDaily(7);
+    expect(s.dailyDone, isTrue);
+    expect(s.xp, 130);
+    await s.recordDaily(10); // second attempt the same day is ignored
+    expect(s.dailyScore, 7);
+    expect(s.xp, 130);
+    for (var i = 0; i < 4; i++) {
+      await s.record('mixed', 10, 10);
+    }
+    expect(s.level, 2);
+    day = DateTime(2026, 12, 16);
+    expect(s.dailyDone, isFalse);
+    expect(s.dailiesCompleted, 1);
+  });
 }
