@@ -7,6 +7,7 @@ import 'package:timezone/timezone.dart' as tz;
 import '../quran/quran_ui_helpers.dart';
 import 'location_provider.dart';
 import 'prayer_controller.dart';
+import '../qibla/qibla.dart';
 import 'prayer_notifier.dart';
 import 'prayer_engine.dart';
 
@@ -78,6 +79,17 @@ class _PrayerPageState extends State<PrayerPage> {
       appBar: AppBar(
         title: const Text('مواقيت الصلاة'),
         actions: <Widget>[
+          IconButton(
+            key: const ValueKey('open-qibla'),
+            tooltip: 'اتجاه القبلة',
+            icon: const Icon(Icons.explore_outlined),
+            onPressed: () {
+              final city = c.settings.city;
+              Navigator.of(context).push<void>(MaterialPageRoute<void>(
+                  builder: (_) => Directionality(
+                      textDirection: TextDirection.rtl, child: QiblaPage(lat: city.lat, lng: city.lng, placeName: city.label))));
+            },
+          ),
           IconButton(
             key: const ValueKey('open-prayer-settings'),
             tooltip: 'الإعدادات',
