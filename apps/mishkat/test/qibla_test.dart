@@ -39,10 +39,12 @@ void main() {
     expect((t.widget<Text>(find.byKey(const ValueKey('qibla-bearing'))).data), contains('244'));
     expect(find.textContaining('غير متاح'), findsOneWidget);
     c.add(244.7); // facing the qibla
-    await t.pump();
+    await t.pump(const Duration(milliseconds: 10));
+    await t.pump(const Duration(milliseconds: 10));
     expect(find.textContaining('أنت متّجه نحو القبلة'), findsOneWidget);
     c.add(0);
-    await t.pump();
+    await t.pump(const Duration(milliseconds: 10));
+    await t.pump(const Duration(milliseconds: 10));
     final rot = t.widget<Transform>(find.byKey(const ValueKey('qibla-arrow')));
     expect(rot.transform.getRotation().entry(0, 1).abs(), greaterThan(0.5)); // clearly rotated
     await c.close();
