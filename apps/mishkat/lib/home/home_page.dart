@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import 'package:mishkat_shared/mishkat_shared.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import '../hifz/hifz_page.dart';
 import '../learn/learn_page.dart';
 import '../poetry/poetry_page.dart';
 import '../prayer/prayer_engine.dart';
@@ -35,6 +36,7 @@ const List<_Section> _sections = <_Section>[
   _Section('tasbih', MishkatIconId.tasbih, 'التسبيح'),
   _Section('publishQuran', MishkatIconId.publishQuran, 'نشر الآيات'),
   _Section('learn', MishkatIconId.learn, 'التعلّم'),
+  _Section('hifz', MishkatIconId.hifz, 'الحفظ'),
   _Section('poetry', MishkatIconId.poetry, 'الشعر'),
   _Section('mediaLibrary', MishkatIconId.mediaLibrary, 'الأصوات الطبيعية'),
 ];
@@ -102,6 +104,8 @@ class _HomePageState extends State<HomePage> {
         page = PublishPage(config: cfg, sink: SystemSink(), encoderFactory: NativeVideoEncoder.new);
       case 'learn':
         page = LearnPage(prefs: widget.prefs, config: cfg);
+      case 'hifz':
+        page = HifzPage(prefs: widget.prefs, config: cfg);
       case 'poetry':
         page = PoetryPage(prefs: widget.prefs, config: cfg);
       case 'mediaLibrary':
@@ -255,6 +259,7 @@ const Map<String, String> _blurb = <String, String>{
   'tasbih': 'عدّاد وأهداف يومية',
   'publishQuran': 'فيديو وصورة للآيات',
   'learn': 'اختبارات وبطاقات',
+  'hifz': 'تدرّب وراجع بجدولة ذكية',
   'poetry': 'من عيون الشعر العربي',
   'mediaLibrary': 'أصوات الطبيعة للسكينة',
 };

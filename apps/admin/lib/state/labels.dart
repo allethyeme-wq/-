@@ -7,6 +7,7 @@ const Map<String, String> kSectionLabels = <String, String>{
   'tasbih': 'التسبيح',
   'prayer': 'الصلاة',
   'learn': 'التعلّم',
+  'hifz': 'الحفظ',
   'poetry': 'الشعر',
   'publishQuran': 'نشر القرآن',
   'mediaLibrary': 'مكتبة الوسائط',
@@ -28,6 +29,7 @@ const Map<String, String> kFeatureLabels = <String, String>{
   'mediaDownloads': 'تنزيل الوسائط',
   'quizzes': 'الاختبارات',
   'prayerNotifications': 'إشعارات الصلاة',
+  'memorization': 'تدريب الحفظ والمراجعة',
   'pushNotifications': 'إشعارات الدفع (من لوحة الإدارة)',
   'adhkarShowAutoMatched': 'عرض الأذكار المطابقة آلياً (تشكيلها قيد التدقيق)',
 };

@@ -26,6 +26,9 @@ export const REMOTE_DEFAULTS = {
     "learn": {
       "enabled": true
     },
+    "hifz": {
+      "enabled": true
+    },
     "poetry": {
       "enabled": true
     },
@@ -50,6 +53,7 @@ export const REMOTE_DEFAULTS = {
     "naturalSounds": true,
     "mediaDownloads": true,
     "quizzes": true,
+    "memorization": true,
     "prayerNotifications": true,
     "pushNotifications": true,
     "adhkarShowAutoMatched": true,

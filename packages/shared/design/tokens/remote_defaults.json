@@ -3,13 +3,13 @@
   "sections": {
     "home": { "enabled": true }, "quran": { "enabled": true }, "adhkar": { "enabled": false },
     "namesOfAllah": { "enabled": true }, "tasbih": { "enabled": true }, "prayer": { "enabled": true },
-    "learn": { "enabled": true }, "poetry": { "enabled": true }, "publishQuran": { "enabled": true },
+    "learn": { "enabled": true }, "hifz": { "enabled": true }, "poetry": { "enabled": true }, "publishQuran": { "enabled": true },
     "mediaLibrary": { "enabled": true }, "settings": { "enabled": true }
   },
   "features": {
     "tafsir": true, "recitation": true, "repeatAyah": true, "bookmarks": true, "favorites": true,
     "shareImages": true, "videoCreation": true, "naturalSounds": true, "mediaDownloads": true,
-    "quizzes": true, "prayerNotifications": true, "pushNotifications": true, "adhkarShowAutoMatched": true,
+    "quizzes": true, "memorization": true, "prayerNotifications": true, "pushNotifications": true, "adhkarShowAutoMatched": true,
     "reciterAlafasy": false, "reciterSudais": false, "reciterMasad": false
   },
   "buttons": {
