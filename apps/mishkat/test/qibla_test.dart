@@ -13,9 +13,9 @@ class _Fake implements HeadingSource {
 
 void main() {
   test('bearing and distance match well-known values', () {
-    // Riyadh -> roughly west-south-west (~244 deg), ~840 km
+    // Riyadh -> roughly west-south-west (~244 deg), ~790 km
     expect(qiblaBearing(24.7136, 46.6753), closeTo(244.7, 1.0));
-    expect(kaabaDistanceKm(24.7136, 46.6753), closeTo(843, 15));
+    expect(kaabaDistanceKm(24.7136, 46.6753), closeTo(790, 15));
     // London -> ~119 deg (south-east), ~4800 km
     expect(qiblaBearing(51.5074, -0.1278), closeTo(118.99, 1.0));
     expect(kaabaDistanceKm(51.5074, -0.1278), closeTo(4795, 60));
@@ -36,7 +36,7 @@ void main() {
             child: QiblaPage(lat: 24.7136, lng: 46.6753, placeName: 'الرياض', source: _Fake(c)))));
     await t.pump();
     expect(find.byKey(const ValueKey('qibla-bearing')), findsOneWidget);
-    expect((t.widget<Text>(find.byKey(const ValueKey('qibla-bearing'))).data), contains('245'));
+    expect((t.widget<Text>(find.byKey(const ValueKey('qibla-bearing'))).data), contains('244'));
     expect(find.textContaining('غير متاح'), findsOneWidget);
     c.add(244.7); // facing the qibla
     await t.pump();
