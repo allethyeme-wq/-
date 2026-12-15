@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import '../buttons/button_look.dart';
+
 import '../motion/page_transitions.dart';
 import 'theme_extension.dart';
 import 'theme_spec.dart';
@@ -54,12 +56,17 @@ ThemeData buildMishkatTheme(MishkatThemeSpec spec) {
       color: p.surface,
       elevation: 0,
       margin: const EdgeInsets.symmetric(vertical: 5),
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20), side: BorderSide(color: p.outline)),
+      shape: spec.isBase
+          ? RoundedRectangleBorder(borderRadius: BorderRadius.circular(20), side: BorderSide(color: p.outline))
+          : mishkatSurfaceShape(spec.button, borderColor: p.outline),
     ),
-    filledButtonTheme: FilledButtonThemeData(
-      style: FilledButton.styleFrom(
+    filledButtonTheme: FilledButtonThemeData(style: _filledStyle(spec, textTheme)),
+    outlinedButtonTheme: OutlinedButtonThemeData(
+      style: OutlinedButton.styleFrom(
         minimumSize: const Size(48, 48),
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(spec.button.radius)),
+        foregroundColor: p.primary,
+        side: BorderSide(color: p.primary, width: spec.button.borderWidth > 0 ? spec.button.borderWidth : 1.2),
+        shape: mishkatButtonShape(spec.button, borderColor: p.primary, borderWidth: 0),
         textStyle: textTheme.labelLarge?.copyWith(fontWeight: FontWeight.w600, fontSize: 16),
       ),
     ),
@@ -69,5 +76,23 @@ ThemeData buildMishkatTheme(MishkatThemeSpec spec) {
     ),
     pageTransitionsTheme: kMishkatPageTransitions,
     extensions: <ThemeExtension<dynamic>>[MishkatThemeExtension(spec)],
+  );
+}
+
+ButtonStyle _filledStyle(MishkatThemeSpec spec, TextTheme textTheme) {
+  final p = spec.palette;
+  final b = spec.button;
+  final outlined = b.fill == ButtonFill.outlined;
+  final tonal = b.fill == ButtonFill.tonal;
+  return FilledButton.styleFrom(
+    minimumSize: const Size(48, 48),
+    padding: const EdgeInsets.symmetric(horizontal: 22, vertical: 12),
+    backgroundColor: outlined ? Colors.transparent : (tonal ? tonalFill(p) : p.primary),
+    foregroundColor: buttonForeground(spec),
+    elevation: outlined ? 0 : b.elevation.toDouble(),
+    shadowColor: b.glow > 0 ? p.primary : Colors.black,
+    shape: mishkatButtonShape(b,
+        borderColor: p.primary, borderWidth: outlined ? (b.borderWidth > 0 ? b.borderWidth : 1.2) : b.borderWidth),
+    textStyle: textTheme.labelLarge?.copyWith(fontWeight: FontWeight.w600, fontSize: 16),
   );
 }

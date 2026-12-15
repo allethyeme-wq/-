@@ -91,3 +91,52 @@ ShapeDecoration buttonDecoration(
   );
   return decoration;
 }
+
+/// Larger-radius variant of the button template used for cards and tiles, so an occasion's
+/// silhouette (pill, bevel, arch, continuous curve) carries from its buttons to its surfaces.
+ShapeBorder mishkatSurfaceShape(ButtonTemplateSpec b, {Color? borderColor, double borderWidth = 1}) {
+  final side = borderWidth > 0 ? BorderSide(color: borderColor ?? Colors.transparent, width: borderWidth) : BorderSide.none;
+  switch (b.shape) {
+    case ButtonShapeKind.rounded:
+      return RoundedRectangleBorder(borderRadius: BorderRadius.circular(b.radius < 14 ? 16 : b.radius * 1.4), side: side);
+    case ButtonShapeKind.stadium:
+      return RoundedRectangleBorder(borderRadius: BorderRadius.circular(34), side: side);
+    case ButtonShapeKind.bevel:
+      return BeveledRectangleBorder(borderRadius: BorderRadius.circular(18), side: side);
+    case ButtonShapeKind.arch:
+      return RoundedRectangleBorder(
+          borderRadius: const BorderRadius.vertical(top: Radius.circular(40), bottom: Radius.circular(12)), side: side);
+    case ButtonShapeKind.continuous:
+      return ContinuousRectangleBorder(borderRadius: BorderRadius.circular(46), side: side);
+  }
+}
+
+/// Press feel of a template: soft pills bounce, bevelled/rounded ones snap.
+({double scale, Duration duration, Curve curve}) mishkatPressFeel(ButtonTemplateSpec b) {
+  switch (b.shape) {
+    case ButtonShapeKind.stadium:
+    case ButtonShapeKind.continuous:
+      return (scale: 0.95, duration: const Duration(milliseconds: 200), curve: Curves.easeOutBack);
+    case ButtonShapeKind.arch:
+      return (scale: 0.96, duration: const Duration(milliseconds: 160), curve: Curves.easeOutCubic);
+    case ButtonShapeKind.bevel:
+      return (scale: 0.98, duration: const Duration(milliseconds: 80), curve: Curves.easeOut);
+    case ButtonShapeKind.rounded:
+      return (scale: 0.97, duration: const Duration(milliseconds: 120), curve: Curves.easeOut);
+  }
+}
+
+/// Icon container shape that echoes the template (circle for soft shapes, bevelled square, arch).
+ShapeBorder mishkatIconBadgeShape(ButtonTemplateSpec b) {
+  switch (b.shape) {
+    case ButtonShapeKind.bevel:
+      return BeveledRectangleBorder(borderRadius: BorderRadius.circular(10));
+    case ButtonShapeKind.arch:
+      return const RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(24), bottom: Radius.circular(8)));
+    case ButtonShapeKind.rounded:
+      return RoundedRectangleBorder(borderRadius: BorderRadius.circular(14));
+    case ButtonShapeKind.stadium:
+    case ButtonShapeKind.continuous:
+      return const CircleBorder();
+  }
+}

@@ -274,40 +274,55 @@ class _SectionTileState extends State<_SectionTile> {
 
   @override
   Widget build(BuildContext context) {
-    final p = context.mishkat.palette;
+    final spec = context.mishkat;
+    final p = spec.palette;
     final tt = Theme.of(context).textTheme;
     final sec = widget.sec;
-    final tint = Color.lerp(p.surface, p.primary, 0.045)!;
-    final shape = _shapeFor(sec.id);
     final feat = widget.wide;
     final fg = feat ? p.onPrimary : p.textPrimary;
+    // White identity keeps its per-section silhouettes; occasion themes carry their own button template
+    // (pill / bevel / arch / continuous / outlined / tonal ...) onto the tiles, icon badges and press feel.
+    final outlined = !spec.isBase && spec.button.fill == ButtonFill.outlined;
+    final tint = outlined ? Colors.transparent : Color.lerp(p.surface, p.primary, 0.045)!;
+    final borderColor = outlined ? p.primary : p.outline;
+    final ShapeBorder shape = spec.isBase
+        ? RoundedRectangleBorder(borderRadius: _shapeFor(sec.id), side: BorderSide(color: feat ? Colors.transparent : p.outline))
+        : mishkatSurfaceShape(spec.button,
+            borderColor: feat ? Colors.transparent : borderColor, borderWidth: outlined ? 1.5 : 1);
+    final feel = mishkatPressFeel(spec.button);
+    final badgeShape = spec.isBase ? const CircleBorder() : mishkatIconBadgeShape(spec.button);
     return AnimatedScale(
-      scale: _down ? 0.97 : 1,
-      duration: const Duration(milliseconds: 120),
+      scale: _down ? feel.scale : 1,
+      duration: feel.duration,
+      curve: feel.curve,
       child: Material(
         key: ValueKey('section-${sec.id}'),
         color: Colors.transparent,
         child: Ink(
-          decoration: BoxDecoration(
-            borderRadius: shape,
+          decoration: ShapeDecoration(
+            shape: shape,
             gradient: feat
                 ? LinearGradient(begin: Alignment.topRight, end: Alignment.bottomLeft, colors: <Color>[p.primary, p.primaryEnd])
                 : null,
             color: feat ? null : tint,
-            border: Border.all(color: feat ? Colors.transparent : p.outline),
-            boxShadow: <BoxShadow>[
-              BoxShadow(color: p.primary.withValues(alpha: feat ? 0.22 : 0.07), blurRadius: feat ? 22 : 12, offset: const Offset(0, 6)),
+            shadows: <BoxShadow>[
+              BoxShadow(
+                  color: p.primary.withValues(alpha: feat ? 0.22 : (outlined ? 0 : 0.07)),
+                  blurRadius: feat ? 22 : 12,
+                  offset: const Offset(0, 6)),
+              if (!spec.isBase && spec.button.glow > 0 && MishkatMotion.of(context).decorative)
+                BoxShadow(color: p.primary.withValues(alpha: spec.button.glow * 0.25), blurRadius: 18),
             ],
           ),
           child: InkWell(
-            borderRadius: shape,
+            customBorder: shape,
             onTap: widget.onTap,
             onHighlightChanged: (v) => setState(() => _down = v),
             child: Padding(
               padding: EdgeInsets.symmetric(horizontal: 16, vertical: feat ? 22 : 18),
               child: feat
                   ? Row(children: <Widget>[
-                      _IconBadge(icon: sec.icon, color: p.onPrimary, bg: p.onPrimary.withValues(alpha: 0.18), size: 30),
+                      _IconBadge(icon: sec.icon, color: p.onPrimary, bg: p.onPrimary.withValues(alpha: 0.18), size: 30, shape: badgeShape),
                       const SizedBox(width: 14),
                       Expanded(
                         child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: <Widget>[
@@ -319,7 +334,7 @@ class _SectionTileState extends State<_SectionTile> {
                       Icon(Icons.chevron_left, color: fg),
                     ])
                   : Column(crossAxisAlignment: CrossAxisAlignment.start, children: <Widget>[
-                      _IconBadge(icon: sec.icon, color: p.primary, bg: p.primary.withValues(alpha: 0.10), size: 26),
+                      _IconBadge(icon: sec.icon, color: p.primary, bg: p.primary.withValues(alpha: 0.10), size: 26, shape: badgeShape),
                       const SizedBox(height: 14),
                       Text(sec.title, style: tt.titleMedium?.copyWith(fontWeight: FontWeight.w700, color: fg)),
                       const SizedBox(height: 2),
@@ -334,7 +349,8 @@ class _SectionTileState extends State<_SectionTile> {
 }
 
 class _IconBadge extends StatelessWidget {
-  const _IconBadge({required this.icon, required this.color, required this.bg, required this.size});
+  const _IconBadge({required this.icon, required this.color, required this.bg, required this.size, required this.shape});
+  final ShapeBorder shape;
   final MishkatIconId icon;
   final Color color;
   final Color bg;
@@ -344,7 +360,7 @@ class _IconBadge extends StatelessWidget {
   Widget build(BuildContext context) => Container(
         width: size + 22,
         height: size + 22,
-        decoration: BoxDecoration(color: bg, shape: BoxShape.circle),
+        decoration: ShapeDecoration(color: bg, shape: shape),
         alignment: Alignment.center,
         child: MishkatIcon(icon, size: size, color: color),
       );
