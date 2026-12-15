@@ -132,10 +132,13 @@ class _HifzPageState extends State<HifzPage> {
 
   Widget _card(BuildContext context, List<Widget> children) {
     final p = context.mishkat.palette;
-    return Container(
-      padding: const EdgeInsets.all(16),
-      decoration: BoxDecoration(color: p.surface, borderRadius: BorderRadius.circular(20), border: Border.all(color: p.outline)),
-      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: children),
+    return Material(
+      color: p.surface,
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20), side: BorderSide(color: p.outline)),
+      child: Padding(
+        padding: const EdgeInsets.all(16),
+        child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: children),
+      ),
     );
   }
 
