@@ -17,10 +17,18 @@ def skel_words(s):
 def grams(w, n=4): return [' '.join(w[i:i+n]) for i in range(max(1, len(w)-n+1))]
 def tr(s):
     l = len(re.findall('[ء-ي]', s)); m = len(re.findall('[ً-ْ]', s)); return m/l if l else 0
+BASMALA = skel_words('بِسْمِ ٱللَّهِ ٱلرَّحْمَٰنِ ٱلرَّحِيمِ')
+TAAWWUDH = skel_words('أَعُوذُ بِاللَّهِ مِنَ الشَّيطَانِ الرَّجِيمِ')
 quran = []  # (sura, aya, raw, skeleton words)
 for l in qtxt.read_text(encoding='utf-8').splitlines():
     m = re.match(r'^(\d+)\|(\d+)\|(.*)$', l)
-    if m: quran.append((int(m[1]), int(m[2]), m[3], skel_words(m[3])))
+    if m:
+        sura, aya, raw = int(m[1]), int(m[2]), m[3]
+        w = skel_words(raw)
+        # Tanzil's file prefixes the basmala to ayah 1 of every sura except 1 and 9; it is not part of the ayah itself.
+        if aya == 1 and sura not in (1, 9) and w[:4] == BASMALA:
+            w = w[4:]; raw = ' '.join(raw.split()[4:])
+        quran.append((sura, aya, raw, w))
 H = []; idx = collections.defaultdict(set)
 for f in sorted(glob.glob(str(eds / 'ara-*.json'))):
     name = pathlib.Path(f).stem
@@ -52,15 +60,23 @@ def quran_range(words):
     return None
 items = []; cnt = collections.Counter()
 for i, it in enumerate(data):
-    c = (it.get('content') or '').strip(); w = skel_words(c)
+    c = (it.get('content') or '').strip()
+    # Quranic span: text inside the ornate brackets when present; otherwise the whole text minus a leading ta'awwudh.
+    inner = re.search('﴿(.*?)﴾', c, re.S)
+    w = skel_words(inner.group(1)) if inner else skel_words(c)
+    lead_taawwudh = w[:len(TAAWWUDH)] == TAAWWUDH
+    if lead_taawwudh: w = w[len(TAAWWUDH):]
+    wq = w
+    w = skel_words(c)
     count = it.get('count') or 1; src = (it.get('source') or '').strip()
     base = {'id': f"me-{int(it.get('order', i)):03d}" if str(it.get('order', i)).isdigit() else f'me-{i:03d}', 'count': int(count) if str(count).isdigit() else 1, 'source': src}
     # strip a leading ta'awwudh/basmala-free check on the Quran-only items
-    rng = quran_range(w)
+    rng = quran_range(wq)
     if rng:
         refs = [quran[k] for k in rng]
         base.update(text=' '.join(r[2] for r in refs), status='verified',
-                    takhrij=f"القرآن الكريم، سورة {refs[0][0]} الآيات {refs[0][1]}–{refs[-1][1]} (نص Tanzil كما هو)", grade='قرآن', quranRef=f'{refs[0][0]}:{refs[0][1]}-{refs[-1][1]}')
+                    takhrij=f"القرآن الكريم، سورة {refs[0][0]} الآيات {refs[0][1]}–{refs[-1][1]} (نص Tanzil كما هو)", grade='قرآن', quranRef=f'{refs[0][0]}:{refs[0][1]}-{refs[-1][1]}',
+                    **({'preface': 'يُستعاذ بالله من الشيطان الرجيم قبل القراءة'} if lead_taawwudh else {}))
         cnt['verified'] += 1; items.append(base); continue
     gs = grams(w); cover = collections.Counter()
     for g in gs:
