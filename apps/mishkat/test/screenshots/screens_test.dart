@@ -42,7 +42,7 @@ class _Loc implements LocationProvider {
 const String _only = String.fromEnvironment('SHOT_ONLY');
 const bool _themesMode = bool.fromEnvironment('SHOT_THEMES');
 const List<String> _themeIds = <String>['white', 'ramadan', 'ramadan_nights', 'laylat_alqadr', 'eid_fitr', 'dhulqada', 'dhulhijjah_ten', 'arafah', 'eid_adha', 'hijri_new_year', 'islamic_occasions'];
-const Set<String> _themeScreens = <String>{'quran', 'prayer', 'tasbih', 'namesOfAllah', 'learn', 'mediaLibrary'};
+const Set<String> _themeScreens = <String>{'adhkar', 'prayer', 'tasbih', 'learn', 'hifz', 'mediaLibrary'};
 const String _tag = String.fromEnvironment('SHOT_TAG', defaultValue: 'run');
 const Map<String, List<double>> _devices = <String, List<double>>{
   'small-360x640': <double>[360, 640, 2],
@@ -51,7 +51,7 @@ const Map<String, List<double>> _devices = <String, List<double>>{
   'tablet-768x1024': <double>[768, 1024, 1.5],
 };
 const List<String> _sections = <String>[
-  'quran', 'prayer', 'adhkar', 'namesOfAllah', 'tasbih', 'publishQuran', 'learn', 'poetry', 'mediaLibrary'
+  'quran', 'prayer', 'adhkar', 'namesOfAllah', 'tasbih', 'publishQuran', 'learn', 'hifz', 'poetry', 'mediaLibrary'
 ];
 
 Widget _app(SharedPreferences raw, RemoteConfig cfg, GlobalKey shot) {
@@ -224,7 +224,7 @@ void main() {
         if (_themesMode && !_themeScreens.contains(_sections[i])) continue;
         final f = find.byKey(ValueKey('section-${_sections[i]}'));
         if (f.evaluate().isEmpty) continue;
-        if (i >= 5) {
+        if (i >= 6) {
           await t.drag(find.byType(Scrollable).first, const Offset(0, -3000));
           await _settle(t);
         }
