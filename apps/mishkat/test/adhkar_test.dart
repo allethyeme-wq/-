@@ -14,12 +14,32 @@ const _fixture = '''
 ''';
 
 void main() {
-  test('only verified items are parsed; the shipped data file has none until review is complete', () {
+  test('verified items always parse; auto-matched only on request; pending never', () {
     final c = parseAdhkar(_fixture);
     expect(c.single.items.map((e) => e.id), <String>['a']);
-    final shipped = parseAdhkar(File('assets/data/adhkar.json').readAsStringSync());
-    expect(shipped, isEmpty);
-    expect(jsonDecode(File('assets/data/adhkar.json').readAsStringSync())['chapters'], isEmpty);
+    final withAuto = parseAdhkar(
+        '{"chapters":[{"id":"c","title":"t","items":['
+        '{"id":"v","text":"x","count":1,"source":"s","status":"verified"},'
+        '{"id":"u","text":"y","count":2,"source":"s","status":"auto"},'
+        '{"id":"n","text":"z","count":1,"source":"","status":"auto"},'
+        '{"id":"p","text":"w","count":1,"source":"s","status":"pending"}]}]}',
+        includeAuto: true);
+    expect(withAuto.single.items.map((e) => e.id), <String>['v', 'u']);
+    expect(withAuto.single.items.last.autoMatched, isTrue);
+    expect(withAuto.single.items.first.autoMatched, isFalse);
+  });
+
+  test('shipped adhkar.json: nothing pending is ever exposed; auto items all carry a source and a count', () {
+    final raw = File('assets/data/adhkar.json').readAsStringSync();
+    expect(parseAdhkar(raw).expand((c) => c.items).every((d) => d.verified), isTrue);
+    final all = parseAdhkar(raw, includeAuto: true).expand((c) => c.items).toList();
+    expect(all.length, greaterThanOrEqualTo(15));
+    for (final d in all) {
+      expect(d.source, isNotEmpty);
+      expect(d.count, greaterThan(0));
+    }
+    final ids = (jsonDecode(raw)['chapters'] as List).expand((c) => c['items'] as List).where((i) => i['status'] == 'pending').map((i) => i['id']).toSet();
+    expect(all.any((d) => ids.contains(d.id)), isFalse);
   });
 
   testWidgets('empty data shows the pending message and no text', (t) async {

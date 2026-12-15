@@ -29,6 +29,7 @@ const Map<String, String> kFeatureLabels = <String, String>{
   'quizzes': 'الاختبارات',
   'prayerNotifications': 'إشعارات الصلاة',
   'pushNotifications': 'إشعارات الدفع (من لوحة الإدارة)',
+  'adhkarShowAutoMatched': 'عرض الأذكار المطابقة آلياً (تشكيلها قيد التدقيق)',
 };
 
 const Map<String, String> kMotionLabels = <String, String>{

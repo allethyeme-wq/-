@@ -28,6 +28,7 @@ export const KNOWN_FEATURES: readonly string[] = [
   "quizzes",
   "prayerNotifications",
   "pushNotifications",
+  "adhkarShowAutoMatched",
   "reciterAlafasy",
   "reciterSudais",
   "reciterMasad"

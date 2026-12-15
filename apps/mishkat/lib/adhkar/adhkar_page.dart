@@ -16,6 +16,7 @@ class Dhikr {
     this.takhrij = '',
     this.grade = '',
     this.verified = false,
+    this.autoMatched = false,
   });
   final String id;
   final String text;
@@ -24,6 +25,9 @@ class Dhikr {
   final String takhrij;
   final String grade;
   final bool verified;
+
+  /// Text matched automatically against open sources; tashkeel still awaits a human reviewer.
+  final bool autoMatched;
 }
 
 class AdhkarChapter {
@@ -33,30 +37,38 @@ class AdhkarChapter {
   final List<Dhikr> items;
 }
 
-List<AdhkarChapter> parseAdhkar(String json) {
+/// `verified` (or status "verified") items always show. Items with status "auto" show only when
+/// [includeAuto] is true and they carry a source; they are flagged as awaiting tashkeel review.
+/// Everything else ("pending") stays hidden.
+List<AdhkarChapter> parseAdhkar(String json, {bool includeAuto = false}) {
   final raw = jsonDecode(json) as Map<String, dynamic>;
   final chapters = <AdhkarChapter>[];
   for (final c in (raw['chapters'] as List? ?? const <Object>[])) {
     final m = c as Map<String, dynamic>;
-    final items = <Dhikr>[
-      for (final e in (m['items'] as List? ?? const <Object>[]))
-        if ((e as Map)['verified'] == true)
-          Dhikr(
-            id: '${e['id']}',
-            text: '${e['text']}',
-            count: (e['count'] as num?)?.toInt() ?? 1,
-            source: '${e['source'] ?? ''}',
-            takhrij: '${e['takhrij'] ?? ''}',
-            grade: '${e['grade'] ?? ''}',
-            verified: true,
-          ),
-    ];
+    final items = <Dhikr>[];
+    for (final e in (m['items'] as List? ?? const <Object>[])) {
+      final x = e as Map;
+      final verified = x['verified'] == true || x['status'] == 'verified';
+      final auto = !verified && includeAuto && x['status'] == 'auto' && '${x['source'] ?? ''}'.isNotEmpty;
+      if (!verified && !auto) continue;
+      items.add(Dhikr(
+        id: '${x['id']}',
+        text: '${x['text']}',
+        count: (x['count'] as num?)?.toInt() ?? 1,
+        source: '${x['source'] ?? ''}',
+        takhrij: '${x['takhrij'] ?? ''}',
+        grade: '${x['grade'] ?? ''}',
+        verified: verified,
+        autoMatched: auto,
+      ));
+    }
     if (items.isNotEmpty) chapters.add(AdhkarChapter('${m['id']}', '${m['title']}', items));
   }
   return chapters;
 }
 
-Future<List<AdhkarChapter>> loadAdhkar() async => parseAdhkar(await rootBundle.loadString('assets/data/adhkar.json'));
+Future<List<AdhkarChapter>> loadAdhkar({bool includeAuto = false}) async =>
+    parseAdhkar(await rootBundle.loadString('assets/data/adhkar.json'), includeAuto: includeAuto);
 
 String _dayKey(DateTime d) => '${d.year}${d.month.toString().padLeft(2, '0')}${d.day.toString().padLeft(2, '0')}';
 
@@ -87,8 +99,9 @@ class AdhkarStore {
 }
 
 class AdhkarPage extends StatefulWidget {
-  const AdhkarPage({super.key, required this.prefs, this.loader, this.now});
+  const AdhkarPage({super.key, required this.prefs, this.loader, this.now, this.includeAuto = false});
   final SharedPreferences prefs;
+  final bool includeAuto;
   final Future<List<AdhkarChapter>> Function()? loader;
   final DateTime Function()? now;
 
@@ -97,7 +110,7 @@ class AdhkarPage extends StatefulWidget {
 }
 
 class _AdhkarPageState extends State<AdhkarPage> {
-  late final Future<List<AdhkarChapter>> _f = (widget.loader ?? loadAdhkar)();
+  late final Future<List<AdhkarChapter>> _f = (widget.loader ?? () => loadAdhkar(includeAuto: widget.includeAuto))();
   late final AdhkarStore _store = AdhkarStore(widget.prefs, now: widget.now);
 
   @override
@@ -133,15 +146,42 @@ class _AdhkarPageState extends State<AdhkarPage> {
                 ),
               );
             }
-            return ListView(children: <Widget>[
+            final pal = context.mishkat.palette;
+            final tt = Theme.of(context).textTheme;
+            return ListView(padding: const EdgeInsets.all(16), children: <Widget>[
               for (final c in chapters)
-                ListTile(
-                  key: ValueKey('chapter-${c.id}'),
-                  title: Text(c.title),
-                  subtitle: Text('${c.items.length} ذكر'),
-                  onTap: () => Navigator.of(context).push<void>(MaterialPageRoute<void>(
-                    builder: (_) => Directionality(textDirection: TextDirection.rtl, child: _ChapterPage(c, _store)),
-                  )),
+                Padding(
+                  padding: const EdgeInsets.only(bottom: 10),
+                  child: Material(
+                    key: ValueKey('chapter-${c.id}'),
+                    color: pal.surface,
+                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(22), side: BorderSide(color: pal.outline)),
+                    child: InkWell(
+                      borderRadius: BorderRadius.circular(22),
+                      onTap: () => Navigator.of(context).push<void>(MaterialPageRoute<void>(
+                        builder: (_) => Directionality(textDirection: TextDirection.rtl, child: _ChapterPage(c, _store)),
+                      )),
+                      child: Padding(
+                        padding: const EdgeInsets.all(16),
+                        child: Row(children: <Widget>[
+                          Container(
+                            width: 52,
+                            height: 52,
+                            decoration: BoxDecoration(color: pal.primary.withValues(alpha: 0.10), borderRadius: BorderRadius.circular(16)),
+                            child: Icon(Icons.wb_twilight, color: pal.primary, size: 28),
+                          ),
+                          const SizedBox(width: 14),
+                          Expanded(
+                            child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: <Widget>[
+                              Text(c.title, style: tt.titleMedium?.copyWith(fontWeight: FontWeight.w700)),
+                              Text('${c.items.length} ذكر', style: tt.bodySmall?.copyWith(color: pal.textSecondary)),
+                            ]),
+                          ),
+                          Icon(Icons.chevron_left, color: pal.textSecondary),
+                        ]),
+                      ),
+                    ),
+                  ),
                 ),
             ]);
           },
@@ -163,49 +203,116 @@ class _ChapterPageState extends State<_ChapterPage> {
     final fav = widget.store.favorites;
     return Scaffold(
       appBar: AppBar(title: Text(widget.chapter.title)),
-      body: ListView(padding: const EdgeInsets.all(12), children: <Widget>[
-        for (final d in widget.chapter.items)
-          Card(
-            key: ValueKey('dhikr-${d.id}'),
-            child: Padding(
-              padding: const EdgeInsets.all(12),
-              child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: <Widget>[
-                Text(d.text, style: const TextStyle(fontSize: 20, height: 1.9)),
-                const SizedBox(height: 8),
-                Text('المصدر: ${d.source}', style: Theme.of(context).textTheme.bodySmall),
-                if (d.takhrij.isNotEmpty) Text('التخريج: ${d.takhrij}', style: Theme.of(context).textTheme.bodySmall),
-                if (d.grade.isNotEmpty) Text('الدرجة: ${d.grade}', style: Theme.of(context).textTheme.bodySmall),
-                Row(children: <Widget>[
-                  FilledButton(
-                    key: ValueKey('tap-${d.id}'),
-                    onPressed: () async {
-                      await widget.store.tap(d.id, d.count);
-                      HapticFeedback.selectionClick();
-                      setState(() {});
-                    },
-                    child: Text('${widget.store.progress(d.id)} / ${d.count}', key: ValueKey('count-${d.id}')),
-                  ),
-                  IconButton(
-                    key: ValueKey('reset-${d.id}'),
-                    tooltip: 'إعادة',
-                    icon: const Icon(Icons.refresh),
-                    onPressed: () async {
-                      await widget.store.reset(d.id);
-                      setState(() {});
-                    },
-                  ),
-                  IconButton(
-                    key: ValueKey('favd-${d.id}'),
-                    icon: Icon(fav.contains(d.id) ? Icons.favorite : Icons.favorite_border),
-                    onPressed: () async {
-                      await widget.store.toggleFavorite(d.id);
-                      setState(() {});
-                    },
-                  ),
-                ]),
-              ]),
-            ),
+      body: ListView(padding: const EdgeInsets.all(16), children: <Widget>[
+        _ChapterProgress(chapter: widget.chapter, store: widget.store),
+        for (final d in widget.chapter.items) _card(context, d, fav),
+      ]),
+    );
+  }
+
+  Widget _card(BuildContext context, Dhikr d, Set<String> fav) {
+    final p = context.mishkat.palette;
+    final tt = Theme.of(context).textTheme;
+    final done = widget.store.progress(d.id) >= d.count;
+    return Container(
+      key: ValueKey('dhikr-${d.id}'),
+      margin: const EdgeInsets.only(bottom: 14),
+      decoration: BoxDecoration(
+        color: done ? p.primary.withValues(alpha: 0.07) : p.surface,
+        borderRadius: BorderRadius.circular(24),
+        border: Border.all(color: done ? p.primary : p.outline, width: done ? 1.5 : 1),
+      ),
+      padding: const EdgeInsets.all(16),
+      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: <Widget>[
+        if (d.autoMatched)
+          Container(
+            margin: const EdgeInsets.only(bottom: 10),
+            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+            decoration: BoxDecoration(color: p.accent.withValues(alpha: 0.18), borderRadius: BorderRadius.circular(12)),
+            child: Text('مطابقة آلية للمصدر — تشكيله قيد التدقيق البشري',
+                key: ValueKey('auto-${d.id}'), style: tt.labelSmall?.copyWith(color: p.textPrimary)),
           ),
+        Text(d.text, style: tt.titleLarge?.copyWith(fontSize: 22, height: 2.0, fontWeight: FontWeight.w500)),
+        const SizedBox(height: 10),
+        Text('المصدر: ${d.source}', style: tt.bodySmall?.copyWith(color: p.textSecondary)),
+        if (d.takhrij.isNotEmpty) Text('التخريج: ${d.takhrij}', style: tt.bodySmall?.copyWith(color: p.textSecondary)),
+        if (d.grade.isNotEmpty) Text('الدرجة: ${d.grade}', style: tt.bodySmall?.copyWith(color: p.textSecondary)),
+        const SizedBox(height: 12),
+        Row(children: <Widget>[
+          FilledButton(
+            key: ValueKey('tap-${d.id}'),
+            onPressed: () async {
+              await widget.store.tap(d.id, d.count);
+              HapticFeedback.selectionClick();
+              setState(() {});
+            },
+            child: Text('${widget.store.progress(d.id)} / ${d.count}', key: ValueKey('count-${d.id}')),
+          ),
+          if (done) Padding(padding: const EdgeInsetsDirectional.only(start: 8), child: Icon(Icons.check_circle, color: p.primary)),
+          const Spacer(),
+          IconButton(
+            key: ValueKey('copy-${d.id}'),
+            tooltip: 'نسخ',
+            icon: const Icon(Icons.copy_outlined),
+            onPressed: () {
+              Clipboard.setData(ClipboardData(text: '${d.text}\n\nالمصدر: ${d.source}'));
+              ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('تم النسخ')));
+            },
+          ),
+          IconButton(
+            key: ValueKey('reset-${d.id}'),
+            tooltip: 'إعادة',
+            icon: const Icon(Icons.refresh),
+            onPressed: () async {
+              await widget.store.reset(d.id);
+              setState(() {});
+            },
+          ),
+          IconButton(
+            key: ValueKey('favd-${d.id}'),
+            icon: Icon(fav.contains(d.id) ? Icons.favorite : Icons.favorite_border),
+            onPressed: () async {
+              await widget.store.toggleFavorite(d.id);
+              setState(() {});
+            },
+          ),
+        ]),
+      ]),
+    );
+  }
+}
+
+class _ChapterProgress extends StatelessWidget {
+  const _ChapterProgress({required this.chapter, required this.store});
+  final AdhkarChapter chapter;
+  final AdhkarStore store;
+
+  @override
+  Widget build(BuildContext context) {
+    final p = context.mishkat.palette;
+    final tt = Theme.of(context).textTheme;
+    final done = chapter.items.where((d) => store.progress(d.id) >= d.count).length;
+    final total = chapter.items.length;
+    return Container(
+      key: const ValueKey('chapter-progress'),
+      margin: const EdgeInsets.only(bottom: 14),
+      padding: const EdgeInsets.all(16),
+      decoration: BoxDecoration(
+        borderRadius: BorderRadius.circular(24),
+        gradient: LinearGradient(begin: Alignment.topRight, end: Alignment.bottomLeft, colors: <Color>[p.primary, p.primaryEnd]),
+      ),
+      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: <Widget>[
+        Text('تقدّم اليوم: $done من $total', style: tt.titleMedium?.copyWith(color: p.onPrimary, fontWeight: FontWeight.w700)),
+        const SizedBox(height: 10),
+        ClipRRect(
+          borderRadius: BorderRadius.circular(8),
+          child: LinearProgressIndicator(
+            value: total == 0 ? 0 : done / total,
+            minHeight: 8,
+            color: p.onPrimary,
+            backgroundColor: p.onPrimary.withValues(alpha: 0.25),
+          ),
+        ),
       ]),
     );
   }

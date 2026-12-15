@@ -52,6 +52,7 @@ export const REMOTE_DEFAULTS = {
     "quizzes": true,
     "prayerNotifications": true,
     "pushNotifications": true,
+    "adhkarShowAutoMatched": true,
     "reciterAlafasy": false,
     "reciterSudais": false,
     "reciterMasad": false
