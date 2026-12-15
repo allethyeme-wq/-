@@ -1,15 +1,21 @@
+import 'dart:math';
+
 import 'package:flutter/material.dart';
 import 'package:mishkat_quran/mishkat_quran.dart';
 import 'package:mishkat_shared/mishkat_shared.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../quran/quran_loader.dart';
+import 'hifz_plan.dart';
+import 'hifz_quiz.dart';
+import 'hifz_reminder.dart';
 import 'hifz_store.dart';
 
 /// Memorisation (الحفظ): practise ayat with progressive hiding, mark them learned, and review them on a
 /// spaced schedule. Text comes unmodified from the bundled Tanzil data.
 class HifzPage extends StatefulWidget {
-  const HifzPage({super.key, required this.prefs, required this.config, this.loader, this.now});
+  const HifzPage({super.key, required this.prefs, required this.config, this.loader, this.now, this.reminder});
+  final HifzReminderScheduler? reminder;
   final SharedPreferences prefs;
   final RemoteConfig config;
   final Future<QuranData> Function()? loader;
@@ -22,6 +28,9 @@ class HifzPage extends StatefulWidget {
 class _HifzPageState extends State<HifzPage> {
   late final Future<QuranData> _f = (widget.loader ?? () async => (await loadQuranAssets()).$1)();
   late final HifzStore _store = HifzStore(widget.prefs, now: widget.now);
+  late final HifzPlanStore _plans = HifzPlanStore(widget.prefs, _store);
+  late final HifzReminderScheduler _reminder = widget.reminder ?? LocalHifzReminder();
+  late HifzReminderSettings _rem = HifzReminderSettings.load(widget.prefs);
   int _sura = 112;
   int _from = 1;
   int _to = 4;
@@ -74,6 +83,19 @@ class _HifzPageState extends State<HifzPage> {
           label: Text('ابدأ مراجعة اليوم (${due.length})'),
           onPressed: () => _open(data, due, review: true),
         ),
+      const SizedBox(height: 14),
+      _planCard(context, data),
+      const SizedBox(height: 14),
+      _logCard(context),
+      const SizedBox(height: 14),
+      _reminderCard(context),
+      const SizedBox(height: 14),
+      OutlinedButton.icon(
+        key: const ValueKey('hifz-quiz'),
+        icon: const Icon(Icons.quiz_outlined),
+        label: const Text('اختبار تسميع: أكمل الكلمة'),
+        onPressed: _store.learnedCount == 0 ? null : () => _openQuiz(data),
+      ),
       const SizedBox(height: 18),
       Text('حفظ جديد', style: tt.titleMedium?.copyWith(fontWeight: FontWeight.w700)),
       const SizedBox(height: 8),
@@ -107,6 +129,215 @@ class _HifzPageState extends State<HifzPage> {
       ),
     ]);
   }
+
+  Widget _card(BuildContext context, List<Widget> children) {
+    final p = context.mishkat.palette;
+    return Container(
+      padding: const EdgeInsets.all(16),
+      decoration: BoxDecoration(color: p.surface, borderRadius: BorderRadius.circular(20), border: Border.all(color: p.outline)),
+      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: children),
+    );
+  }
+
+  Widget _planCard(BuildContext context, QuranData data) {
+    final p = context.mishkat.palette;
+    final tt = Theme.of(context).textTheme;
+    final plan = _plans.plan;
+    if (plan == null) {
+      return _card(context, <Widget>[
+        Text('خطة الحفظ', style: tt.titleMedium?.copyWith(fontWeight: FontWeight.w700)),
+        const SizedBox(height: 6),
+        Text('اختر سورة وعدد الآيات يومياً، ويحسب التطبيق وردك اليومي والأسبوعي.', style: tt.bodySmall?.copyWith(color: p.textSecondary)),
+        const SizedBox(height: 10),
+        FilledButton(key: const ValueKey('plan-create'), onPressed: () => _editPlan(data), child: const Text('إنشاء خطة')),
+      ]);
+    }
+    final sura = data.suras.firstWhere((x) => x.index == plan.sura);
+    final left = _plans.remaining(sura.ayas).length;
+    final portion = _plans.todayPortion(sura.ayas);
+    final done = sura.ayas - left;
+    return _card(context, <Widget>[
+      Row(children: <Widget>[
+        Expanded(child: Text('خطتي: سورة ${sura.name}', style: tt.titleMedium?.copyWith(fontWeight: FontWeight.w700))),
+        IconButton(key: const ValueKey('plan-edit'), icon: const Icon(Icons.edit_outlined), onPressed: () => _editPlan(data)),
+      ]),
+      Text('${plan.perDay} آيات يومياً · الهدف الأسبوعي ${plan.weeklyTarget}', key: const ValueKey('plan-target'), style: tt.bodySmall?.copyWith(color: p.textSecondary)),
+      const SizedBox(height: 10),
+      ClipRRect(
+        borderRadius: BorderRadius.circular(8),
+        child: LinearProgressIndicator(key: const ValueKey('plan-progress'), value: done / sura.ayas, minHeight: 10),
+      ),
+      const SizedBox(height: 6),
+      Text(left == 0 ? 'أتممت حفظ السورة' : 'محفوظ $done من ${sura.ayas} · يتبقى ${_plans.daysToFinish(sura.ayas)} يوماً بهذه الوتيرة',
+          key: const ValueKey('plan-status'), style: tt.bodySmall),
+      const SizedBox(height: 10),
+      if (portion.isNotEmpty)
+        FilledButton.icon(
+          key: const ValueKey('plan-today'),
+          icon: const Icon(Icons.play_arrow_rounded),
+          label: Text('ورد اليوم (${portion.length} آيات)'),
+          onPressed: () => _open(data, portion, review: false),
+        )
+      else if (left > 0)
+        Text('أنجزت ورد اليوم', key: const ValueKey('plan-done-today'), style: tt.bodyMedium?.copyWith(color: p.primary, fontWeight: FontWeight.w700)),
+    ]);
+  }
+
+  Future<void> _editPlan(QuranData data) async {
+    var sura = _plans.plan?.sura ?? _sura;
+    var per = _plans.plan?.perDay ?? 3;
+    await showModalBottomSheet<void>(
+      context: context,
+      isScrollControlled: true,
+      builder: (ctx) => Directionality(
+        textDirection: TextDirection.rtl,
+        child: StatefulBuilder(
+          builder: (ctx, set) => Padding(
+            padding: EdgeInsets.fromLTRB(16, 16, 16, 16 + MediaQuery.of(ctx).viewInsets.bottom),
+            child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: <Widget>[
+              DropdownButtonFormField<int>(
+                key: const ValueKey('plan-sura'),
+                initialValue: sura,
+                decoration: const InputDecoration(labelText: 'السورة', border: OutlineInputBorder()),
+                items: <DropdownMenuItem<int>>[
+                  for (final x in data.suras) DropdownMenuItem<int>(value: x.index, child: Text('${x.index}. ${x.name}')),
+                ],
+                onChanged: (v) => set(() => sura = v!),
+              ),
+              const SizedBox(height: 12),
+              _numPicker('آيات يومياً', per, 1, 30, (v) => set(() => per = v), 'plan-per'),
+              const SizedBox(height: 12),
+              FilledButton(
+                key: const ValueKey('plan-save'),
+                onPressed: () async {
+                  await _plans.setPlan(sura, per);
+                  if (ctx.mounted) Navigator.of(ctx).pop();
+                },
+                child: const Text('حفظ الخطة'),
+              ),
+              if (_plans.plan != null)
+                TextButton(
+                  key: const ValueKey('plan-clear'),
+                  onPressed: () async {
+                    await _plans.clear();
+                    if (ctx.mounted) Navigator.of(ctx).pop();
+                  },
+                  child: const Text('حذف الخطة'),
+                ),
+            ]),
+          ),
+        ),
+      ),
+    );
+    if (mounted) setState(() {});
+  }
+
+  Widget _logCard(BuildContext context) {
+    final p = context.mishkat.palette;
+    final tt = Theme.of(context).textTheme;
+    final days = _store.lastDays(7);
+    final maxV = days.fold<int>(1, (m, d) => d.learned + d.reviewed > m ? d.learned + d.reviewed : m);
+    final weekLearned = days.fold<int>(0, (a, d) => a + d.learned);
+    final weekReviewed = days.fold<int>(0, (a, d) => a + d.reviewed);
+    final q = days.fold<int>(0, (a, d) => a + d.quizQuestions);
+    final c = days.fold<int>(0, (a, d) => a + d.quizCorrect);
+    return _card(context, <Widget>[
+      Row(children: <Widget>[
+        Expanded(child: Text('سجل الإنجاز', style: tt.titleMedium?.copyWith(fontWeight: FontWeight.w700))),
+        Text('${_store.streak()} يوم متتالي', key: const ValueKey('hifz-streak'), style: tt.bodyMedium?.copyWith(color: p.primary, fontWeight: FontWeight.w700)),
+      ]),
+      const SizedBox(height: 12),
+      SizedBox(
+        height: 70,
+        child: Row(crossAxisAlignment: CrossAxisAlignment.end, children: <Widget>[
+          for (final d in days)
+            Expanded(
+              child: Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 3),
+                child: Container(
+                  key: ValueKey('bar-${d.day - _store.today}'),
+                  height: 6 + 60.0 * (d.learned + d.reviewed) / maxV,
+                  decoration: BoxDecoration(
+                    color: (d.learned + d.reviewed) == 0 ? p.outline : p.primary,
+                    borderRadius: BorderRadius.circular(6),
+                  ),
+                ),
+              ),
+            ),
+        ]),
+      ),
+      const SizedBox(height: 8),
+      Text('هذا الأسبوع: حفظ $weekLearned · مراجعة $weekReviewed${q > 0 ? ' · اختبارات $c/$q' : ''}',
+          key: const ValueKey('hifz-week'), style: tt.bodySmall?.copyWith(color: p.textSecondary)),
+    ]);
+  }
+
+  Widget _reminderCard(BuildContext context) {
+    final tt = Theme.of(context).textTheme;
+    final p = context.mishkat.palette;
+    String two(int v) => v.toString().padLeft(2, '0');
+    return _card(context, <Widget>[
+      SwitchListTile(
+        key: const ValueKey('hifz-reminder-switch'),
+        contentPadding: EdgeInsets.zero,
+        title: Text('تذكير يومي بالحفظ', style: tt.titleMedium?.copyWith(fontWeight: FontWeight.w700)),
+        subtitle: Text(_remNote ?? 'إشعار محلي على جهازك في الوقت الذي تختاره', style: tt.bodySmall?.copyWith(color: p.textSecondary)),
+        value: _rem.on,
+        onChanged: _setReminder,
+      ),
+      if (_rem.on)
+        OutlinedButton.icon(
+          key: const ValueKey('hifz-reminder-time'),
+          icon: const Icon(Icons.schedule),
+          label: Text('${two(_rem.hour)}:${two(_rem.minute)}'),
+          onPressed: _pickTime,
+        ),
+    ]);
+  }
+
+  String? _remNote;
+
+  Future<void> _setReminder(bool on) async {
+    if (on && !await _reminder.requestPermission()) {
+      setState(() => _remNote = 'إذن الإشعارات غير ممنوح');
+      return;
+    }
+    _rem = HifzReminderSettings(on: on, hour: _rem.hour, minute: _rem.minute);
+    await _rem.save(widget.prefs);
+    await _syncReminder();
+    if (mounted) setState(() => _remNote = null);
+  }
+
+  Future<void> _pickTime() async {
+    final t = await showTimePicker(context: context, initialTime: TimeOfDay(hour: _rem.hour, minute: _rem.minute));
+    if (t == null) return;
+    _rem = HifzReminderSettings(on: true, hour: t.hour, minute: t.minute);
+    await _rem.save(widget.prefs);
+    await _syncReminder();
+    if (mounted) setState(() {});
+  }
+
+  Future<void> _syncReminder() async {
+    if (!_rem.on) {
+      await _reminder.cancel();
+      return;
+    }
+    final now = (widget.now ?? DateTime.now)();
+    await _reminder.schedule(reminderMoments(now, _rem.hour, _rem.minute), 'وقت الحفظ', 'ورد اليوم ومراجعتك في انتظارك');
+  }
+
+  Future<void> _openQuiz(QuranData data) async {
+    final learned = _store.due().isNotEmpty ? _store.due() : _learnedKeys();
+    final pick = (learned..shuffle(Random(_store.today))).take(5).toList();
+    await Navigator.of(context).push<void>(MaterialPageRoute<void>(
+      builder: (_) => Directionality(textDirection: TextDirection.rtl, child: _QuizPage(data: data, store: _store, keys: pick)),
+    ));
+    if (mounted) setState(() {});
+  }
+
+  List<int> _learnedKeys() => <int>[
+        for (var i = 1; i <= 114; i++) ..._store.learnedKeysInSura(i),
+      ];
 
   Widget _stat(BuildContext context, String v, String label, String key) {
     final p = context.mishkat.palette;
@@ -262,6 +493,112 @@ class _SessionState extends State<_Session> {
             ),
           ),
         ]),
+      ]),
+    );
+  }
+}
+
+
+class _QuizPage extends StatefulWidget {
+  const _QuizPage({required this.data, required this.store, required this.keys});
+  final QuranData data;
+  final HifzStore store;
+  final List<int> keys;
+
+  @override
+  State<_QuizPage> createState() => _QuizPageState();
+}
+
+class _QuizPageState extends State<_QuizPage> {
+  late final List<(int, RecitationQuestion)> _qs = _build();
+  int _i = 0;
+  int _correct = 0;
+  int? _picked;
+
+  List<(int, RecitationQuestion)> _build() {
+    final out = <(int, RecitationQuestion)>[];
+    for (final k in widget.keys) {
+      final a = widget.data.ayah(k ~/ 1000, k % 1000);
+      if (a == null) continue;
+      final suraWords = <String>[
+        for (final x in widget.data.ayatOfSura(a.sura)) ...x.text.trim().split(RegExp(r'\s+')),
+      ];
+      final q = buildRecitationQuestion(a.text, suraWords, k * 31 + widget.store.today);
+      if (q != null) out.add((k, q));
+    }
+    return out;
+  }
+
+  Future<void> _finish() async {
+    await widget.store.recordQuiz(questions: _qs.length, correct: _correct);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final p = context.mishkat.palette;
+    final tt = Theme.of(context).textTheme;
+    if (_qs.isEmpty) {
+      return Scaffold(appBar: AppBar(title: const Text('اختبار التسميع')), body: const Center(child: Text('احفظ بعض الآيات أولاً')));
+    }
+    if (_i >= _qs.length) {
+      return Scaffold(
+        appBar: AppBar(title: const Text('اختبار التسميع')),
+        body: Center(
+          child: Column(mainAxisSize: MainAxisSize.min, children: <Widget>[
+            Text('$_correct / ${_qs.length}', key: const ValueKey('quiz-score'), style: tt.displayMedium?.copyWith(color: p.primary, fontWeight: FontWeight.w700)),
+            const SizedBox(height: 16),
+            FilledButton(key: const ValueKey('quiz-close'), onPressed: () => Navigator.of(context).pop(), child: const Text('إغلاق')),
+          ]),
+        ),
+      );
+    }
+    final (key, q) = _qs[_i];
+    final sura = widget.data.suras.firstWhere((s) => s.index == key ~/ 1000);
+    return Scaffold(
+      appBar: AppBar(title: Text('${sura.name} · الآية ${key % 1000}')),
+      body: ListView(padding: const EdgeInsets.all(18), children: <Widget>[
+        Text('${_i + 1} / ${_qs.length}', key: const ValueKey('quiz-progress'), style: tt.bodySmall?.copyWith(color: p.textSecondary)),
+        const SizedBox(height: 12),
+        Container(
+          padding: const EdgeInsets.all(20),
+          decoration: BoxDecoration(color: p.surface, borderRadius: BorderRadius.circular(24), border: Border.all(color: p.outline)),
+          child: Text('${q.shown.join(' ')} …', key: const ValueKey('quiz-prompt'), style: const TextStyle(fontFamily: 'KFGQPCHafs', fontSize: 30, height: 1.6)),
+        ),
+        const SizedBox(height: 16),
+        Text('ما الكلمة التالية؟', style: tt.titleMedium),
+        const SizedBox(height: 8),
+        for (var o = 0; o < q.options.length; o++)
+          Padding(
+            padding: const EdgeInsets.only(bottom: 8),
+            child: OutlinedButton(
+              key: ValueKey('opt-$o'),
+              style: _picked == null
+                  ? null
+                  : OutlinedButton.styleFrom(
+                      backgroundColor: o == q.correctIndex
+                          ? Colors.green.withValues(alpha: 0.18)
+                          : (o == _picked ? Colors.red.withValues(alpha: 0.15) : null)),
+              onPressed: _picked != null
+                  ? null
+                  : () => setState(() {
+                        _picked = o;
+                        if (o == q.correctIndex) _correct++;
+                      }),
+              child: Text(q.options[o], style: const TextStyle(fontFamily: 'KFGQPCHafs', fontSize: 26)),
+            ),
+          ),
+        if (_picked != null)
+          FilledButton(
+            key: const ValueKey('quiz-next'),
+            onPressed: () async {
+              if (_i + 1 >= _qs.length) await _finish();
+              setState(() {
+                _i++;
+                _picked = null;
+              });
+            },
+            child: Text(_i + 1 >= _qs.length ? 'النتيجة' : 'التالي'),
+          ),
       ]),
     );
   }

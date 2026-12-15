@@ -72,7 +72,7 @@ class LocalNotifier implements PrayerNotifier {
   @override
   Future<void> reschedule(List<PlannedAlert> alerts) async {
     await _ensure();
-    await _p.cancelAll();
+    await _cancelPrayerOnly();
     var exact = true;
     if (Platform.isAndroid) exact = await _android?.canScheduleExactNotifications() ?? false;
     const details = NotificationDetails(
@@ -102,7 +102,14 @@ class LocalNotifier implements PrayerNotifier {
   @override
   Future<void> cancelAll() async {
     await _ensure();
-    await _p.cancelAll();
+    await _cancelPrayerOnly();
+  }
+
+  /// Prayer alert ids are above 1e9; lower ids belong to other features (e.g. the memorisation reminder).
+  Future<void> _cancelPrayerOnly() async {
+    for (final r in await _p.pendingNotificationRequests()) {
+      if (r.id >= 1000000000) await _p.cancel(r.id);
+    }
   }
 }
 
