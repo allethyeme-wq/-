@@ -4,26 +4,20 @@ jobs:
   explore:
     runs-on: ubuntu-latest
     steps:
-      - name: Clone candidate sources and describe them (read-only)
-        run: |
-          set -x
-          for r in YousefAsalya/Islamic-Pro-azkar-API AhmedElaaserAI/islamic-data-json; do
-            d=/tmp/$(basename $r); git clone -q --depth 1 https://github.com/$r $d || continue
-            echo "=== $r"; ls $d | head -30; cat $d/LICENSE* 2>/dev/null | head -5
-            find $d -type f \( -name '*.json' \) -size +20k | head -20 | while read f; do echo "-- $f $(wc -c <$f)"; done
-            (grep -rli "حصن\|hisn\|azkar\|adhkar" $d --include=*.json --include=*.md 2>/dev/null | head -10)
-          done
-      - name: Peek at structure
-        run: |
+      - run: git clone -q --depth 1 https://github.com/AhmedElaaserAI/islamic-data-json /tmp/src
+      - run: |
           python3 - <<'PY'
-          import json,glob,os
-          for f in glob.glob('/tmp/*/**/*.json', recursive=True):
-              if os.path.getsize(f) < 20000 or 'node_modules' in f: continue
-              try: d=json.load(open(f,encoding='utf-8'))
-              except Exception as e: continue
-              s=json.dumps(d,ensure_ascii=False)
-              if not any(k in s for k in ('أذكار','اذكار','azkar','adhkar','الصباح')): continue
-              print('###',f,type(d).__name__, (list(d.keys())[:8] if isinstance(d,dict) else len(d)))
-              x=d if isinstance(d,list) else d
-              print(s[:700])
+          import json, collections
+          d=json.load(open('/tmp/src/adhkar/hisn-almuslim.json',encoding='utf-8'))
+          print(json.dumps(d['metadata'],ensure_ascii=False))
+          cats=d['categories']
+          keys=collections.Counter(k for c in cats for k in c); print('cat keys',keys)
+          ik=collections.Counter(k for c in cats for i in c['items'] for k in i); print('item keys',ik)
+          for c in cats[:2]+cats[40:41]:
+              print(json.dumps({k:v for k,v in c.items() if k!='items'},ensure_ascii=False), len(c['items']))
+              for i in c['items'][:3]: print(json.dumps(i,ensure_ascii=False)[:700])
+          print([c['title_ar'] for c in cats][:60])
+          print(open('/tmp/src/README.md',encoding='utf-8').read()[:1800])
+          print(open('/tmp/src/LICENSE').read()[:200])
+          import glob; print(glob.glob('/tmp/src/docs/*'))
           PY
