@@ -109,6 +109,8 @@ void main() {
       if (messageId != null) await real(() => admin.deleteMessage(messageId!));
       final now = await real(admin.getConfig);
       await real(() => admin.putConfig(start.config, baseVersion: now.version, note: 'app e2e restore'));
+      await t.pumpWidget(const SizedBox());
+      await t.pump(const Duration(seconds: 30)); // flush HTTP keep-alive timers created in the fake zone
     }
   });
 }

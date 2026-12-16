@@ -77,14 +77,22 @@ void main() {
     await t.tap(find.byKey(const ValueKey('name-الرحمن')));
     await t.pumpAndSettle();
     expect(find.byKey(const ValueKey('name-meaning')), findsOneWidget);
+    final detailScroll = find.descendant(of: find.byType(ListView), matching: find.byType(Scrollable)).last;
+    await t.scrollUntilVisible(find.byKey(const ValueKey('name-verse')), 300, scrollable: detailScroll);
     expect(find.text(b.data.ayah(1, 3)!.text), findsOneWidget);
+    await t.scrollUntilVisible(find.byKey(const ValueKey('name-tafsir')), 300, scrollable: detailScroll);
     expect(find.byKey(const ValueKey('name-tafsir')), findsOneWidget);
+    // swipe/step to the neighbouring name
+    await t.scrollUntilVisible(find.byKey(const ValueKey('name-position')), -600, scrollable: detailScroll);
+    expect(find.byKey(const ValueKey('name-position')), findsOneWidget);
     await t.pageBack();
     await t.pumpAndSettle();
     await t.enterText(find.byKey(const ValueKey('names-search')), 'الوتر');
     await t.pumpAndSettle();
     await t.tap(find.byKey(const ValueKey('name-الوتر')));
     await t.pumpAndSettle();
+    await t.scrollUntilVisible(find.byKey(const ValueKey('name-grade')), 300,
+        scrollable: find.descendant(of: find.byType(ListView), matching: find.byType(Scrollable)).last);
     expect(find.byKey(const ValueKey('name-grade')), findsOneWidget);
     expect(find.textContaining('مسلم ٢٦٧٧'), findsOneWidget);
     await t.pageBack();

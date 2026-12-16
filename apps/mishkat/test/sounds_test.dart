@@ -54,7 +54,7 @@ void main() {
         home: SoundsPage(config: RemoteConfig.defaults(), player: fake, loader: () async => items)));
     await t.pumpAndSettle();
     final id = items.first.id;
-    await t.scrollUntilVisible(find.byKey(Key('sound-$id')), 100);
+    await t.scrollUntilVisible(find.byKey(Key('sound-$id')), 100, scrollable: find.byType(Scrollable).first);
     expect(find.byKey(Key('credit-$id')), findsOneWidget);
     await t.tap(find.byKey(Key('sound-$id')));
     await t.pump();
@@ -100,6 +100,7 @@ void main() {
     await t.tap(find.byKey(const Key('sound-timer')));
     await t.pump(const Duration(milliseconds: 400));
     await t.tap(find.text('إيقاف بعد 15 دقيقة'));
+    await t.pump(const Duration(milliseconds: 400));
     await t.pump(const Duration(milliseconds: 400));
     expect(find.byKey(const Key('sleep-label')), findsOneWidget);
     await t.pump(const Duration(minutes: 16));
