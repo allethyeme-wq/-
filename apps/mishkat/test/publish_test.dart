@@ -104,6 +104,9 @@ void main() {
       );
 
   testWidgets('renders card, saves and shares a real PNG', (t) async {
+    t.view.physicalSize = const Size(800, 2600);
+    t.view.devicePixelRatio = 1;
+    addTearDown(t.view.reset);
     final sink = _Sink();
     await t.pumpWidget(app(RemoteConfig.defaults(), sink));
     await t.pumpAndSettle();
@@ -127,6 +130,9 @@ void main() {
   });
 
   testWidgets('too many verses blocks export; dashboard hides buttons; video note is honest', (t) async {
+    t.view.physicalSize = const Size(800, 2600);
+    t.view.devicePixelRatio = 1;
+    addTearDown(t.view.reset);
     final sink = _Sink();
     await t.pumpWidget(app(RemoteConfig.defaults().withButton('publish.share', false), sink));
     await t.pumpAndSettle();
@@ -191,6 +197,9 @@ void main() {
   });
 
   testWidgets('video button runs end to end with a fake encoder and shares the file', (t) async {
+    t.view.physicalSize = const Size(800, 2600);
+    t.view.devicePixelRatio = 1;
+    addTearDown(t.view.reset);
     final sink = _Sink();
     final enc = _FakeEncoder();
     await t.pumpWidget(MaterialApp(
@@ -213,6 +222,9 @@ void main() {
   });
 
   testWidgets('video button follows dashboard flags', (t) async {
+    t.view.physicalSize = const Size(800, 2600);
+    t.view.devicePixelRatio = 1;
+    addTearDown(t.view.reset);
     final cfg = RemoteConfig.defaults().withFeature('videoCreation', false);
     await t.pumpWidget(MaterialApp(
         home: Directionality(

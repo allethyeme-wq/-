@@ -61,6 +61,7 @@ void main() {
     expect(part, lessThan(open), reason: 'height must animate');
     expect(find.text('Source text'), findsOneWidget);
     await t.tap(find.byKey(const ValueKey('src-toggle-m1')));
+    await t.pump(const Duration(milliseconds: 16));
     await t.pump(const Duration(milliseconds: 400));
     expect(h(), closed);
   });

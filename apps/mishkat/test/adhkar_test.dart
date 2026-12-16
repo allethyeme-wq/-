@@ -68,6 +68,8 @@ void main() {
     await t.pumpAndSettle();
     expect(find.text('نص تجريبي أ'), findsOneWidget);
     expect(find.text('نص غير موثق'), findsNothing);
+    await t.tap(find.byKey(const ValueKey('src-toggle-a')));
+    await t.pumpAndSettle();
     expect(find.textContaining('تخريج تجريبي'), findsOneWidget);
     for (var i = 0; i < 5; i++) {
       await t.tap(find.byKey(const ValueKey('tap-a')));

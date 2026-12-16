@@ -487,7 +487,7 @@ class SourceBoxState extends State<SourceBox> {
               const SizedBox(width: 8),
               Text('المصدر والتخريج', style: tt.labelLarge?.copyWith(fontWeight: FontWeight.w700)),
               const Spacer(),
-              if (d.grade.isNotEmpty) StatusChip(d.grade, tone: d.grade == 'قرآن' ? ChipTone.good : ChipTone.neutral),
+              if (d.grade.isNotEmpty && d.grade.length <= 14) StatusChip(d.grade, tone: d.grade == 'قرآن' ? ChipTone.good : ChipTone.neutral),
               const SizedBox(width: 6),
               AnimatedRotation(turns: _open ? 0.5 : 0, duration: const Duration(milliseconds: 200), child: Icon(Icons.expand_more, color: p.textSecondary)),
             ]),
