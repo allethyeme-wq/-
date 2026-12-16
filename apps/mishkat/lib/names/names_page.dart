@@ -1,6 +1,7 @@
 import 'dart:convert';
 
 import 'package:flutter/material.dart';
+import '../ui/mishkat_ui.dart';
 import 'package:mishkat_shared/mishkat_shared.dart';
 import 'package:flutter/services.dart';
 import 'package:mishkat_quran/mishkat_quran.dart';
@@ -142,7 +143,9 @@ class _NamesPageState extends State<NamesPage> {
                       child: InkWell(
                         borderRadius: BorderRadius.circular(20),
                         onTap: () => Navigator.of(context).push<void>(MaterialPageRoute<void>(
-                          builder: (_) => Directionality(textDirection: TextDirection.rtl, child: _NameDetail(n, b)),
+                          builder: (_) => Directionality(
+                              textDirection: TextDirection.rtl,
+                              child: _NameDetail(n, b, fav: _fav.contains, onToggleFav: _toggle)),
                         )),
                         child: Padding(
                           padding: const EdgeInsets.fromLTRB(14, 8, 6, 8),
@@ -184,48 +187,180 @@ class _NamesPageState extends State<NamesPage> {
   }
 }
 
-class _NameDetail extends StatelessWidget {
-  const _NameDetail(this.n, this.b);
+class _NameDetail extends StatefulWidget {
+  const _NameDetail(this.n, this.b, {required this.fav, required this.onToggleFav});
   final QuranName n;
+  final NamesBundle b;
+  final bool Function(String) fav;
+  final void Function(String) onToggleFav;
+
+  @override
+  State<_NameDetail> createState() => _NameDetailState();
+}
+
+class _NameDetailState extends State<_NameDetail> {
+  late final PageController _pc = PageController(initialPage: widget.b.names.indexOf(widget.n));
+  late int _i = widget.b.names.indexOf(widget.n);
+
+  @override
+  void dispose() {
+    _pc.dispose();
+    super.dispose();
+  }
+
+  void _go(int d) {
+    final t = (_i + d).clamp(0, widget.b.names.length - 1);
+    _pc.animateToPage(t, duration: const Duration(milliseconds: 380), curve: Curves.easeOutCubic);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final p = context.mishkat.palette;
+    final names = widget.b.names;
+    final n = names[_i];
+    return Scaffold(
+      appBar: AppBar(
+        title: Text(n.name),
+        actions: <Widget>[
+          IconButton(
+            key: const ValueKey('name-fav'),
+            icon: Icon(widget.fav(n.name) ? Icons.favorite : Icons.favorite_border, color: widget.fav(n.name) ? p.primary : null),
+            onPressed: () {
+              widget.onToggleFav(n.name);
+              setState(() {});
+            },
+          ),
+        ],
+      ),
+      body: Column(children: <Widget>[
+        Expanded(
+          child: PageView.builder(
+            key: const ValueKey('name-pages'),
+            controller: _pc,
+            itemCount: names.length,
+            onPageChanged: (v) => setState(() => _i = v),
+            itemBuilder: (_, i) => _NameBody(names[i], i, widget.b),
+          ),
+        ),
+        SafeArea(
+          top: false,
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(16, 4, 16, 10),
+            child: Row(children: <Widget>[
+              IconButton.filledTonal(key: const ValueKey('name-next'), tooltip: 'التالي', onPressed: _i < names.length - 1 ? () => _go(1) : null, icon: const Icon(Icons.chevron_right)),
+              Expanded(
+                child: Column(mainAxisSize: MainAxisSize.min, children: <Widget>[
+                  Text('${_i + 1} / ${names.length}', key: const ValueKey('name-position'), style: Theme.of(context).textTheme.labelLarge?.copyWith(color: p.textSecondary)),
+                  const SizedBox(height: 6),
+                  Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 18),
+                    child: ClipRRect(borderRadius: BorderRadius.circular(6), child: LinearProgressIndicator(value: (_i + 1) / names.length, minHeight: 5)),
+                  ),
+                ]),
+              ),
+              IconButton.filledTonal(key: const ValueKey('name-prev'), tooltip: 'السابق', onPressed: _i > 0 ? () => _go(-1) : null, icon: const Icon(Icons.chevron_left)),
+            ]),
+          ),
+        ),
+      ]),
+    );
+  }
+}
+
+class _NameBody extends StatelessWidget {
+  const _NameBody(this.n, this.index, this.b);
+  final QuranName n;
+  final int index;
   final NamesBundle b;
 
   @override
   Widget build(BuildContext context) {
-    final children = <Widget>[
-      Text(n.meaning, key: const ValueKey('name-meaning'), style: Theme.of(context).textTheme.titleMedium),
-      const SizedBox(height: 12),
+    final p = context.mishkat.palette;
+    final tt = Theme.of(context).textTheme;
+    final cards = <Widget>[
+      HeroPanel(
+        minHeight: 190,
+        child: Column(mainAxisAlignment: MainAxisAlignment.center, children: <Widget>[
+          StatusChip('الاسم ${index + 1} من ${b.names.length}', icon: Icons.auto_awesome, tone: ChipTone.neutral),
+          const SizedBox(height: 14),
+          Text(n.name, key: ValueKey('name-title-$index'), textAlign: TextAlign.center, style: tt.displaySmall?.copyWith(color: p.onPrimary, fontWeight: FontWeight.w700, height: 1.3)),
+          const SizedBox(height: 10),
+          Text(n.fromQuran ? 'ورد في القرآن الكريم' : 'ورد في السنة', style: tt.bodyMedium?.copyWith(color: p.onPrimary.withValues(alpha: 0.85))),
+        ]),
+      ),
+      const SizedBox(height: 14),
+      SectionCard(
+        title: 'المعنى',
+        icon: Icons.lightbulb_outline,
+        child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: <Widget>[
+          Text(n.meaning, key: const ValueKey('name-meaning'), style: tt.titleMedium?.copyWith(height: 1.8, fontWeight: FontWeight.w500)),
+          const SizedBox(height: 10),
+          const StatusChip('المعنى قيد المراجعة الشرعية', icon: Icons.fact_check_outlined, tone: ChipTone.warn),
+        ]),
+      ),
     ];
     if (n.state.isNotEmpty || n.note.isNotEmpty) {
-      children.add(Card(
-        key: const ValueKey('name-note'),
-        child: Padding(
-          padding: const EdgeInsets.all(12),
-          child: Text('${n.state == 'disputed' ? 'مختلف في عدّه اسماً. ' : n.state == 'reserved' ? 'مع تحفظ علمي. ' : ''}${n.note}'),
+      cards.addAll(<Widget>[
+        const SizedBox(height: 12),
+        SectionCard(
+          key: const ValueKey('name-note'),
+          accent: true,
+          icon: Icons.info_outline,
+          title: n.state == 'disputed' ? 'مختلف في عدّه اسماً' : n.state == 'reserved' ? 'مع تحفظ علمي' : 'ملاحظة',
+          child: Text(n.note, style: tt.bodyMedium?.copyWith(height: 1.7)),
         ),
-      ));
+      ]);
     }
     if (n.fromQuran) {
       final verse = b.data.ayah(n.sura!, n.aya!);
       final tafsir = b.tafsir.of(n.sura!, n.aya!);
-      children.addAll(<Widget>[
-        Text('الدليل: سورة ${b.data.sura(n.sura!).name}، الآية ${n.aya} (نص Tanzil)', key: const ValueKey('name-ref')),
-        const SizedBox(height: 8),
-        Text(verse?.text ?? '', key: const ValueKey('name-verse'),
-            style: const TextStyle(fontFamily: 'KFGQPCHafs', package: 'mishkat_quran', fontSize: 24, height: 2)),
-        const Divider(height: 32),
-        const Text('تفسير الآية:', style: TextStyle(fontWeight: FontWeight.bold)),
-        Text(tafsir?.text ?? 'لا يتوفر تفسير لهذه الآية.', key: const ValueKey('name-tafsir')),
-        const SizedBox(height: 8),
-        Text(b.tafsir.meta.attribution, style: Theme.of(context).textTheme.bodySmall),
+      cards.addAll(<Widget>[
+        const SizedBox(height: 12),
+        SectionCard(
+          title: 'الدليل من القرآن',
+          icon: Icons.menu_book_outlined,
+          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: <Widget>[
+            Text('سورة ${b.data.sura(n.sura!).name}، الآية ${n.aya} (نص Tanzil)', key: const ValueKey('name-ref'), style: tt.labelLarge?.copyWith(color: p.textSecondary)),
+            const SizedBox(height: 10),
+            Container(
+              width: double.infinity,
+              padding: const EdgeInsets.all(14),
+              decoration: BoxDecoration(color: p.primary.withValues(alpha: 0.06), borderRadius: BorderRadius.circular(18)),
+              child: Text(verse?.text ?? '', key: const ValueKey('name-verse'), textAlign: TextAlign.center,
+                  style: const TextStyle(fontFamily: 'KFGQPCHafs', package: 'mishkat_quran', fontSize: 24, height: 2)),
+            ),
+          ]),
+        ),
+        const SizedBox(height: 12),
+        SectionCard(
+          title: 'تفسير الآية',
+          icon: Icons.subject,
+          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: <Widget>[
+            Text(tafsir?.text ?? 'لا يتوفر تفسير لهذه الآية.', key: const ValueKey('name-tafsir'), style: tt.bodyMedium?.copyWith(height: 1.9)),
+            const SizedBox(height: 8),
+            Text(b.tafsir.meta.attribution, style: tt.bodySmall?.copyWith(color: p.textSecondary)),
+          ]),
+        ),
       ]);
     } else {
-      children.addAll(<Widget>[
-        Text('الدليل من السنة: ${n.evidence}', key: const ValueKey('name-ref')),
-        Text('الدرجة: ${n.grade}', key: const ValueKey('name-grade')),
+      cards.addAll(<Widget>[
+        const SizedBox(height: 12),
+        SectionCard(
+          title: 'الدليل من السنة',
+          icon: Icons.format_quote,
+          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: <Widget>[
+            Text('الدليل من السنة: ${n.evidence}', key: const ValueKey('name-ref'), style: tt.bodyMedium?.copyWith(height: 1.8)),
+            const SizedBox(height: 6),
+            Text('الدرجة: ${n.grade}', key: const ValueKey('name-grade'), style: tt.bodyMedium),
+          ]),
+        ),
       ]);
     }
-    children.addAll(const <Widget>[SizedBox(height: 16), Text(kNamesDisclaimer)]);
-    return Scaffold(appBar: AppBar(title: Text(n.name)), body: ListView(padding: const EdgeInsets.all(16), children: children));
+    cards.addAll(<Widget>[
+      const SizedBox(height: 12),
+      SectionCard(accent: true, icon: Icons.verified_outlined, title: 'تنبيه', child: Text(kNamesDisclaimer, style: tt.bodySmall?.copyWith(height: 1.7))),
+      const SizedBox(height: 8),
+    ]);
+    return ListView(padding: const EdgeInsets.all(16), children: <Widget>[for (var i = 0; i < cards.length; i++) FadeSlideIn(index: i ~/ 2, child: cards[i])]);
   }
 }
-

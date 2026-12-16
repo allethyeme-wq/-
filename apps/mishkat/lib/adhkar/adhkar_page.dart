@@ -1,6 +1,7 @@
 import 'dart:convert';
 
 import 'package:flutter/material.dart';
+import '../ui/mishkat_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:mishkat_shared/mishkat_shared.dart';
 import 'package:share_plus/share_plus.dart';
@@ -238,94 +239,161 @@ class _ChapterPageState extends State<_ChapterPage> {
       appBar: AppBar(title: Text(widget.chapter.title)),
       body: ListView(padding: const EdgeInsets.all(16), children: <Widget>[
         _ChapterProgress(chapter: widget.chapter, store: widget.store),
-        for (final d in widget.chapter.items) _card(context, d, fav),
+        for (var i = 0; i < widget.chapter.items.length; i++) _card(context, widget.chapter.items[i], fav, i),
       ]),
     );
   }
 
-  Widget _card(BuildContext context, Dhikr d, Set<String> fav) {
+  Widget _card(BuildContext context, Dhikr d, Set<String> fav, int index) {
+    final p = context.mishkat.palette;
+    final spec = context.mishkat;
+    final tt = Theme.of(context).textTheme;
+    final cur = widget.store.progress(d.id);
+    final done = cur >= d.count;
+    final quranic = d.grade == 'قرآن';
+    final shape = spec.isBase
+        ? RoundedRectangleBorder(borderRadius: BorderRadius.circular(26), side: BorderSide(color: done ? p.primary : p.outline, width: done ? 1.6 : 1))
+        : mishkatSurfaceShape(spec.button, borderColor: done ? p.primary : p.outline, borderWidth: done ? 1.6 : 1);
+    return FadeSlideIn(
+      index: index,
+      child: Padding(
+        key: ValueKey('dhikr-${d.id}'),
+        padding: const EdgeInsets.only(bottom: 14),
+        child: AnimatedContainer(
+          duration: const Duration(milliseconds: 300),
+          decoration: ShapeDecoration(shape: shape, color: done ? Color.alphaBlend(p.primary.withValues(alpha: 0.07), p.surface) : p.surface),
+          padding: const EdgeInsets.fromLTRB(18, 16, 18, 14),
+          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: <Widget>[
+            Row(children: <Widget>[
+              Container(
+                width: 30,
+                height: 30,
+                alignment: Alignment.center,
+                decoration: ShapeDecoration(shape: spec.isBase ? const CircleBorder() : mishkatIconBadgeShape(spec.button), color: p.primary.withValues(alpha: 0.12)),
+                child: Text('${index + 1}', style: tt.labelMedium?.copyWith(color: p.primary, fontWeight: FontWeight.w700)),
+              ),
+              const SizedBox(width: 10),
+              if (quranic) const StatusChip('قرآن كريم — نص تنزيل', icon: Icons.verified, tone: ChipTone.good),
+              if (d.reviewedBy.isNotEmpty) StatusChip('مراجعة بشرية: ${d.reviewedBy}', key: ValueKey('reviewed-${d.id}'), icon: Icons.how_to_reg, tone: ChipTone.good),
+              if (d.autoMatched)
+                const Flexible(child: StatusChip('مطابقة آلية — قيد التدقيق البشري', key: null, icon: Icons.hourglass_top, tone: ChipTone.warn)),
+            ]),
+            if (d.autoMatched) SizedBox(height: 0, width: 0, key: ValueKey('auto-${d.id}')),
+            const SizedBox(height: 14),
+            Text(d.text, textAlign: TextAlign.start, style: tt.titleLarge?.copyWith(fontSize: 23, height: 2.0, fontWeight: FontWeight.w500, color: p.textPrimary)),
+            const SizedBox(height: 12),
+            Container(
+              width: double.infinity,
+              padding: const EdgeInsets.all(12),
+              decoration: BoxDecoration(color: p.primary.withValues(alpha: 0.05), borderRadius: BorderRadius.circular(14)),
+              child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: <Widget>[
+                Text('المصدر: ${d.source}', style: tt.bodySmall?.copyWith(color: p.textSecondary, height: 1.6)),
+                if (d.takhrij.isNotEmpty) Text('التخريج: ${d.takhrij}', style: tt.bodySmall?.copyWith(color: p.textSecondary, height: 1.6)),
+                if (d.grade.isNotEmpty) Text('الدرجة: ${d.grade}', style: tt.bodySmall?.copyWith(color: p.textSecondary, height: 1.6)),
+              ]),
+            ),
+            const SizedBox(height: 14),
+            Row(children: <Widget>[
+              _CounterRing(
+                key: ValueKey('tap-${d.id}'),
+                countKey: ValueKey('count-${d.id}'),
+                value: cur,
+                total: d.count,
+                onTap: () async {
+                  await widget.store.tap(d.id, d.count);
+                  HapticFeedback.selectionClick();
+                  setState(() {});
+                },
+              ),
+              const Spacer(),
+              _action(Icons.copy_outlined, 'نسخ', ValueKey('copy-${d.id}'), () {
+                Clipboard.setData(ClipboardData(text: '${d.text}\n\nالمصدر: ${d.source}'));
+                ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('تم النسخ')));
+              }),
+              _action(Icons.refresh, 'إعادة', ValueKey('reset-${d.id}'), () async {
+                await widget.store.reset(d.id);
+                setState(() {});
+              }),
+              if (widget.config?.buttonVisible('adhkar.share') ?? true)
+                _action(Icons.ios_share, 'مشاركة', ValueKey('share-${d.id}'), () => widget.shareText('${d.text}\n\nالمصدر: ${d.source}')),
+              if (widget.config?.buttonVisible('adhkar.favorite') ?? true)
+                _action(fav.contains(d.id) ? Icons.favorite : Icons.favorite_border, 'مفضلة', ValueKey('favd-${d.id}'), () async {
+                  await widget.store.toggleFavorite(d.id);
+                  setState(() {});
+                }, active: fav.contains(d.id)),
+            ]),
+          ]),
+        ),
+      ),
+    );
+  }
+
+  Widget _action(IconData i, String tip, Key k, VoidCallback f, {bool active = false}) {
+    final p = context.mishkat.palette;
+    return IconButton(key: k, tooltip: tip, onPressed: f, icon: Icon(i, color: active ? p.primary : p.textSecondary));
+  }
+}
+
+/// Large circular counter: the ring fills as the dhikr is repeated; tapping pulses it.
+class _CounterRing extends StatefulWidget {
+  const _CounterRing({super.key, required this.countKey, required this.value, required this.total, required this.onTap});
+  final Key countKey;
+  final int value;
+  final int total;
+  final VoidCallback onTap;
+
+  @override
+  State<_CounterRing> createState() => _CounterRingState();
+}
+
+class _CounterRingState extends State<_CounterRing> {
+  bool _down = false;
+
+  @override
+  Widget build(BuildContext context) {
     final p = context.mishkat.palette;
     final tt = Theme.of(context).textTheme;
-    final done = widget.store.progress(d.id) >= d.count;
-    return Container(
-      key: ValueKey('dhikr-${d.id}'),
-      margin: const EdgeInsets.only(bottom: 14),
-      decoration: BoxDecoration(
-        color: done ? p.primary.withValues(alpha: 0.07) : p.surface,
-        borderRadius: BorderRadius.circular(24),
-        border: Border.all(color: done ? p.primary : p.outline, width: done ? 1.5 : 1),
-      ),
-      padding: const EdgeInsets.all(16),
-      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: <Widget>[
-        if (d.autoMatched)
-          Container(
-            margin: const EdgeInsets.only(bottom: 10),
-            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
-            decoration: BoxDecoration(color: p.accent.withValues(alpha: 0.18), borderRadius: BorderRadius.circular(12)),
-            child: Text('مطابقة آلية للمصدر — تشكيله قيد التدقيق البشري',
-                key: ValueKey('auto-${d.id}'), style: tt.labelSmall?.copyWith(color: p.textPrimary)),
-          ),
-        if (d.reviewedBy.isNotEmpty)
-          Container(
-            margin: const EdgeInsets.only(bottom: 10),
-            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
-            decoration: BoxDecoration(color: p.primary.withValues(alpha: 0.14), borderRadius: BorderRadius.circular(12)),
-            child: Text('مراجعة بشرية: ${d.reviewedBy}', key: ValueKey('reviewed-${d.id}'), style: tt.labelSmall?.copyWith(color: p.textPrimary)),
-          ),
-        Text(d.text, style: tt.titleLarge?.copyWith(fontSize: 22, height: 2.0, fontWeight: FontWeight.w500)),
-        const SizedBox(height: 10),
-        Text('المصدر: ${d.source}', style: tt.bodySmall?.copyWith(color: p.textSecondary)),
-        if (d.takhrij.isNotEmpty) Text('التخريج: ${d.takhrij}', style: tt.bodySmall?.copyWith(color: p.textSecondary)),
-        if (d.grade.isNotEmpty) Text('الدرجة: ${d.grade}', style: tt.bodySmall?.copyWith(color: p.textSecondary)),
-        const SizedBox(height: 12),
-        Row(children: <Widget>[
-          FilledButton(
-            key: ValueKey('tap-${d.id}'),
-            onPressed: () async {
-              await widget.store.tap(d.id, d.count);
-              HapticFeedback.selectionClick();
-              setState(() {});
-            },
-            child: Text('${widget.store.progress(d.id)} / ${d.count}', key: ValueKey('count-${d.id}')),
-          ),
-          if (done) Padding(padding: const EdgeInsetsDirectional.only(start: 8), child: Icon(Icons.check_circle, color: p.primary)),
-          const Spacer(),
-          IconButton(
-            key: ValueKey('copy-${d.id}'),
-            tooltip: 'نسخ',
-            icon: const Icon(Icons.copy_outlined),
-            onPressed: () {
-              Clipboard.setData(ClipboardData(text: '${d.text}\n\nالمصدر: ${d.source}'));
-              ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('تم النسخ')));
-            },
-          ),
-          IconButton(
-            key: ValueKey('reset-${d.id}'),
-            tooltip: 'إعادة',
-            icon: const Icon(Icons.refresh),
-            onPressed: () async {
-              await widget.store.reset(d.id);
-              setState(() {});
-            },
-          ),
-          if (widget.config?.buttonVisible('adhkar.share') ?? true)
-            IconButton(
-              key: ValueKey('share-${d.id}'),
-              tooltip: 'مشاركة',
-              icon: const Icon(Icons.ios_share),
-              onPressed: () => widget.shareText('${d.text}\n\nالمصدر: ${d.source}'),
+    final done = widget.value >= widget.total;
+    return GestureDetector(
+      onTapDown: (_) => setState(() => _down = true),
+      onTapCancel: () => setState(() => _down = false),
+      onTapUp: (_) => setState(() => _down = false),
+      onTap: widget.onTap,
+      child: AnimatedScale(
+        scale: _down ? 0.93 : 1,
+        duration: const Duration(milliseconds: 140),
+        curve: Curves.easeOutBack,
+        child: SizedBox(
+          width: 92,
+          height: 92,
+          child: Stack(alignment: Alignment.center, children: <Widget>[
+            SizedBox(
+              width: 92,
+              height: 92,
+              child: TweenAnimationBuilder<double>(
+                tween: Tween<double>(end: widget.total == 0 ? 0 : (widget.value / widget.total).clamp(0, 1).toDouble()),
+                duration: const Duration(milliseconds: 380),
+                curve: Curves.easeOutCubic,
+                builder: (_, v, __) => CircularProgressIndicator(value: v, strokeWidth: 7, strokeCap: StrokeCap.round, color: p.primary, backgroundColor: p.outline),
+              ),
             ),
-          if (widget.config?.buttonVisible('adhkar.favorite') ?? true)
-          IconButton(
-            key: ValueKey('favd-${d.id}'),
-            icon: Icon(fav.contains(d.id) ? Icons.favorite : Icons.favorite_border),
-            onPressed: () async {
-              await widget.store.toggleFavorite(d.id);
-              setState(() {});
-            },
-          ),
-        ]),
-      ]),
+            Container(
+              width: 70,
+              height: 70,
+              alignment: Alignment.center,
+              decoration: BoxDecoration(
+                shape: BoxShape.circle,
+                gradient: LinearGradient(begin: Alignment.topRight, end: Alignment.bottomLeft, colors: <Color>[p.primary, p.primaryEnd]),
+                boxShadow: <BoxShadow>[BoxShadow(color: p.primary.withValues(alpha: 0.3), blurRadius: 12, offset: const Offset(0, 5))],
+              ),
+              child: done
+                  ? Icon(Icons.check_rounded, color: p.onPrimary, size: 32)
+                  : Text('${widget.value} / ${widget.total}', key: widget.countKey, style: tt.titleSmall?.copyWith(color: p.onPrimary, fontWeight: FontWeight.w700)),
+            ),
+            if (done) Positioned(bottom: -2, child: Container(padding: const EdgeInsets.symmetric(horizontal: 6), color: p.surface, child: Text('${widget.value} / ${widget.total}', key: widget.countKey, style: tt.labelSmall?.copyWith(color: p.primary, fontWeight: FontWeight.w700)))),
+          ]),
+        ),
+      ),
     );
   }
 }
@@ -341,27 +409,39 @@ class _ChapterProgress extends StatelessWidget {
     final tt = Theme.of(context).textTheme;
     final done = chapter.items.where((d) => store.progress(d.id) >= d.count).length;
     final total = chapter.items.length;
-    return Container(
+    return Padding(
       key: const ValueKey('chapter-progress'),
-      margin: const EdgeInsets.only(bottom: 14),
-      padding: const EdgeInsets.all(16),
-      decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(24),
-        gradient: LinearGradient(begin: Alignment.topRight, end: Alignment.bottomLeft, colors: <Color>[p.primary, p.primaryEnd]),
-      ),
-      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: <Widget>[
-        Text('تقدّم اليوم: $done من $total', style: tt.titleMedium?.copyWith(color: p.onPrimary, fontWeight: FontWeight.w700)),
-        const SizedBox(height: 10),
-        ClipRRect(
-          borderRadius: BorderRadius.circular(8),
-          child: LinearProgressIndicator(
-            value: total == 0 ? 0 : done / total,
-            minHeight: 8,
-            color: p.onPrimary,
-            backgroundColor: p.onPrimary.withValues(alpha: 0.25),
+      padding: const EdgeInsets.only(bottom: 14),
+      child: HeroPanel(
+        child: Row(children: <Widget>[
+          SizedBox(
+            width: 76,
+            height: 76,
+            child: Stack(alignment: Alignment.center, children: <Widget>[
+              SizedBox(
+                width: 76,
+                height: 76,
+                child: TweenAnimationBuilder<double>(
+                  tween: Tween<double>(end: total == 0 ? 0 : done / total),
+                  duration: const Duration(milliseconds: 500),
+                  curve: Curves.easeOutCubic,
+                  builder: (_, v, __) => CircularProgressIndicator(value: v, strokeWidth: 7, strokeCap: StrokeCap.round, color: p.onPrimary, backgroundColor: p.onPrimary.withValues(alpha: 0.25)),
+                ),
+              ),
+              Text('$done/$total', style: tt.titleMedium?.copyWith(color: p.onPrimary, fontWeight: FontWeight.w700)),
+            ]),
           ),
-        ),
-      ]),
+          const SizedBox(width: 16),
+          Expanded(
+            child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: <Widget>[
+              Text('تقدّم اليوم: $done من $total', style: tt.titleMedium?.copyWith(color: p.onPrimary, fontWeight: FontWeight.w700)),
+              const SizedBox(height: 4),
+              Text(done == total && total > 0 ? 'أتممت هذا الباب، تقبّل الله منك' : 'اضغط على الدائرة لعدّ كل ذكر',
+                  style: tt.bodySmall?.copyWith(color: p.onPrimary.withValues(alpha: 0.88))),
+            ]),
+          ),
+        ]),
+      ),
     );
   }
 }

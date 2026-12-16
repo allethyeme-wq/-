@@ -6,6 +6,7 @@ import 'package:mishkat_shared/mishkat_shared.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../quran/quran_loader.dart';
+import '../ui/mishkat_ui.dart';
 import 'hifz_plan.dart';
 import 'hifz_quiz.dart';
 import 'hifz_reminder.dart';
@@ -416,91 +417,162 @@ class _SessionState extends State<_Session> {
     final words = a.text.trim().split(RegExp(r'\s+'));
     final mask = hiddenMask(a.text, _level);
     final sura = widget.data.suras.firstWhere((s) => s.index == a.sura);
+    final spec = context.mishkat;
+    final total = widget.keys.length;
     return Scaffold(
       appBar: AppBar(title: Text('${sura.name} · الآية ${a.aya}', key: const ValueKey('hifz-title'))),
-      body: ListView(padding: const EdgeInsets.all(18), children: <Widget>[
-        Text('${_i + 1} / ${widget.keys.length}', key: const ValueKey('hifz-progress'), style: tt.bodySmall?.copyWith(color: p.textSecondary)),
-        const SizedBox(height: 10),
-        if (!widget.review)
-          Wrap(spacing: 8, children: <Widget>[
-            for (final e in <(HideLevel, String)>[
-              (HideLevel.none, 'كاملة'),
-              (HideLevel.alternate, 'كلمة وكلمة'),
-              (HideLevel.lastHalf, 'النصف الأخير'),
-              (HideLevel.all, 'مخفية'),
-            ])
-              ChoiceChip(
-                key: ValueKey('level-${e.$1.name}'),
-                label: Text(e.$2),
-                selected: _level == e.$1,
-                onSelected: (_) => setState(() {
-                  _level = e.$1;
-                  _revealed.clear();
-                  _all = false;
-                }),
+      body: Column(children: <Widget>[
+        Padding(
+          padding: const EdgeInsets.fromLTRB(18, 4, 18, 0),
+          child: Row(children: <Widget>[
+            Text('${_i + 1} / $total', key: const ValueKey('hifz-progress'), style: tt.labelLarge?.copyWith(color: p.textSecondary, fontWeight: FontWeight.w700)),
+            const SizedBox(width: 12),
+            Expanded(
+              child: TweenAnimationBuilder<double>(
+                tween: Tween<double>(end: (_i + 1) / total),
+                duration: const Duration(milliseconds: 350),
+                curve: Curves.easeOutCubic,
+                builder: (_, v, __) => ClipRRect(borderRadius: BorderRadius.circular(6), child: LinearProgressIndicator(value: v, minHeight: 6)),
               ),
+            ),
+            const SizedBox(width: 10),
+            StatusChip(widget.review ? 'مراجعة' : 'حفظ جديد', icon: widget.review ? Icons.replay : Icons.bookmark_add_outlined, tone: ChipTone.good),
           ]),
-        const SizedBox(height: 16),
-        Container(
-          key: const ValueKey('hifz-card'),
-          padding: const EdgeInsets.all(20),
-          decoration: BoxDecoration(color: p.surface, borderRadius: BorderRadius.circular(24), border: Border.all(color: p.outline)),
-          child: Wrap(spacing: 8, runSpacing: 12, textDirection: TextDirection.rtl, children: <Widget>[
-            for (var w = 0; w < words.length; w++)
-              if (mask[w] && !_all && !_revealed.contains(w))
-                GestureDetector(
-                  key: ValueKey('hidden-$w'),
-                  onTap: () => setState(() => _revealed.add(w)),
-                  child: Container(
-                    width: 14.0 * (words[w].length.clamp(2, 9)),
-                    height: 34,
-                    decoration: BoxDecoration(color: p.primary.withValues(alpha: 0.12), borderRadius: BorderRadius.circular(10)),
+        ),
+        Expanded(
+          child: ListView(padding: const EdgeInsets.fromLTRB(18, 14, 18, 12), children: <Widget>[
+            if (!widget.review)
+              SizedBox(
+                height: 44,
+                child: ListView(scrollDirection: Axis.horizontal, children: <Widget>[
+                  for (final e in <(HideLevel, String, IconData)>[
+                    (HideLevel.none, 'كاملة', Icons.visibility_outlined),
+                    (HideLevel.alternate, 'كلمة وكلمة', Icons.view_agenda_outlined),
+                    (HideLevel.lastHalf, 'النصف الأخير', Icons.vertical_split),
+                    (HideLevel.all, 'مخفية', Icons.visibility_off_outlined),
+                  ])
+                    Padding(
+                      padding: const EdgeInsetsDirectional.only(end: 8),
+                      child: ChoiceChip(
+                        key: ValueKey('level-${e.$1.name}'),
+                        avatar: Icon(e.$3, size: 18),
+                        label: Text(e.$2),
+                        selected: _level == e.$1,
+                        onSelected: (_) => setState(() {
+                          _level = e.$1;
+                          _revealed.clear();
+                          _all = false;
+                        }),
+                      ),
+                    ),
+                ]),
+              ),
+            const SizedBox(height: 14),
+            Container(
+              key: const ValueKey('hifz-card'),
+              decoration: ShapeDecoration(
+                shape: spec.isBase
+                    ? RoundedRectangleBorder(borderRadius: BorderRadius.circular(28), side: BorderSide(color: p.outline))
+                    : mishkatSurfaceShape(spec.button, borderColor: p.outline),
+                color: p.surface,
+                shadows: <BoxShadow>[BoxShadow(color: p.primary.withValues(alpha: 0.10), blurRadius: 26, offset: const Offset(0, 12))],
+              ),
+              child: ClipPath(
+                clipper: ShapeBorderClipper(
+                    shape: spec.isBase ? RoundedRectangleBorder(borderRadius: BorderRadius.circular(28)) : mishkatSurfaceShape(spec.button)),
+                child: CustomPaint(
+                  foregroundPainter: MishkatMotion.of(context).decorative ? OrnamentPainter(spec.ornament, p.primary.withValues(alpha: 0.07)) : null,
+                  child: Padding(
+                    padding: const EdgeInsets.fromLTRB(20, 26, 20, 26),
+                    child: AnimatedSwitcher(
+                      duration: const Duration(milliseconds: 240),
+                      transitionBuilder: (c, anim) => FadeTransition(
+                          opacity: anim, child: SlideTransition(position: Tween<Offset>(begin: const Offset(0.06, 0), end: Offset.zero).animate(anim), child: c)),
+                      child: Wrap(
+                        key: ValueKey<String>('$_i-${_level.name}'),
+                        alignment: WrapAlignment.center,
+                        spacing: 9,
+                        runSpacing: 14,
+                        textDirection: TextDirection.rtl,
+                        children: <Widget>[
+                          for (var w = 0; w < words.length; w++)
+                            if (mask[w] && !_all && !_revealed.contains(w))
+                              GestureDetector(
+                                key: ValueKey('hidden-$w'),
+                                onTap: () => setState(() => _revealed.add(w)),
+                                child: Container(
+                                  width: 15.0 * (words[w].length.clamp(2, 9)),
+                                  height: 38,
+                                  alignment: Alignment.center,
+                                  decoration: BoxDecoration(
+                                    color: p.primary.withValues(alpha: 0.10),
+                                    borderRadius: BorderRadius.circular(12),
+                                    border: Border.all(color: p.primary.withValues(alpha: 0.35)),
+                                  ),
+                                  child: Icon(Icons.touch_app_outlined, size: 15, color: p.primary.withValues(alpha: 0.6)),
+                                ),
+                              )
+                            else
+                              Text(words[w], key: ValueKey('word-$w'), style: TextStyle(fontFamily: 'KFGQPCHafs', fontSize: 31, height: 1.7, color: p.textPrimary)),
+                        ],
+                      ),
+                    ),
                   ),
-                )
-              else
-                Text(words[w], key: ValueKey('word-$w'), style: const TextStyle(fontFamily: 'KFGQPCHafs', fontSize: 30, height: 1.6)),
+                ),
+              ),
+            ),
+            const SizedBox(height: 10),
+            Center(child: Text('المس الكلمة المخفية لإظهارها', style: tt.bodySmall?.copyWith(color: p.textSecondary))),
           ]),
         ),
-        const SizedBox(height: 16),
-        OutlinedButton.icon(
-          key: const ValueKey('hifz-reveal'),
-          icon: const Icon(Icons.visibility_outlined),
-          label: const Text('أظهر الآية'),
-          onPressed: () => setState(() => _all = true),
+        SafeArea(
+          top: false,
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(18, 6, 18, 12),
+            child: Column(mainAxisSize: MainAxisSize.min, children: <Widget>[
+              TextButton.icon(
+                key: const ValueKey('hifz-reveal'),
+                icon: const Icon(Icons.visibility_outlined),
+                label: const Text('أظهر الآية'),
+                onPressed: () => setState(() => _all = true),
+              ),
+              Row(children: <Widget>[
+                Expanded(
+                  child: OutlinedButton.icon(
+                    key: const ValueKey('hifz-again'),
+                    icon: Icon(widget.review ? Icons.close_rounded : Icons.skip_previous_rounded),
+                    onPressed: () async {
+                      if (widget.review) await widget.store.review(widget.keys[_i], remembered: false);
+                      _next();
+                    },
+                    label: Text(widget.review ? 'نسيتها' : 'التالية'),
+                  ),
+                ),
+                const SizedBox(width: 12),
+                Expanded(
+                  flex: 2,
+                  child: FilledButton.icon(
+                    key: const ValueKey('hifz-done'),
+                    icon: const Icon(Icons.check_rounded),
+                    onPressed: () async {
+                      if (widget.review) {
+                        await widget.store.review(widget.keys[_i], remembered: true);
+                      } else {
+                        await widget.store.markLearned(widget.keys[_i]);
+                      }
+                      _next();
+                    },
+                    label: Text(widget.review ? 'تذكّرتها' : 'حفظتها'),
+                  ),
+                ),
+              ]),
+            ]),
+          ),
         ),
-        const SizedBox(height: 10),
-        Row(children: <Widget>[
-          Expanded(
-            child: OutlinedButton(
-              key: const ValueKey('hifz-again'),
-              onPressed: () async {
-                if (widget.review) await widget.store.review(widget.keys[_i], remembered: false);
-                _next();
-              },
-              child: Text(widget.review ? 'نسيتها' : 'التالية'),
-            ),
-          ),
-          const SizedBox(width: 12),
-          Expanded(
-            child: FilledButton(
-              key: const ValueKey('hifz-done'),
-              onPressed: () async {
-                if (widget.review) {
-                  await widget.store.review(widget.keys[_i], remembered: true);
-                } else {
-                  await widget.store.markLearned(widget.keys[_i]);
-                }
-                _next();
-              },
-              child: Text(widget.review ? 'تذكّرتها' : 'حفظتها'),
-            ),
-          ),
-        ]),
       ]),
     );
   }
 }
-
 
 class _QuizPage extends StatefulWidget {
   const _QuizPage({required this.data, required this.store, required this.keys});

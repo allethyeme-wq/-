@@ -70,11 +70,14 @@ void main() {
 
   testWidgets('what the admin changes in the dashboard shows up in the user app', (t) async {
     final admin = AdminApi(baseUrl: api, tokens: MemoryTokenStore());
-    await admin.login('owner', 'Correct-Horse-9-Battery');
-    final start = await admin.getConfig();
+    // Real sockets only complete in the real zone: every admin call goes through runAsync.
+    Future<R> real<R>(Future<R> Function() f) async => (await t.runAsync(f)) as R;
+    await real(() => admin.login('owner', 'Correct-Horse-9-Battery'));
+    final start = await real(admin.getConfig);
     String? messageId;
     try {
       // 1. Baseline: the user app shows the default sections.
+      // ignore: invalid_use_of_visible_for_testing_member
       SharedPreferences.setMockInitialValues(<String, Object>{});
       await t.pumpWidget(_userApp(await SharedPreferences.getInstance()));
       await _settleReal(t);
@@ -83,12 +86,13 @@ void main() {
 
       // 2. Admin hides two sections, a settings button, retitles a text and publishes a message.
       final edited = start.config.withSection('tasbih', false).withSection('learn', false).withButton('settings.licenses', false).withText('developer.title', 'عن المطوّر (من الإدارة)');
-      await admin.putConfig(edited, baseVersion: start.version, note: 'app e2e');
-      final msg = await admin.createMessage(<String, dynamic>{'title': 'إعلان من الإدارة', 'body': 'يظهر في التطبيق', 'type': 'info'});
+      await real(() => admin.putConfig(edited, baseVersion: start.version, note: 'app e2e'));
+      final msg = await real(() => admin.createMessage(<String, dynamic>{'title': 'إعلان من الإدارة', 'body': 'يظهر في التطبيق', 'type': 'info'}));
       messageId = msg.id;
 
       // 3. A fresh app start (what a user sees when opening the app) reflects all of it.
       await t.pumpWidget(const SizedBox());
+      // ignore: invalid_use_of_visible_for_testing_member
       SharedPreferences.setMockInitialValues(<String, Object>{});
       await t.pumpWidget(_userApp(await SharedPreferences.getInstance()));
       await _settleReal(t);
@@ -102,9 +106,9 @@ void main() {
       expect(find.text('عن المطوّر (من الإدارة)'), findsOneWidget);
       expect(find.byKey(const ValueKey('set-licenses')), findsNothing);
     } finally {
-      if (messageId != null) await admin.deleteMessage(messageId);
-      final now = await admin.getConfig();
-      await admin.putConfig(start.config, baseVersion: now.version, note: 'app e2e restore');
+      if (messageId != null) await real(() => admin.deleteMessage(messageId!));
+      final now = await real(admin.getConfig);
+      await real(() => admin.putConfig(start.config, baseVersion: now.version, note: 'app e2e restore'));
     }
   });
 }

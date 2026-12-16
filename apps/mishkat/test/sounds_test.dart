@@ -70,7 +70,7 @@ void main() {
         home: SoundsPage(config: RemoteConfig.defaults(), player: fake, loader: () async => items)));
     await t.pumpAndSettle();
     await t.tap(find.byKey(Key('sound-${items.first.id}')));
-    await t.pumpAndSettle();
+    await t.pump(const Duration(milliseconds: 400)); // the equalizer animates forever: no pumpAndSettle
     expect(find.byKey(const Key('sound-bar')), findsOneWidget);
     await t.tap(find.byKey(const Key('sound-prev')));
     await t.pump();
@@ -81,5 +81,29 @@ void main() {
     await t.tap(find.byKey(const Key('sound-toggle')));
     await t.pump();
     expect(fake.log.last, 'stop');
+  });
+  testWidgets('sleep timer stops playback; category filter narrows the list', (t) async {
+    final fake = _FakePlayer();
+    final items = parseSounds(File('assets/sounds/sounds.json').readAsStringSync());
+    await t.pumpWidget(MaterialApp(home: SoundsPage(config: RemoteConfig.defaults(), player: fake, loader: () async => items)));
+    await t.pumpAndSettle();
+    final cat = items.first.category;
+    final other = items.firstWhere((e) => e.category != cat);
+    await t.tap(find.byKey(Key('filter-$cat')));
+    await t.pumpAndSettle();
+    expect(find.byKey(Key('cat-$cat')), findsOneWidget);
+    expect(find.byKey(Key('cat-${other.category}')), findsNothing);
+    await t.tap(find.byKey(Key('filter-all')));
+    await t.pumpAndSettle();
+    await t.tap(find.byKey(Key('sound-${items.first.id}')));
+    await t.pump(const Duration(milliseconds: 400));
+    await t.tap(find.byKey(const Key('sound-timer')));
+    await t.pump(const Duration(milliseconds: 400));
+    await t.tap(find.text('إيقاف بعد 15 دقيقة'));
+    await t.pump(const Duration(milliseconds: 400));
+    expect(find.byKey(const Key('sleep-label')), findsOneWidget);
+    await t.pump(const Duration(minutes: 16));
+    expect(fake.log.last, 'stop');
+    expect(find.byKey(const Key('sleep-label')), findsNothing);
   });
 }
