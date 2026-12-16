@@ -342,7 +342,7 @@ class _SoundsPageState extends State<SoundsPage> {
           ? const Center(key: Key('sounds-off'), child: Text('هذه الميزة غير متاحة حالياً'))
           : items == null
               ? const Center(child: CircularProgressIndicator())
-              : ListView(padding: const EdgeInsets.all(16), children: <Widget>[
+              : ListView(padding: const EdgeInsets.fromLTRB(16, 16, 16, 28), children: <Widget>[
                   if (_error != null) Text(_error!, key: const Key('sounds-error')),
                   SizedBox(
                     height: 44,

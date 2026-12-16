@@ -8,6 +8,7 @@ import 'package:mishkat_quran/mishkat_quran.dart';
 import 'package:mishkat_shared/mishkat_shared.dart';
 
 import '../quran/quran_loader.dart';
+import '../ui/mishkat_ui.dart';
 import 'recitation_audio.dart';
 import 'video_render.dart';
 
@@ -200,60 +201,92 @@ class _PublishPageState extends State<PublishPage> {
           final data = snap.data!.$1;
           final err = validateRange(data, _sura, _from, _to);
           final count = data.sura(_sura).ayas;
-          return ListView(padding: const EdgeInsets.all(16), children: <Widget>[
-            Row(children: <Widget>[
-              Expanded(
-                child: DropdownButton<int>(
-                  key: const ValueKey('pub-sura'),
-                  isExpanded: true,
-                  value: _sura,
-                  items: <DropdownMenuItem<int>>[
-                    for (var i = 1; i <= 114; i++) DropdownMenuItem<int>(value: i, child: Text('$i. ${data.sura(i).name}')),
-                  ],
-                  onChanged: (v) => setState(() {
-                    _sura = v!;
-                    _from = 1;
-                    _to = 1;
-                  }),
+          final pal = context.mishkat.palette;
+          Widget stepper(String label, String valKey, int value, String minusKey, VoidCallback minus, String plusKey, VoidCallback plus) => Expanded(
+                child: Container(
+                  padding: const EdgeInsets.symmetric(horizontal: 4),
+                  decoration: BoxDecoration(color: pal.primary.withValues(alpha: 0.06), borderRadius: BorderRadius.circular(16), border: Border.all(color: pal.outline)),
+                  child: Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: <Widget>[
+                    Padding(padding: const EdgeInsets.symmetric(horizontal: 8), child: Text(label, style: Theme.of(context).textTheme.labelLarge)),
+                    IconButton(key: ValueKey(minusKey), visualDensity: VisualDensity.compact, icon: const Icon(Icons.remove_circle_outline), onPressed: minus),
+                    SizedBox(width: 26, child: Text('$value', key: ValueKey(valKey), textAlign: TextAlign.center, style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 16))),
+                    IconButton(key: ValueKey(plusKey), visualDensity: VisualDensity.compact, icon: const Icon(Icons.add_circle_outline), onPressed: plus),
+                  ]),
                 ),
-              ),
-            ]),
-            Row(children: <Widget>[
-              const Text('من'),
-              IconButton(key: const ValueKey('from-minus'), icon: const Icon(Icons.remove), onPressed: () => setState(() => _from = (_from - 1).clamp(1, count))),
-              Text('$_from', key: const ValueKey('from-val')),
-              IconButton(key: const ValueKey('from-plus'), icon: const Icon(Icons.add), onPressed: () => setState(() {
-                    _from = (_from + 1).clamp(1, count);
-                    if (_to < _from) _to = _from;
-                  })),
-              const SizedBox(width: 16),
-              const Text('إلى'),
-              IconButton(key: const ValueKey('to-minus'), icon: const Icon(Icons.remove), onPressed: () => setState(() => _to = (_to - 1).clamp(_from, count))),
-              Text('$_to', key: const ValueKey('to-val')),
-              IconButton(key: const ValueKey('to-plus'), icon: const Icon(Icons.add), onPressed: () => setState(() => _to = (_to + 1).clamp(1, count))),
-            ]),
-            Wrap(spacing: 8, children: <Widget>[
-              for (final s in kCardStyles)
-                ChoiceChip(
-                  key: ValueKey('style-${s.id}'),
-                  label: Text(s.name),
-                  selected: _style.id == s.id,
-                  onSelected: (_) => setState(() => _style = s),
-                ),
-            ]),
-            Slider(key: const ValueKey('pub-size'), min: 20, max: 40, value: _size, onChanged: (v) => setState(() => _size = v)),
-            if (err != null) Text(err, key: const ValueKey('pub-error'), style: TextStyle(color: Theme.of(context).colorScheme.error)),
+              );
+          return ListView(padding: const EdgeInsets.fromLTRB(16, 8, 16, 28), children: <Widget>[
+            if (err != null) Padding(padding: const EdgeInsets.only(bottom: 10), child: StatusChip(err, key: const ValueKey('pub-error'), icon: Icons.error_outline, tone: ChipTone.warn)),
             if (err == null)
-              Center(
-                child: RepaintBoundary(
-                  key: _boundary,
-                  child: VerseCard(
-                      text: rangeText(data, _sura, _from, _to),
-                      reference: rangeReference(data, _sura, _from, _to),
-                      style: _style,
-                      fontSize: _size),
+              AnimatedSize(
+                duration: const Duration(milliseconds: 260),
+                curve: Curves.easeOutCubic,
+                child: Center(
+                  child: RepaintBoundary(
+                    key: _boundary,
+                    child: VerseCard(
+                        text: rangeText(data, _sura, _from, _to),
+                        reference: rangeReference(data, _sura, _from, _to),
+                        style: _style,
+                        fontSize: _size),
+                  ),
                 ),
               ),
+            const SizedBox(height: 14),
+            SectionCard(
+              title: 'الآيات',
+              icon: Icons.menu_book_outlined,
+              child: Column(children: <Widget>[
+                Container(
+                  padding: const EdgeInsets.symmetric(horizontal: 14),
+                  decoration: BoxDecoration(color: pal.primary.withValues(alpha: 0.06), borderRadius: BorderRadius.circular(16), border: Border.all(color: pal.outline)),
+                  child: DropdownButtonHideUnderline(
+                    child: DropdownButton<int>(
+                      key: const ValueKey('pub-sura'),
+                      isExpanded: true,
+                      value: _sura,
+                      items: <DropdownMenuItem<int>>[
+                        for (var i = 1; i <= 114; i++) DropdownMenuItem<int>(value: i, child: Text('$i. ${data.sura(i).name}')),
+                      ],
+                      onChanged: (v) => setState(() {
+                        _sura = v!;
+                        _from = 1;
+                        _to = 1;
+                      }),
+                    ),
+                  ),
+                ),
+                const SizedBox(height: 10),
+                Row(children: <Widget>[
+                  stepper('من', 'from-val', _from, 'from-minus', () => setState(() => _from = (_from - 1).clamp(1, count)), 'from-plus', () => setState(() {
+                        _from = (_from + 1).clamp(1, count);
+                        if (_to < _from) _to = _from;
+                      })),
+                  const SizedBox(width: 10),
+                  stepper('إلى', 'to-val', _to, 'to-minus', () => setState(() => _to = (_to - 1).clamp(_from, count)), 'to-plus', () => setState(() => _to = (_to + 1).clamp(1, count))),
+                ]),
+              ]),
+            ),
+            const SizedBox(height: 12),
+            SectionCard(
+              title: 'المظهر',
+              icon: Icons.palette_outlined,
+              child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: <Widget>[
+                Wrap(spacing: 8, runSpacing: 8, children: <Widget>[
+                  for (final s in kCardStyles)
+                    ChoiceChip(
+                      key: ValueKey('style-${s.id}'),
+                      avatar: CircleAvatar(backgroundColor: s.background, radius: 9, child: CircleAvatar(backgroundColor: s.foreground, radius: 3)),
+                      label: Text(s.name),
+                      selected: _style.id == s.id,
+                      onSelected: (_) => setState(() => _style = s),
+                    ),
+                ]),
+                Row(children: <Widget>[
+                  const Icon(Icons.text_fields, size: 18),
+                  Expanded(child: Slider(key: const ValueKey('pub-size'), min: 20, max: 40, value: _size, onChanged: (v) => setState(() => _size = v))),
+                ]),
+              ]),
+            ),
             const SizedBox(height: 12),
             Wrap(spacing: 8, children: <Widget>[
               if (cfg.buttonVisible('publish.save'))

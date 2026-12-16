@@ -6,6 +6,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import '../design_lab/design_lab_page.dart';
 import '../design_lab/motion_tab.dart';
 import '../design_lab/themes_tab.dart';
+import '../ui/mishkat_ui.dart';
 import 'licenses_data.dart';
 
 /// Settings: themes, motion, contact, licences and the design lab (kept here
@@ -155,27 +156,33 @@ class _ContactPage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    Widget row(String label, String value, String key) => value.trim().isEmpty
+    Widget row(String label, String value, String key, IconData icon) => value.trim().isEmpty
         ? const SizedBox.shrink()
-        : ListTile(
-            title: Text(label),
-            subtitle: Text(value, key: ValueKey(key)),
-            trailing: IconButton(
-              icon: const Icon(Icons.copy),
-              tooltip: 'نسخ',
-              onPressed: () {
-                Clipboard.setData(ClipboardData(text: value));
-                ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('تم النسخ')));
-              },
+        : Padding(
+            padding: const EdgeInsets.only(bottom: 12),
+            child: SectionCard(
+              title: label,
+              icon: icon,
+              child: Row(children: <Widget>[
+                Expanded(child: SelectableText(value, key: ValueKey(key), style: Theme.of(context).textTheme.bodyLarge?.copyWith(height: 1.8))),
+                IconButton(
+                  icon: const Icon(Icons.copy),
+                  tooltip: 'نسخ',
+                  onPressed: () {
+                    Clipboard.setData(ClipboardData(text: value));
+                    ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('تم النسخ')));
+                  },
+                ),
+              ]),
             ),
           );
     return Scaffold(
       appBar: AppBar(title: Text(config.text('developer.title', fallback: 'عن المطور'))),
-      body: ListView(children: <Widget>[
-        row('الاسم', config.developerName, 'dev-name'),
-        row('نبذة', config.developerBio, 'dev-bio'),
-        row('واتساب', config.whatsappNumber, 'dev-whatsapp'),
-        row('تيليجرام', config.telegramUsername, 'dev-telegram'),
+      body: ListView(padding: const EdgeInsets.fromLTRB(16, 8, 16, 28), children: <Widget>[
+        row('الاسم', config.developerName, 'dev-name', Icons.person_outline),
+        row('نبذة', config.developerBio, 'dev-bio', Icons.notes),
+        row('واتساب', config.whatsappNumber, 'dev-whatsapp', Icons.chat_outlined),
+        row('تيليجرام', config.telegramUsername, 'dev-telegram', Icons.send_outlined),
         if ([config.developerName, config.developerBio, config.whatsappNumber, config.telegramUsername]
             .every((e) => e.trim().isEmpty))
           const Padding(padding: EdgeInsets.all(24), child: Text('لا توجد بيانات تواصل منشورة بعد.')),
@@ -188,21 +195,43 @@ class _LicensesPage extends StatelessWidget {
   const _LicensesPage();
 
   @override
-  Widget build(BuildContext context) => Scaffold(
-        appBar: AppBar(title: const Text('التراخيص والإسناد')),
-        body: ListView(children: <Widget>[
-          for (final l in kLicenseItems)
-            ListTile(
-              key: ValueKey('license-${l.name}'),
-              title: Text(l.name),
-              subtitle: Text('${l.role}\n${l.license}\nالحالة: ${l.status}\n${l.url}'),
-              isThreeLine: true,
+  Widget build(BuildContext context) {
+    final p = context.mishkat.palette;
+    final tt = Theme.of(context).textTheme;
+    return Scaffold(
+      appBar: AppBar(title: const Text('التراخيص والإسناد')),
+      body: ListView(padding: const EdgeInsets.fromLTRB(16, 8, 16, 28), children: <Widget>[
+        for (var i = 0; i < kLicenseItems.length; i++)
+          FadeSlideIn(
+            index: i,
+            child: Padding(
+              padding: const EdgeInsets.only(bottom: 12),
+              child: SectionCard(
+                key: ValueKey('license-${kLicenseItems[i].name}'),
+                title: kLicenseItems[i].name,
+                icon: Icons.verified_user_outlined,
+                child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: <Widget>[
+                  Text(kLicenseItems[i].role, style: tt.bodyMedium?.copyWith(height: 1.7)),
+                  const SizedBox(height: 8),
+                  Wrap(spacing: 8, runSpacing: 6, children: <Widget>[
+                    StatusChip(kLicenseItems[i].license, icon: Icons.gavel, tone: ChipTone.neutral),
+                    StatusChip(kLicenseItems[i].status, tone: kLicenseItems[i].status.contains('موثّق') ? ChipTone.good : ChipTone.warn),
+                  ]),
+                  const SizedBox(height: 8),
+                  Directionality(textDirection: TextDirection.ltr, child: Text(kLicenseItems[i].url, style: tt.bodySmall?.copyWith(color: p.textSecondary))),
+                ]),
+              ),
             ),
-          ListTile(
-            key: const ValueKey('license-packages'),
-            title: const Text('تراخيص مكتبات البرمجيات'),
-            onTap: () => showLicensePage(context: context, applicationName: 'مِشكاة'),
           ),
-        ]),
-      );
+        PressCard(
+          key: const ValueKey('license-packages'),
+          onTap: () => showLicensePage(context: context, applicationName: 'مِشكاة'),
+          child: const Padding(
+            padding: EdgeInsets.all(16),
+            child: Row(children: <Widget>[IconBadge(Icons.code), SizedBox(width: 14), Expanded(child: Text('تراخيص مكتبات البرمجيات')), Icon(Icons.chevron_left)]),
+          ),
+        ),
+      ]),
+    );
+  }
 }

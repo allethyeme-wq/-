@@ -439,35 +439,55 @@ class _SessionState extends State<_Session> {
             StatusChip(widget.review ? 'مراجعة' : 'حفظ جديد', icon: widget.review ? Icons.replay : Icons.bookmark_add_outlined, tone: ChipTone.good),
           ]),
         ),
-        Expanded(
-          child: ListView(padding: const EdgeInsets.fromLTRB(18, 14, 18, 12), children: <Widget>[
-            if (!widget.review)
-              SizedBox(
-                height: 44,
-                child: ListView(scrollDirection: Axis.horizontal, children: <Widget>[
-                  for (final e in <(HideLevel, String, IconData)>[
-                    (HideLevel.none, 'كاملة', Icons.visibility_outlined),
-                    (HideLevel.alternate, 'كلمة وكلمة', Icons.view_agenda_outlined),
-                    (HideLevel.lastHalf, 'النصف الأخير', Icons.vertical_split),
-                    (HideLevel.all, 'مخفية', Icons.visibility_off_outlined),
-                  ])
-                    Padding(
-                      padding: const EdgeInsetsDirectional.only(end: 8),
-                      child: ChoiceChip(
+        if (!widget.review)
+          Padding(
+            padding: const EdgeInsets.fromLTRB(18, 12, 18, 0),
+            child: Container(
+              padding: const EdgeInsets.all(4),
+              decoration: BoxDecoration(color: p.primary.withValues(alpha: 0.07), borderRadius: BorderRadius.circular(18), border: Border.all(color: p.outline)),
+              child: Row(children: <Widget>[
+                for (final e in <(HideLevel, String, IconData)>[
+                  (HideLevel.none, 'كاملة', Icons.visibility_outlined),
+                  (HideLevel.alternate, 'كلمة وكلمة', Icons.view_agenda_outlined),
+                  (HideLevel.lastHalf, 'النصف الأخير', Icons.vertical_split),
+                  (HideLevel.all, 'مخفية', Icons.visibility_off_outlined),
+                ])
+                  Expanded(
+                    child: Semantics(
+                      button: true,
+                      selected: _level == e.$1,
+                      label: e.$2,
+                      child: InkWell(
                         key: ValueKey('level-${e.$1.name}'),
-                        avatar: Icon(e.$3, size: 18),
-                        label: Text(e.$2),
-                        selected: _level == e.$1,
-                        onSelected: (_) => setState(() {
+                        borderRadius: BorderRadius.circular(14),
+                        onTap: () => setState(() {
                           _level = e.$1;
                           _revealed.clear();
                           _all = false;
                         }),
+                        child: AnimatedContainer(
+                          duration: const Duration(milliseconds: 220),
+                          curve: Curves.easeOutCubic,
+                          padding: const EdgeInsets.symmetric(vertical: 8, horizontal: 2),
+                          decoration: BoxDecoration(color: _level == e.$1 ? p.primary : Colors.transparent, borderRadius: BorderRadius.circular(14)),
+                          child: Column(mainAxisSize: MainAxisSize.min, children: <Widget>[
+                            Icon(e.$3, size: 18, color: _level == e.$1 ? p.onPrimary : p.textSecondary),
+                            const SizedBox(height: 2),
+                            Text(e.$2, maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 11.5, fontWeight: FontWeight.w600, color: _level == e.$1 ? p.onPrimary : p.textSecondary)),
+                          ]),
+                        ),
                       ),
                     ),
-                ]),
-              ),
-            const SizedBox(height: 14),
+                  ),
+              ]),
+            ),
+          ),
+        Expanded(
+          child: LayoutBuilder(builder: (context, box) => SingleChildScrollView(
+            padding: const EdgeInsets.fromLTRB(18, 14, 18, 12),
+            child: ConstrainedBox(
+              constraints: BoxConstraints(minHeight: box.maxHeight - 26),
+              child: Center(child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: <Widget>[
             Container(
               key: const ValueKey('hifz-card'),
               decoration: ShapeDecoration(
@@ -522,17 +542,20 @@ class _SessionState extends State<_Session> {
               ),
             ),
             const SizedBox(height: 10),
-            Center(child: Text('المس الكلمة المخفية لإظهارها', style: tt.bodySmall?.copyWith(color: p.textSecondary))),
-          ]),
+            Text('المس الكلمة المخفية لإظهارها', textAlign: TextAlign.center, style: tt.bodySmall?.copyWith(color: p.textSecondary)),
+              ])),
+            ),
+          )),
         ),
         SafeArea(
           top: false,
           child: Padding(
-            padding: const EdgeInsets.fromLTRB(18, 6, 18, 12),
+            padding: const EdgeInsets.fromLTRB(18, 0, 18, 10),
             child: Column(mainAxisSize: MainAxisSize.min, children: <Widget>[
               TextButton.icon(
                 key: const ValueKey('hifz-reveal'),
-                icon: const Icon(Icons.visibility_outlined),
+                style: TextButton.styleFrom(visualDensity: VisualDensity.compact),
+                icon: const Icon(Icons.visibility_outlined, size: 18),
                 label: const Text('أظهر الآية'),
                 onPressed: () => setState(() => _all = true),
               ),

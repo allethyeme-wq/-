@@ -282,16 +282,7 @@ class _ChapterPageState extends State<_ChapterPage> {
             const SizedBox(height: 14),
             Text(d.text, textAlign: TextAlign.start, style: tt.titleLarge?.copyWith(fontSize: 23, height: 2.0, fontWeight: FontWeight.w500, color: p.textPrimary)),
             const SizedBox(height: 12),
-            Container(
-              width: double.infinity,
-              padding: const EdgeInsets.all(12),
-              decoration: BoxDecoration(color: p.primary.withValues(alpha: 0.05), borderRadius: BorderRadius.circular(14)),
-              child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: <Widget>[
-                Text('المصدر: ${d.source}', style: tt.bodySmall?.copyWith(color: p.textSecondary, height: 1.6)),
-                if (d.takhrij.isNotEmpty) Text('التخريج: ${d.takhrij}', style: tt.bodySmall?.copyWith(color: p.textSecondary, height: 1.6)),
-                if (d.grade.isNotEmpty) Text('الدرجة: ${d.grade}', style: tt.bodySmall?.copyWith(color: p.textSecondary, height: 1.6)),
-              ]),
-            ),
+            SourceBox(key: ValueKey('src-${d.id}'), d: d),
             const SizedBox(height: 14),
             Row(children: <Widget>[
               _CounterRing(
@@ -442,6 +433,83 @@ class _ChapterProgress extends StatelessWidget {
           ),
         ]),
       ),
+    );
+  }
+}
+
+
+/// Source / takhrij shown as a tidy, collapsible block so it never competes with the dhikr text.
+class SourceBox extends StatefulWidget {
+  const SourceBox({super.key, required this.d});
+  final Dhikr d;
+  @override
+  State<SourceBox> createState() => SourceBoxState();
+}
+
+class SourceBoxState extends State<SourceBox> {
+  bool _open = false;
+
+  Widget _row(BuildContext context, String label, String value) {
+    final p = context.mishkat.palette;
+    final tt = Theme.of(context).textTheme;
+    final latin = RegExp(r'[A-Za-z]').hasMatch(value);
+    return Padding(
+      padding: const EdgeInsets.only(top: 8),
+      child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: <Widget>[
+        SizedBox(width: 62, child: Text(label, style: tt.labelMedium?.copyWith(color: p.textSecondary, fontWeight: FontWeight.w700))),
+        Expanded(
+          child: Directionality(
+            textDirection: latin ? TextDirection.ltr : TextDirection.rtl,
+            child: Text(value, textAlign: TextAlign.start, style: tt.bodySmall?.copyWith(color: p.textPrimary.withValues(alpha: 0.82), height: 1.7)),
+          ),
+        ),
+      ]),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final p = context.mishkat.palette;
+    final tt = Theme.of(context).textTheme;
+    final d = widget.d;
+    return Container(
+      width: double.infinity,
+      decoration: BoxDecoration(color: p.primary.withValues(alpha: 0.05), borderRadius: BorderRadius.circular(14), border: Border.all(color: p.outline.withValues(alpha: 0.6))),
+      child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: <Widget>[
+        InkWell(
+          key: ValueKey('src-toggle-${d.id}'),
+          borderRadius: BorderRadius.circular(14),
+          onTap: () => setState(() => _open = !_open),
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+            child: Row(children: <Widget>[
+              Icon(Icons.menu_book_outlined, size: 18, color: p.primary),
+              const SizedBox(width: 8),
+              Text('المصدر والتخريج', style: tt.labelLarge?.copyWith(fontWeight: FontWeight.w700)),
+              const Spacer(),
+              if (d.grade.isNotEmpty) StatusChip(d.grade, tone: d.grade == 'قرآن' ? ChipTone.good : ChipTone.neutral),
+              const SizedBox(width: 6),
+              AnimatedRotation(turns: _open ? 0.5 : 0, duration: const Duration(milliseconds: 200), child: Icon(Icons.expand_more, color: p.textSecondary)),
+            ]),
+          ),
+        ),
+        AnimatedSize(
+          duration: const Duration(milliseconds: 240),
+          curve: Curves.easeOutCubic,
+          alignment: Alignment.topCenter,
+          child: _open
+              ? Padding(
+                  padding: const EdgeInsets.fromLTRB(12, 0, 12, 12),
+                  child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: <Widget>[
+                    Divider(height: 1, color: p.outline),
+                    _row(context, 'المصدر', d.source),
+                    if (d.takhrij.isNotEmpty) _row(context, 'التخريج', d.takhrij),
+                    if (d.grade.isNotEmpty) _row(context, 'الدرجة', d.grade),
+                  ]),
+                )
+              : const SizedBox(width: double.infinity),
+        ),
+      ]),
     );
   }
 }

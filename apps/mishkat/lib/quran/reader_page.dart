@@ -1,5 +1,7 @@
 import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
+import 'package:mishkat_shared/mishkat_shared.dart';
+import '../ui/mishkat_ui.dart';
 import 'package:mishkat_quran/mishkat_quran.dart';
 import 'package:mishkat_shared/mishkat_shared.dart';
 
@@ -244,19 +246,32 @@ class _SuraHeader extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final cs = Theme.of(context).colorScheme;
+    final spec = context.mishkat;
+    final p = spec.palette;
+    final shape = spec.isBase ? RoundedRectangleBorder(borderRadius: BorderRadius.circular(18), side: BorderSide(color: p.accent.withValues(alpha: 0.7), width: 1.2)) : mishkatSurfaceShape(spec.button, borderColor: p.accent.withValues(alpha: 0.7), borderWidth: 1.2);
+    final clip = spec.isBase ? RoundedRectangleBorder(borderRadius: BorderRadius.circular(18)) : mishkatSurfaceShape(spec.button);
     return Container(
-      margin: const EdgeInsets.symmetric(vertical: 8),
-      padding: const EdgeInsets.symmetric(vertical: 6),
-      alignment: Alignment.center,
-      decoration: BoxDecoration(
-        border: Border.all(color: cs.outline),
-        borderRadius: BorderRadius.circular(12),
-        color: cs.surfaceContainerHighest.withValues(alpha: 0.5),
+      margin: const EdgeInsets.symmetric(vertical: 10),
+      decoration: ShapeDecoration(shape: shape, color: Color.alphaBlend(p.primary.withValues(alpha: 0.08), p.surface)),
+      child: ClipPath(
+        clipper: ShapeBorderClipper(shape: clip),
+        child: CustomPaint(
+          foregroundPainter: OrnamentPainter(spec.ornament, p.primary.withValues(alpha: 0.10)),
+          child: Padding(
+            padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 14),
+            child: Row(children: <Widget>[
+              Icon(Icons.star_border_rounded, size: 18, color: p.accent),
+              Expanded(
+                child: Text('سورة ${info.name}',
+                    key: ValueKey('sura-header-${info.index}'),
+                    textAlign: TextAlign.center,
+                    style: TextStyle(fontSize: 25, height: 1.6, color: p.primary, fontWeight: FontWeight.w700)),
+              ),
+              Icon(Icons.star_border_rounded, size: 18, color: p.accent),
+            ]),
+          ),
+        ),
       ),
-      child: Text('سورة ${info.name}',
-          key: ValueKey('sura-header-${info.index}'),
-          style: const TextStyle(fontSize: 24, height: 1.6)),
     );
   }
 }

@@ -293,8 +293,8 @@ class _NameBody extends StatelessWidget {
         title: 'المعنى',
         icon: Icons.lightbulb_outline,
         child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: <Widget>[
-          Text(n.meaning, key: const ValueKey('name-meaning'), style: tt.titleMedium?.copyWith(height: 1.8, fontWeight: FontWeight.w500)),
-          const SizedBox(height: 10),
+          Text(n.meaning, key: const ValueKey('name-meaning'), style: tt.titleLarge?.copyWith(height: 1.9, fontSize: 20, fontWeight: FontWeight.w500, color: p.textPrimary)),
+          const SizedBox(height: 12),
           const StatusChip('المعنى قيد المراجعة الشرعية', icon: Icons.fact_check_outlined, tone: ChipTone.warn),
         ]),
       ),
@@ -327,7 +327,7 @@ class _NameBody extends StatelessWidget {
               padding: const EdgeInsets.all(14),
               decoration: BoxDecoration(color: p.primary.withValues(alpha: 0.06), borderRadius: BorderRadius.circular(18)),
               child: Text(verse?.text ?? '', key: const ValueKey('name-verse'), textAlign: TextAlign.center,
-                  style: const TextStyle(fontFamily: 'KFGQPCHafs', package: 'mishkat_quran', fontSize: 24, height: 2)),
+                  style: const TextStyle(fontFamily: 'KFGQPCHafs', package: 'mishkat_quran', fontSize: 27, height: 2.1)),
             ),
           ]),
         ),
@@ -336,9 +336,11 @@ class _NameBody extends StatelessWidget {
           title: 'تفسير الآية',
           icon: Icons.subject,
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: <Widget>[
-            Text(tafsir?.text ?? 'لا يتوفر تفسير لهذه الآية.', key: const ValueKey('name-tafsir'), style: tt.bodyMedium?.copyWith(height: 1.9)),
+            Text(tafsir?.text ?? 'لا يتوفر تفسير لهذه الآية.', key: const ValueKey('name-tafsir'), style: tt.bodyLarge?.copyWith(height: 2.0, fontSize: 16.5)),
+            const SizedBox(height: 10),
+            Divider(height: 1, color: p.outline),
             const SizedBox(height: 8),
-            Text(b.tafsir.meta.attribution, style: tt.bodySmall?.copyWith(color: p.textSecondary)),
+            Row(children: <Widget>[Icon(Icons.source_outlined, size: 15, color: p.textSecondary), const SizedBox(width: 6), Expanded(child: Text(b.tafsir.meta.attribution, style: tt.bodySmall?.copyWith(color: p.textSecondary, height: 1.6)))]),
           ]),
         ),
       ]);
@@ -349,9 +351,9 @@ class _NameBody extends StatelessWidget {
           title: 'الدليل من السنة',
           icon: Icons.format_quote,
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: <Widget>[
-            Text('الدليل من السنة: ${n.evidence}', key: const ValueKey('name-ref'), style: tt.bodyMedium?.copyWith(height: 1.8)),
-            const SizedBox(height: 6),
-            Text('الدرجة: ${n.grade}', key: const ValueKey('name-grade'), style: tt.bodyMedium),
+            Text('الدليل من السنة: ${n.evidence}', key: const ValueKey('name-ref'), style: tt.bodyLarge?.copyWith(height: 1.9, fontSize: 16)),
+            const SizedBox(height: 10),
+            Text('الدرجة: ${n.grade}', key: const ValueKey('name-grade'), style: tt.bodyMedium?.copyWith(fontWeight: FontWeight.w700)),
           ]),
         ),
       ]);

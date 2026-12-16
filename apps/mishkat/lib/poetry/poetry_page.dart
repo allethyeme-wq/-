@@ -6,6 +6,8 @@ import 'package:mishkat_shared/mishkat_shared.dart';
 import 'package:share_plus/share_plus.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import '../ui/mishkat_ui.dart';
+
 class Poem {
   const Poem(this.id, this.title, this.poet, this.poetNote, this.verses, this.source, this.license);
   final String id, title, poet, poetNote, source, license;
@@ -73,20 +75,53 @@ class _PoetryPageState extends State<PoetryPage> {
       appBar: AppBar(title: const Text('الشعر')),
       body: poems == null
           ? const Center(child: CircularProgressIndicator())
-          : ListView(padding: const EdgeInsets.all(16), children: <Widget>[
-              const Text(kPoetryNote, key: Key('poetry-note')),
-              for (final p in poems)
-                Card(
-                  child: ListTile(
-                    key: Key('poem-${p.id}'),
-                    title: Text(p.title),
-                    subtitle: Text('${p.poet} · ${p.poetNote} · ${p.verses.length} بيتاً'),
-                    trailing: _fav.contains(p.id) ? const Icon(Icons.favorite) : null,
-                    onTap: () => Navigator.of(context).push<void>(MaterialPageRoute<void>(
-                      builder: (_) => Directionality(
-                          textDirection: TextDirection.rtl,
-                          child: _PoemView(poem: p, config: widget.config, fav: _fav.contains(p.id), onFav: () => _toggleFav(p.id), share: widget.share)),
-                    )),
+          : ListView(padding: const EdgeInsets.fromLTRB(16, 8, 16, 24), children: <Widget>[
+              FadeSlideIn(
+                index: 0,
+                child: HeroPanel(
+                  padding: const EdgeInsets.all(18),
+                  child: Row(children: <Widget>[
+                    Icon(Icons.auto_stories_outlined, color: context.mishkat.palette.onPrimary, size: 30),
+                    const SizedBox(width: 14),
+                    Expanded(child: Text(kPoetryNote, key: const Key('poetry-note'), style: TextStyle(color: context.mishkat.palette.onPrimary, fontSize: 12.5, height: 1.7))),
+                  ]),
+                ),
+              ),
+              const SizedBox(height: 14),
+              for (var i = 0; i < poems.length; i++)
+                FadeSlideIn(
+                  index: i + 1,
+                  child: Padding(
+                    padding: const EdgeInsets.only(bottom: 10),
+                    child: PressCard(
+                      key: Key('poem-${poems[i].id}'),
+                      onTap: () => Navigator.of(context).push<void>(PageRouteBuilder<void>(
+                        transitionDuration: const Duration(milliseconds: 320),
+                        pageBuilder: (_, __, ___) => Directionality(
+                            textDirection: TextDirection.rtl,
+                            child: _PoemView(poem: poems[i], config: widget.config, fav: _fav.contains(poems[i].id), onFav: () => _toggleFav(poems[i].id), share: widget.share)),
+                        transitionsBuilder: (_, anim, __, child) => FadeTransition(
+                            opacity: CurvedAnimation(parent: anim, curve: Curves.easeOut),
+                            child: SlideTransition(position: Tween<Offset>(begin: const Offset(0, 0.04), end: Offset.zero).animate(CurvedAnimation(parent: anim, curve: Curves.easeOutCubic)), child: child)),
+                      )),
+                      child: Padding(
+                        padding: const EdgeInsets.all(14),
+                        child: Row(children: <Widget>[
+                          const IconBadge(Icons.format_quote_rounded),
+                          const SizedBox(width: 14),
+                          Expanded(
+                            child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: <Widget>[
+                              Text(poems[i].title, style: Theme.of(context).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w700)),
+                              const SizedBox(height: 3),
+                              Text('${poems[i].poet} · ${poems[i].poetNote}', style: Theme.of(context).textTheme.bodySmall?.copyWith(color: context.mishkat.palette.textSecondary)),
+                            ]),
+                          ),
+                          const SizedBox(width: 8),
+                          StatusChip('${poems[i].verses.length} بيتاً', tone: ChipTone.neutral),
+                          if (_fav.contains(poems[i].id)) Padding(padding: const EdgeInsets.only(right: 6), child: Icon(Icons.favorite, color: context.mishkat.palette.accent, size: 20)),
+                        ]),
+                      ),
+                    ),
                   ),
                 ),
             ]),
@@ -134,21 +169,35 @@ class _PoemViewState extends State<_PoemView> {
         if (c.buttonVisible('poetry.share'))
           IconButton(key: const Key('poem-share'), icon: const Icon(Icons.share), onPressed: () => widget.share(p.plain)),
       ]),
-      body: ListView(padding: const EdgeInsets.all(16), children: <Widget>[
-        if (_msg != null) Text(_msg!, key: const Key('poem-msg')),
-        for (final v in p.verses)
-          Padding(
-            padding: const EdgeInsets.symmetric(vertical: 8),
-            child: Row(children: <Widget>[
-              Expanded(child: Text(v[0], textAlign: TextAlign.center, style: const TextStyle(fontSize: 18, height: 1.8))),
-              const SizedBox(width: 12),
-              Expanded(child: Text(v[1], textAlign: TextAlign.center, style: const TextStyle(fontSize: 18, height: 1.8))),
-            ]),
-          ),
-        const Divider(),
-        Text('المصدر: ${p.source}', key: const Key('poem-source'), style: const TextStyle(fontSize: 12)),
-        Text(p.license, style: const TextStyle(fontSize: 12)),
-        const Text(kPoetryNote, style: TextStyle(fontSize: 12)),
+      body: ListView(padding: const EdgeInsets.fromLTRB(16, 8, 16, 28), children: <Widget>[
+        if (_msg != null) Padding(padding: const EdgeInsets.only(bottom: 8), child: StatusChip(_msg!, key: const Key('poem-msg'), icon: Icons.check_circle_outline, tone: ChipTone.good)),
+        SectionCard(
+          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+          child: Column(children: <Widget>[
+            for (var i = 0; i < p.verses.length; i++) ...<Widget>[
+              if (i > 0) Divider(height: 1, color: context.mishkat.palette.outline.withValues(alpha: 0.6)),
+              Padding(
+                padding: const EdgeInsets.symmetric(vertical: 12),
+                child: Row(children: <Widget>[
+                  Expanded(child: Text(p.verses[i][0], textAlign: TextAlign.center, style: const TextStyle(fontSize: 19, height: 1.9))),
+                  Container(width: 1, height: 30, margin: const EdgeInsets.symmetric(horizontal: 8), color: context.mishkat.palette.outline),
+                  Expanded(child: Text(p.verses[i][1], textAlign: TextAlign.center, style: const TextStyle(fontSize: 19, height: 1.9))),
+                ]),
+              ),
+            ],
+          ]),
+        ),
+        const SizedBox(height: 12),
+        SectionCard(
+          title: 'المصدر والترخيص',
+          icon: Icons.source_outlined,
+          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: <Widget>[
+            Text('المصدر: ${p.source}', key: const Key('poem-source'), style: const TextStyle(fontSize: 12.5, height: 1.7)),
+            Text(p.license, style: const TextStyle(fontSize: 12.5, height: 1.7)),
+            const SizedBox(height: 6),
+            const Text(kPoetryNote, style: TextStyle(fontSize: 12, height: 1.7)),
+          ]),
+        ),
       ]),
     );
   }
