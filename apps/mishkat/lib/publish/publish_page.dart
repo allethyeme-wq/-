@@ -221,13 +221,19 @@ class _PublishPageState extends State<PublishPage> {
                 duration: const Duration(milliseconds: 260),
                 curve: Curves.easeOutCubic,
                 child: Center(
-                  child: RepaintBoundary(
-                    key: _boundary,
-                    child: VerseCard(
-                        text: rangeText(data, _sura, _from, _to),
-                        reference: rangeReference(data, _sura, _from, _to),
-                        style: _style,
-                        fontSize: _size),
+                  child: ConstrainedBox(
+                    constraints: const BoxConstraints(maxHeight: 340),
+                    child: FittedBox(
+                      fit: BoxFit.scaleDown,
+                      child: RepaintBoundary(
+                        key: _boundary,
+                        child: VerseCard(
+                            text: rangeText(data, _sura, _from, _to),
+                            reference: rangeReference(data, _sura, _from, _to),
+                            style: _style,
+                            fontSize: _size),
+                      ),
+                    ),
                   ),
                 ),
               ),
