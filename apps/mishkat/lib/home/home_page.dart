@@ -111,7 +111,7 @@ class _HomePageState extends State<HomePage> {
       case 'mediaLibrary':
         page = SoundsPage(config: cfg);
       case 'adhkar':
-        page = AdhkarPage(prefs: widget.prefs, includeAuto: cfg.featureEnabled('adhkarShowAutoMatched'));
+        page = AdhkarPage(prefs: widget.prefs, includeAuto: cfg.featureEnabled('adhkarShowAutoMatched'), config: cfg);
       case 'namesOfAllah':
         page = NamesPage(prefs: widget.prefs);
     }

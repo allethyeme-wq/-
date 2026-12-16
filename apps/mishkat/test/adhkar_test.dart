@@ -2,6 +2,7 @@ import 'dart:convert';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:mishkat_shared/mishkat_shared.dart';
 import 'package:mishkat_app/adhkar/adhkar_page.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'dart:io';
@@ -14,6 +15,7 @@ const _fixture = '''
 ''';
 
 void main() {
+  adminControlTests();
   test('verified items always parse; auto-matched only on request; pending never', () {
     final c = parseAdhkar(_fixture);
     expect(c.single.items.map((e) => e.id), <String>['a']);
@@ -81,5 +83,35 @@ void main() {
     await t.tap(find.byKey(const ValueKey('reset-a')));
     await t.pump();
     expect(find.text('0 / 3'), findsOneWidget);
+  });
+}
+
+void adminControlTests() {
+  testWidgets('admin config controls the favourite/share buttons and the reviewer badge shows', (t) async {
+    SharedPreferences.setMockInitialValues(<String, Object>{});
+    final prefs = await SharedPreferences.getInstance();
+    final shared = <String>[];
+    final json = '{"chapters":[{"id":"c","title":"باب","items":[{"id":"x1","text":"نص","count":1,"source":"مصدر","status":"verified","reviewedBy":"أ. فلان"}]}]}';
+    Future<void> boot(RemoteConfig cfg) async {
+      await t.pumpWidget(const SizedBox());
+      await t.pumpWidget(MaterialApp(
+          home: Directionality(
+              textDirection: TextDirection.rtl,
+              child: AdhkarPage(prefs: prefs, loader: () async => parseAdhkar(json), config: cfg, shareText: (s) async => shared.add(s)))));
+      await t.pumpAndSettle();
+      await t.tap(find.byKey(const ValueKey('chapter-c')));
+      await t.pumpAndSettle();
+    }
+
+    await boot(RemoteConfig.defaults());
+    expect(find.byKey(const ValueKey('reviewed-x1')), findsOneWidget);
+    expect(find.byKey(const ValueKey('favd-x1')), findsOneWidget);
+    await t.tap(find.byKey(const ValueKey('share-x1')));
+    expect(shared.single, contains('نص'));
+    expect(shared.single, contains('المصدر: مصدر'));
+    await boot(RemoteConfig.defaults().withButton('adhkar.favorite', false).withButton('adhkar.share', false));
+    expect(find.byKey(const ValueKey('favd-x1')), findsNothing);
+    expect(find.byKey(const ValueKey('share-x1')), findsNothing);
+    expect(find.byKey(const ValueKey('copy-x1')), findsOneWidget);
   });
 }

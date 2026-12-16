@@ -18,3 +18,13 @@
 
 ## اختبار بعد الربط (على جهازين حقيقيين)
 Android: تثبيت، قبول الإذن، ظهور الجهاز في لوحة الإدارة (العدّاد)، إرسال مسودة، وصول الإشعار والتطبيق مغلقاً. iPhone: الشيء نفسه بعد توقيع التطبيق. وتحقق من حذف الرمز عند إلغاء التثبيت (تنظيف الرموز غير الصالحة عند أول إرسال).
+
+---
+## نقاط الربط الجاهزة الآن (دفعة 16-12)
+الربط لم يعد يتطلب تعديل كود، فقط توفير الأسرار:
+- **Android (التطبيق):** أضف سراً في GitHub باسم `GOOGLE_SERVICES_JSON_B64` = محتوى `google-services.json` بترميز base64 (`base64 -w0 google-services.json`). عند وجوده يشغّل `build-android.yml` السكربت `tools/push/enable_firebase.py` الذي يضيف `firebase_core/firebase_messaging` ويستبدل `lib/push/push_source.dart` بنسخة Firebase (`tools/push/push_source_firebase.dart.tpl`) ويفعّل إضافة google-services في Gradle. بدون السر لا يتغير شيء.
+- **الحالة:** هذا المسار **غير مجرَّب** مع مشروع Firebase حقيقي؛ قد تحتاج أول مرة تعديل نسخة إضافة google-services أو بنية Gradle حسب إصدار Flutter. سجل الخطوة يوضح السبب.
+- **iOS:** يحتاج `GoogleService-Info.plist` وتوقيعاً بشهادة Apple وتفعيل Push Notifications؛ لا يمكن إكماله والـIPA غير موقعة. بعد توفرها نضيف خطوة مماثلة.
+- **الخادم:** `FCM_SERVICE_ACCOUNT_FILE` خارج المستودع (انظر أعلاه).
+- **ما أحتاجه منك فقط عند الوصول لهذه المرحلة:** ملف `google-services.json` (كسر base64)، ومعرّف الحزمة النهائي، وحساب الخدمة للخادم، ومفتاح APNs `.p8` يُرفع في Firebase Console بنفسك.
+- **لا تعدّ الإشعارات مكتملة** قبل التجربة على جهازين حقيقيين (انظر قسم الاختبار).

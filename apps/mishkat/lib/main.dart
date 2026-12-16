@@ -4,6 +4,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import 'app.dart';
 import 'push/push_registrar.dart';
+import 'push/push_source.dart';
 import 'remote/app_info.dart';
 import 'remote/remote_controller.dart';
 import 'settings/app_preferences.dart';
@@ -15,7 +16,7 @@ Future<void> main() async {
     preferences: AppPreferences(prefs),
     // Token source stays "none" until a Firebase project is attached (docs/NOTIFICATIONS_SETUP.md).
     pushFactory: (enabled) => PushRegistrar(
-      source: NoPushTokenSource(),
+      source: createPushSource(),
       register: ({required token, required platform, required appVersion}) =>
           PublicApi(baseUrl: kApiBaseUrl).registerDevice(token: token, platform: platform, appVersion: appVersion),
       prefs: prefs,

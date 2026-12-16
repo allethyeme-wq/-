@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:mishkat_shared/mishkat_shared.dart';
+import 'package:share_plus/share_plus.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 /// One dhikr. Only items marked `verified` (text, tashkeel, source and takhrij
@@ -17,7 +18,10 @@ class Dhikr {
     this.grade = '',
     this.verified = false,
     this.autoMatched = false,
+    this.reviewedBy = '',
   });
+  /// Name of the human reviewer, when the item was approved through tools/adhkar/apply_review.py.
+  final String reviewedBy;
   final String id;
   final String text;
   final int count;
@@ -60,6 +64,7 @@ List<AdhkarChapter> parseAdhkar(String json, {bool includeAuto = false}) {
         grade: '${x['grade'] ?? ''}',
         verified: verified,
         autoMatched: auto,
+        reviewedBy: verified ? '${x['reviewedBy'] ?? ''}' : '',
       ));
     }
     if (items.isNotEmpty) chapters.add(AdhkarChapter('${m['id']}', '${m['title']}', items));
@@ -99,7 +104,10 @@ class AdhkarStore {
 }
 
 class AdhkarPage extends StatefulWidget {
-  const AdhkarPage({super.key, required this.prefs, this.loader, this.now, this.includeAuto = false});
+  const AdhkarPage({super.key, required this.prefs, this.loader, this.now, this.includeAuto = false, this.config, this.shareText = _defaultShare});
+  final RemoteConfig? config;
+  final Future<void> Function(String text) shareText;
+  static Future<void> _defaultShare(String t) async => Share.share(t);
   final SharedPreferences prefs;
   final bool includeAuto;
   final Future<List<AdhkarChapter>> Function()? loader;
@@ -159,7 +167,7 @@ class _AdhkarPageState extends State<AdhkarPage> {
                     child: InkWell(
                       borderRadius: BorderRadius.circular(22),
                       onTap: () => Navigator.of(context).push<void>(MaterialPageRoute<void>(
-                        builder: (_) => Directionality(textDirection: TextDirection.rtl, child: _ChapterPage(c, _store)),
+                        builder: (_) => Directionality(textDirection: TextDirection.rtl, child: _ChapterPage(c, _store, widget.config, widget.shareText)),
                       )),
                       child: Padding(
                         padding: const EdgeInsets.all(16),
@@ -190,7 +198,9 @@ class _AdhkarPageState extends State<AdhkarPage> {
 }
 
 class _ChapterPage extends StatefulWidget {
-  const _ChapterPage(this.chapter, this.store);
+  const _ChapterPage(this.chapter, this.store, this.config, this.shareText);
+  final RemoteConfig? config;
+  final Future<void> Function(String text) shareText;
   final AdhkarChapter chapter;
   final AdhkarStore store;
   @override
@@ -232,6 +242,13 @@ class _ChapterPageState extends State<_ChapterPage> {
             child: Text('مطابقة آلية للمصدر — تشكيله قيد التدقيق البشري',
                 key: ValueKey('auto-${d.id}'), style: tt.labelSmall?.copyWith(color: p.textPrimary)),
           ),
+        if (d.reviewedBy.isNotEmpty)
+          Container(
+            margin: const EdgeInsets.only(bottom: 10),
+            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+            decoration: BoxDecoration(color: p.primary.withValues(alpha: 0.14), borderRadius: BorderRadius.circular(12)),
+            child: Text('مراجعة بشرية: ${d.reviewedBy}', key: ValueKey('reviewed-${d.id}'), style: tt.labelSmall?.copyWith(color: p.textPrimary)),
+          ),
         Text(d.text, style: tt.titleLarge?.copyWith(fontSize: 22, height: 2.0, fontWeight: FontWeight.w500)),
         const SizedBox(height: 10),
         Text('المصدر: ${d.source}', style: tt.bodySmall?.copyWith(color: p.textSecondary)),
@@ -268,6 +285,14 @@ class _ChapterPageState extends State<_ChapterPage> {
               setState(() {});
             },
           ),
+          if (widget.config?.buttonVisible('adhkar.share') ?? true)
+            IconButton(
+              key: ValueKey('share-${d.id}'),
+              tooltip: 'مشاركة',
+              icon: const Icon(Icons.ios_share),
+              onPressed: () => widget.shareText('${d.text}\n\nالمصدر: ${d.source}'),
+            ),
+          if (widget.config?.buttonVisible('adhkar.favorite') ?? true)
           IconButton(
             key: ValueKey('favd-${d.id}'),
             icon: Icon(fav.contains(d.id) ? Icons.favorite : Icons.favorite_border),

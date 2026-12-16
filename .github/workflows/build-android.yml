@@ -39,6 +39,11 @@ jobs:
       - run: flutter --version
       - name: Generate platform folders and apply app identity
         run: tools/bootstrap_platforms.sh apps/${{ inputs.app }}
+      - name: Enable Firebase push (only if the secret exists)
+        if: ${{ inputs.app == 'mishkat' }}
+        env:
+          GOOGLE_SERVICES_JSON_B64: ${{ secrets.GOOGLE_SERVICES_JSON_B64 }}
+        run: python3 tools/push/enable_firebase.py apps/mishkat
       - name: Build release APK
         working-directory: apps/${{ inputs.app }}
         run: |
