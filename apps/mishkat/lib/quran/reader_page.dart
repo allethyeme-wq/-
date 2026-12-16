@@ -3,7 +3,6 @@ import 'package:flutter/material.dart';
 import 'package:mishkat_shared/mishkat_shared.dart';
 import '../ui/mishkat_ui.dart';
 import 'package:mishkat_quran/mishkat_quran.dart';
-import 'package:mishkat_shared/mishkat_shared.dart';
 
 import 'audio/audio_downloads.dart';
 import 'audio/recitation_controller.dart';
