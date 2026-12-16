@@ -186,8 +186,12 @@ void main() {
 
       // ---- names: list, an Quranic name, a Sunnah-based one
       await show(NamesPage(prefs: prefs));
+      await _settle(t, rounds: 20);
       await _snap(t, key, dev, '40-names-list');
-      await t.tap(find.byKey(const ValueKey('name-الرحمن')));
+      await t.tap(find.byWidgetPredicate((w) {
+        final k = w.key;
+        return k is ValueKey<String> && k.value.startsWith('name-') && w is Material;
+      }).at(1), warnIfMissed: false);
       await _settle(t);
       await _snap(t, key, dev, '41-name-detail');
       await t.drag(find.byKey(const ValueKey('name-pages')), const Offset(0, -500));

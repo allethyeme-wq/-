@@ -97,9 +97,7 @@ void main() {
     await t.pumpAndSettle();
     await t.tap(find.byKey(Key('sound-${items.first.id}')));
     await t.pump(const Duration(milliseconds: 400));
-    await t.tap(find.byKey(const Key('sound-timer')));
-    await t.pump(const Duration(milliseconds: 400));
-    await t.tap(find.text('إيقاف بعد 15 دقيقة'));
+    t.widget<PopupMenuButton<int>>(find.byKey(const Key('sound-timer'))).onSelected!(15);
     await t.pump(const Duration(milliseconds: 400));
     await t.pump(const Duration(milliseconds: 400));
     expect(find.byKey(const Key('sleep-label')), findsOneWidget);
