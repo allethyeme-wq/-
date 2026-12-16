@@ -100,6 +100,16 @@ jobs:
         run: |
           flutter pub get
           flutter test integration/server_e2e_test.dart --dart-define=E2E_API=http://127.0.0.1:3912
+      - name: Admin app state layer against the real server
+        working-directory: apps/admin
+        run: |
+          flutter pub get
+          flutter test integration/admin_controller_e2e_test.dart --dart-define=E2E_API=http://127.0.0.1:3912
+      - name: Dashboard change -> real user app UI (real server)
+        working-directory: apps/mishkat
+        run: |
+          flutter pub get
+          flutter test integration/admin_to_app_e2e_test.dart --dart-define=E2E_API=http://127.0.0.1:3912
       - name: Reciter disable/restore against the real server (post-deploy script, CI-only credentials)
         env:
           API_BASE: http://127.0.0.1:3912
