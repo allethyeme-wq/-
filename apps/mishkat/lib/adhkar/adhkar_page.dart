@@ -120,6 +120,7 @@ class AdhkarPage extends StatefulWidget {
 class _AdhkarPageState extends State<AdhkarPage> {
   late final Future<List<AdhkarChapter>> _f = (widget.loader ?? () => loadAdhkar(includeAuto: widget.includeAuto))();
   late final AdhkarStore _store = AdhkarStore(widget.prefs, now: widget.now);
+  String _query = '';
 
   @override
   Widget build(BuildContext context) => Scaffold(
@@ -156,8 +157,27 @@ class _AdhkarPageState extends State<AdhkarPage> {
             }
             final pal = context.mishkat.palette;
             final tt = Theme.of(context).textTheme;
+            final shown = _query.trim().isEmpty ? chapters : chapters.where((c) => c.title.contains(_query.trim())).toList();
             return ListView(padding: const EdgeInsets.all(16), children: <Widget>[
-              for (final c in chapters)
+              if (chapters.length > 6)
+                Padding(
+                  padding: const EdgeInsets.only(bottom: 12),
+                  child: TextField(
+                    key: const ValueKey('adhkar-search'),
+                    onChanged: (v) => setState(() => _query = v),
+                    decoration: InputDecoration(
+                      hintText: 'ابحث في أبواب الأذكار',
+                      prefixIcon: const Icon(Icons.search),
+                      filled: true,
+                      fillColor: pal.surface,
+                      border: OutlineInputBorder(borderRadius: BorderRadius.circular(18), borderSide: BorderSide(color: pal.outline)),
+                      enabledBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(18), borderSide: BorderSide(color: pal.outline)),
+                    ),
+                  ),
+                ),
+              if (shown.isEmpty)
+                Padding(padding: const EdgeInsets.all(24), child: Center(child: Text('لا توجد أبواب مطابقة', key: const ValueKey('adhkar-no-match'), style: tt.bodyMedium))),
+              for (final c in shown)
                 Padding(
                   padding: const EdgeInsets.only(bottom: 10),
                   child: Material(
@@ -182,7 +202,10 @@ class _AdhkarPageState extends State<AdhkarPage> {
                           Expanded(
                             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: <Widget>[
                               Text(c.title, style: tt.titleMedium?.copyWith(fontWeight: FontWeight.w700)),
-                              Text('${c.items.length} ذكر', style: tt.bodySmall?.copyWith(color: pal.textSecondary)),
+                              Text(
+                                  '${c.items.length} ${c.items.length == 1 ? 'ذكر' : 'أذكار'}'
+                                  '${c.items.any((i) => i.autoMatched) ? ' · قيد التدقيق' : ''}',
+                                  style: tt.bodySmall?.copyWith(color: pal.textSecondary)),
                             ]),
                           ),
                           Icon(Icons.chevron_left, color: pal.textSecondary),

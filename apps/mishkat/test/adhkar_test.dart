@@ -16,6 +16,7 @@ const _fixture = '''
 
 void main() {
   adminControlTests();
+  searchTests();
   test('verified items always parse; auto-matched only on request; pending never', () {
     final c = parseAdhkar(_fixture);
     expect(c.single.items.map((e) => e.id), <String>['a']);
@@ -113,5 +114,27 @@ void adminControlTests() {
     expect(find.byKey(const ValueKey('favd-x1')), findsNothing);
     expect(find.byKey(const ValueKey('share-x1')), findsNothing);
     expect(find.byKey(const ValueKey('copy-x1')), findsOneWidget);
+  });
+}
+
+void searchTests() {
+  testWidgets('many chapters: search filters by title', (t) async {
+    SharedPreferences.setMockInitialValues(<String, Object>{});
+    final prefs = await SharedPreferences.getInstance();
+    final chapters = <AdhkarChapter>[
+      for (var i = 0; i < 8; i++)
+        AdhkarChapter('c$i', i == 3 ? 'دعاء السفر' : 'باب $i', const <Dhikr>[Dhikr(id: 'x', text: 't', count: 1, source: 's', verified: true)]),
+    ];
+    await t.pumpWidget(MaterialApp(
+        home: Directionality(textDirection: TextDirection.rtl, child: AdhkarPage(prefs: prefs, loader: () async => chapters))));
+    await t.pumpAndSettle();
+    expect(find.byKey(const ValueKey('adhkar-search')), findsOneWidget);
+    await t.enterText(find.byKey(const ValueKey('adhkar-search')), 'السفر');
+    await t.pumpAndSettle();
+    expect(find.byKey(const ValueKey('chapter-c3')), findsOneWidget);
+    expect(find.byKey(const ValueKey('chapter-c1')), findsNothing);
+    await t.enterText(find.byKey(const ValueKey('adhkar-search')), 'zzz');
+    await t.pumpAndSettle();
+    expect(find.byKey(const ValueKey('adhkar-no-match')), findsOneWidget);
   });
 }
