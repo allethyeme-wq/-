@@ -98,7 +98,11 @@ void main() {
     expect(find.byKey(const ValueKey('home-next-prayer')), findsNothing);
     expect(find.byKey(const ValueKey('section-adhkar')), findsOneWidget);
     await t.tap(find.byKey(const ValueKey('section-adhkar')));
-    await t.pumpAndSettle();
+    // The shipped adhkar.json is large now: let the real asset read finish (a spinner never "settles").
+    for (var i = 0; i < 20 && find.byKey(const ValueKey('chapter-morning-evening')).evaluate().isEmpty; i++) {
+      await t.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 100)));
+      await t.pump(const Duration(milliseconds: 50));
+    }
     expect(find.byKey(const ValueKey('chapter-morning-evening')), findsOneWidget);
   });
 
