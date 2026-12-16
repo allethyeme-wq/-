@@ -48,7 +48,7 @@ void main() {
   });
 
   testWidgets('source box expands smoothly (height grows over frames) and collapses', (t) async {
-    const d = Dhikr(id: 'm1', text: 'نص', source: 'Source text', takhrij: 'x', grade: 'صحيح');
+    const d = Dhikr(id: 'm1', text: 'نص', count: 1, source: 'Source text', takhrij: 'x', grade: 'صحيح');
     await t.pumpWidget(MaterialApp(home: Scaffold(body: SingleChildScrollView(child: SourceBox(key: ValueKey('src-m1'), d: d)))));
     double h() => t.getSize(find.byKey(const ValueKey('src-m1'))).height;
     final closed = h();
