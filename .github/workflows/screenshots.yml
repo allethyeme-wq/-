@@ -27,7 +27,7 @@ jobs:
         working-directory: apps/mishkat
         run: |
           flutter pub get
-          flutter test test/screenshots/screens_test.dart --dart-define=SHOT_TAG=${{ inputs.tag }} --dart-define=SHOT_ONLY=${{ inputs.only }} --dart-define=SHOT_THEMES=${{ inputs.themes }}
+          flutter test test/screenshots --dart-define=SHOT_TAG=${{ inputs.tag }} --dart-define=SHOT_ONLY=${{ inputs.only }} --dart-define=SHOT_THEMES=${{ inputs.themes }}
       - uses: actions/upload-artifact@v4
         with:
           name: screenshots-${{ inputs.tag }}
