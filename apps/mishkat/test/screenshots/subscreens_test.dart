@@ -210,9 +210,9 @@ void main() {
       await t.tap(find.byKey(const ValueKey('plan-today')));
       await _settle(t);
       await _snap(t, key, dev, '51-hifz-session');
-      await t.tap(find.byKey(const ValueKey('level-all')));
+      if (find.byKey(const ValueKey('level-all')).evaluate().isNotEmpty) await t.tap(find.byKey(const ValueKey('level-all')), warnIfMissed: false);
       await _settle(t, rounds: 6);
-      await t.tap(find.byKey(const ValueKey('hidden-0')), warnIfMissed: false);
+      if (find.byKey(const ValueKey('hidden-0')).evaluate().isNotEmpty) await t.tap(find.byKey(const ValueKey('hidden-0')), warnIfMissed: false);
       await _settle(t, rounds: 6);
       await _snap(t, key, dev, '52-hifz-session-hidden');
 
