@@ -59,7 +59,7 @@ List<AdhkarChapter> parseAdhkar(String json, {bool includeAuto = false}) {
       items.add(Dhikr(
         id: '${x['id']}',
         text: '${x['text']}',
-        count: (x['count'] as num?)?.toInt() ?? 1,
+        count: ((x['count'] as num?)?.toInt() ?? 1) < 1 ? 1 : ((x['count'] as num?)?.toInt() ?? 1),
         source: '${x['source'] ?? ''}',
         takhrij: '${x['takhrij'] ?? ''}',
         grade: '${x['grade'] ?? ''}',
