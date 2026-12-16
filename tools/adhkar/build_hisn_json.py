@@ -19,6 +19,8 @@ skel_words, grams, tr, BASMALA, TAAWWUDH = ns['skel_words'], ns['grams'], ns['tr
 quran = ns['load_quran'](qtxt)
 H, idx = ns['load_hadith'](eds)
 quran_range = ns['make_quran_range'](quran)
+find = ns['make_quran_find'](qtxt)
+QB = ns['qwords']('بِسْمِ ٱللَّهِ ٱلرَّحْمَٰنِ ٱلرَّحِيمِ')
 
 def strip_prefix(w, pre):
     return w[len(pre):] if w[:len(pre)] == pre else w
@@ -36,10 +38,11 @@ def quran_only(content):
     if ow: return None
     out = []
     for sp in spans:
-        w = skel_words(sp)
-        rng = quran_range(w)
-        if not rng: return None
-        out.append([quran[k] for k in rng])
+        w = ns['qwords'](sp)
+        if w[:len(QB)] == QB: w = w[len(QB):]
+        r = find(w)
+        if not r: return None
+        out.append(r)
     return out, lead
 
 d = json.loads(outp.read_text(encoding='utf-8'))
@@ -57,9 +60,10 @@ for cat in hisn['categories']:
         q = quran_only(c)
         if q:
             groups, lead = q
-            base.update(text=' '.join('﴿' + ' '.join(r[2] for r in g) + '﴾' for g in groups), status='verified', grade='قرآن',
-                        takhrij='؛ '.join(f'القرآن الكريم {g[0][0]}:{g[0][1]}-{g[-1][1]} (نص Tanzil كما هو)' for g in groups),
-                        quranRef=';'.join(f'{g[0][0]}:{g[0][1]}-{g[-1][1]}' for g in groups),
+            def refs(g): return f"{g['sura']}:{g['a1']}" + (f"-{g['a2']}" if g['a2'] != g['a1'] else '') + (' (جزء من الآية)' if g['partial'] else '')
+            base.update(text=' '.join('﴿' + g['text'] + '﴾' for g in groups), status='verified', grade='قرآن',
+                        takhrij='؛ '.join(f'القرآن الكريم {refs(g)} (نص Tanzil كما هو)' for g in groups),
+                        quranRef=';'.join(refs(g) for g in groups),
                         **({'preface': 'يُستعاذ بالله من الشيطان الرجيم قبل القراءة'} if lead else {}))
             cnt['verified'] += 1; items.append(base); continue
         w = skel_words(c); gs = grams(w); cover = collections.Counter()
