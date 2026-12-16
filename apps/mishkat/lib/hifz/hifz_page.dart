@@ -513,7 +513,7 @@ class _SessionState extends State<_Session> {
                                 ),
                               )
                             else
-                              Text(words[w], key: ValueKey('word-$w'), style: TextStyle(fontFamily: 'KFGQPCHafs', fontSize: 31, height: 1.7, color: p.textPrimary)),
+                              Text(words[w], key: ValueKey('word-$w'), style: TextStyle(fontFamily: 'KFGQPCHafs', package: 'mishkat_quran', fontSize: 31, height: 1.7, color: p.textPrimary)),
                         ],
                       ),
                     ),
@@ -637,7 +637,7 @@ class _QuizPageState extends State<_QuizPage> {
         Container(
           padding: const EdgeInsets.all(20),
           decoration: BoxDecoration(color: p.surface, borderRadius: BorderRadius.circular(24), border: Border.all(color: p.outline)),
-          child: Text('${q.shown.join(' ')} …', key: const ValueKey('quiz-prompt'), style: const TextStyle(fontFamily: 'KFGQPCHafs', fontSize: 30, height: 1.6)),
+          child: Text('${q.shown.join(' ')} …', key: const ValueKey('quiz-prompt'), style: const TextStyle(fontFamily: 'KFGQPCHafs', package: 'mishkat_quran', fontSize: 30, height: 1.6)),
         ),
         const SizedBox(height: 16),
         Text('ما الكلمة التالية؟', style: tt.titleMedium),
@@ -659,7 +659,7 @@ class _QuizPageState extends State<_QuizPage> {
                         _picked = o;
                         if (o == q.correctIndex) _correct++;
                       }),
-              child: Text(q.options[o], style: const TextStyle(fontFamily: 'KFGQPCHafs', fontSize: 26)),
+              child: Text(q.options[o], style: const TextStyle(fontFamily: 'KFGQPCHafs', package: 'mishkat_quran', fontSize: 26)),
             ),
           ),
         if (_picked != null)
