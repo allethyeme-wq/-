@@ -1,0 +1,23 @@
+name: Build mushaf from QUL layout
+on: workflow_dispatch
+permissions:
+  contents: write
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          F=tools/mushaf/input/qul-layout.json
+          [ -f "$F" ] || { echo "ضع qul-layout.json أولاً (انظر tools/mushaf/input/README.md)"; exit 1; }
+          python3 tools/mushaf/build_page_lines.py "$F" packages/quran/assets/data/quran-uthmani.txt packages/quran/assets/data/quran-data.xml /tmp/new.json /tmp/qul_report.txt
+          python3 - <<'PY'
+          import json,shutil
+          n=len(json.load(open('/tmp/new.json'))['pages']); o=len(json.load(open('apps/mishkat/assets/data/page-lines.json'))['pages'])
+          print('new',n,'old',o)
+          if n>o: shutil.copy('/tmp/new.json','apps/mishkat/assets/data/page-lines.json')
+          PY
+          cp /tmp/qul_report.txt docs/mushaf_layout/qul_report.txt
+          git config user.name "github-actions[bot]"; git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A docs apps; git commit -qm "Mushaf layout from QUL" || true
+          git pull -q --rebase; git push -q
