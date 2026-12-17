@@ -5,7 +5,8 @@ Input : layout json (QUL / KFGQPC V4 1441H layout, CC BY 4.0; rows page_number,l
         first_word_id,last_word_id,surah_number), Tanzil quran-uthmani.txt, quran-data.xml (page starts).
 Output: per page, per line: type, centered and, for ayah lines, segments [sura, aya, tokFrom, tokTo(excl), endMarker]
         referring to whitespace tokens of the Tanzil ayah text. Only numbers are stored; text stays Tanzil's.
-Word ids of the layout = every word of an ayah, then one id for the ayah-end marker. Tanzil tokens that are only
+Word ids of the layout = every word of an ayah, then one id for the ayah-end marker. The first ayah of each sura (except Fatiha) carries the 4 bismillah tokens in the Tanzil file; the layout shows
+them as a separate basmallah line, so token ranges start after them. Tanzil tokens that are only
 waqf/sign marks (no letters) are merged into the preceding word, which is how the printed mushaf counts them.
 Everything is cross-checked; the script exits non-zero if any check fails.
 """
@@ -24,9 +25,15 @@ def main(layout_path, tanzil_path, xml_path, out_path, report_path):
     # units: id -> (sura, aya, tokFrom, tokTo, isMarker)
     units = {}
     uid = 0
+    bas = ayat[0][2][:4]  # 1:1 bismillah tokens
+    skip_of = {}
     for s, a, toks in ayat:
+        skip = 4 if (a == 1 and s != 1 and toks[:4] == bas) else 0
+        skip_of[(s, a)] = skip
         starts = []
         for i, t in enumerate(toks):
+            if i < skip:
+                continue
             if LETTER.search(t) or not starts:
                 starts.append(i)
         for k, st in enumerate(starts):
@@ -92,7 +99,7 @@ def main(layout_path, tanzil_path, xml_path, out_path, report_path):
                         markers[(s, a)] += 1
     for s, a, toks in ayat:
         sp = seen[(s, a)]
-        pos = 0
+        pos = skip_of[(s, a)]
         for tf, te in sp:
             if tf != pos:
                 errors.append(f'{s}:{a} token gap/overlap at {tf} (expected {pos})')
