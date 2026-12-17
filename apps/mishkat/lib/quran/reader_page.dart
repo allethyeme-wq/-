@@ -173,7 +173,7 @@ class _ReaderPageState extends State<ReaderPage> {
           Padding(
             padding: const EdgeInsets.fromLTRB(12, 0, 12, 2),
             child: Row(children: <Widget>[
-              Text('${_page}', key: const ValueKey('page-number'), style: Theme.of(context).textTheme.labelLarge?.copyWith(fontWeight: FontWeight.w700)),
+              Text('${_page}', key: const ValueKey('page-indicator'), style: Theme.of(context).textTheme.labelLarge?.copyWith(fontWeight: FontWeight.w700)),
               Expanded(
                 child: Slider(
                   key: const ValueKey('page-slider'),

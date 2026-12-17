@@ -320,7 +320,7 @@ void main() {
       await t.tap(find.byKey(const ValueKey('goto-ok')));
       await t.pumpAndSettle();
       expect(find.byKey(const ValueKey('page-604')), findsOneWidget);
-      expect(t.widget<Text>(find.byKey(const ValueKey('page-number'))).data, '604');
+      expect(t.widget<Text>(find.byKey(const ValueKey('page-indicator'))).data, '604');
       expect(store.lastPage, 604);
     });
 

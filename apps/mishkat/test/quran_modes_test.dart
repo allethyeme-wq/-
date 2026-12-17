@@ -25,6 +25,9 @@ void main() {
   });
 
   testWidgets('quiz flow: answer, feedback, finish with a score, restart', (t) async {
+    t.view.physicalSize = const Size(800, 2000);
+    t.view.devicePixelRatio = 1;
+    addTearDown(t.view.reset);
     final store = await makeStore();
     await t.pumpWidget(MaterialApp(home: Directionality(textDirection: TextDirection.rtl, child: SuraQuizPage(store: store, count: 2))));
     for (var i = 0; i < 2; i++) {
