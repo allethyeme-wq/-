@@ -112,7 +112,7 @@ def main(layout_path, tanzil_path, xml_path, out_path, report_path):
             errors.append(f'{s}:{a} marker count {markers[(s, a)]}')
     rep.append(f'pages {len(out)}; lines per page: {dict(collections.Counter(len(v) for v in out.values()))}')
     rep.append('errors: %d' % len(errors))
-    rep += errors[:40]
+    rep += errors
     open(report_path, 'w', encoding='utf-8').write('\n'.join(rep) + '\n')
     print('\n'.join(rep))
     if errors:
