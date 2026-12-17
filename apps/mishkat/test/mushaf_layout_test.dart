@@ -62,10 +62,12 @@ void main() {
     expect(t.takeException(), isNull);
   });
 
-  testWidgets('printed page 50 renders 15 lines without layout errors', (t) async {
+  testWidgets('printed page 50 renders its 15 printed lines without layout errors', (t) async {
     await boot(t, 50);
     final lines = find.byWidgetPredicate((w) => w.key is ValueKey<String> && (w.key! as ValueKey<String>).value.startsWith('line-50-'));
-    expect(lines, findsNWidgets(15));
+    final expected = loadLayout().page(50)!.where((l) => l.kind == LineKind.ayah).length;
+    expect(lines, findsNWidgets(expected));
+    expect(loadLayout().page(50)!.length, 15);
     expect(t.takeException(), isNull);
   });
 

@@ -13,6 +13,11 @@ import 'package:mishkat_app/adhkar/adhkar_page.dart';
 import 'package:mishkat_app/hifz/hifz_page.dart';
 import 'package:mishkat_app/names/names_page.dart';
 import 'package:mishkat_app/sounds/sounds_page.dart';
+import 'package:mishkat_app/quran/audio/recitation_controller.dart';
+import 'package:mishkat_app/quran/page_lines.dart';
+import 'package:mishkat_app/quran/quran_modes.dart';
+import 'package:mishkat_app/quran/reader_page.dart';
+import '../quran_test.dart' show FakeEngine, makeStore;
 import 'package:mishkat_shared/mishkat_shared.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -232,6 +237,29 @@ void main() {
       await t.tap(first.first, warnIfMissed: false);
       await t.pump(const Duration(milliseconds: 500));
       await _snap(t, key, dev, '61-sounds-playing');
+
+      // ---- Quran: printed 15-line pages, modes list, quiz, flashcards
+      final qstore = (await t.runAsync(() => makeStore()))!;
+      qstore.layout = PageLayout.parse(File('assets/data/page-lines.json').readAsStringSync());
+      final qplayer = RecitationController(engine: FakeEngine(), data: qstore.data);
+      for (final pg in <int>[1, 2, 50, 604]) {
+        await show(ReaderPage(store: qstore, player: qplayer, config: RemoteConfig.defaults(), startPage: pg));
+        await _snap(t, key, dev, '7${pg == 1 ? 0 : pg == 2 ? 1 : pg == 50 ? 2 : 3}-quran-page-$pg');
+      }
+      await show(QuranModesPage(store: qstore));
+      await _snap(t, key, dev, '74-quran-modes');
+      await t.tap(find.byKey(const ValueKey('mode-quiz')));
+      await _settle(t);
+      await _snap(t, key, dev, '75-quran-quiz');
+      await show(SuraQuizPage(store: qstore));
+      await t.tap(find.byKey(const ValueKey('opt-0')), warnIfMissed: false);
+      await _settle(t, rounds: 4);
+      await _snap(t, key, dev, '76-quran-quiz-answered');
+      await show(FlashcardsPage(store: qstore));
+      await _snap(t, key, dev, '77-quran-card-front');
+      await t.tap(find.byKey(const ValueKey('flash-card')));
+      await _settle(t, rounds: 4);
+      await _snap(t, key, dev, '78-quran-card-back');
     });
   }
 }
