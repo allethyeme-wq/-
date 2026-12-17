@@ -2,42 +2,42 @@ units built from Tanzil: 83677
 layout max word id: 83668
 pages accepted (layout matches Tanzil word counts and page boundaries): 567/604
 pages kept as flowing text: 37
-page 120: layout 156 units, Tanzil/page-boundaries 132 units
-page 121: layout 114 units, Tanzil/page-boundaries 116 units
-page 122: layout 133 units, Tanzil/page-boundaries 139 units
-page 123: layout 135 units, Tanzil/page-boundaries 151 units
-page 144: layout 123 units, Tanzil/page-boundaries 134 units
-page 145: layout 120 units, Tanzil/page-boundaries 109 units
-page 451: layout 142 units, Tanzil/page-boundaries 143 units
-page 531: layout 122 units, Tanzil/page-boundaries 112 units
-page 532: layout 148 units, Tanzil/page-boundaries 151 units
-page 533: layout 147 units, Tanzil/page-boundaries 144 units
-page 534: layout 116 units, Tanzil/page-boundaries 126 units
-page 564: layout 142 units, Tanzil/page-boundaries 138 units
-page 565: layout 174 units, Tanzil/page-boundaries 178 units
-page 567: layout 170 units, Tanzil/page-boundaries 164 units
-page 568: layout 143 units, Tanzil/page-boundaries 149 units
-page 569: layout 171 units, Tanzil/page-boundaries 163 units
-page 570: layout 134 units, Tanzil/page-boundaries 142 units
-page 575: layout 151 units, Tanzil/page-boundaries 147 units
-page 576: layout 184 units, Tanzil/page-boundaries 188 units
-page 583: layout 145 units, Tanzil/page-boundaries 138 units
-page 584: layout 158 units, Tanzil/page-boundaries 165 units
-page 585: layout 167 units, Tanzil/page-boundaries 175 units
-page 586: layout 141 units, Tanzil/page-boundaries 133 units
-page 587: layout 121 units, Tanzil/page-boundaries 130 units
-page 588: layout 165 units, Tanzil/page-boundaries 163 units
-page 589: layout 140 units, Tanzil/page-boundaries 143 units
-page 590: layout 141 units, Tanzil/page-boundaries 131 units
-page 591: layout 125 units, Tanzil/page-boundaries 150 units
-page 592: layout 143 units, Tanzil/page-boundaries 137 units
-page 593: layout 143 units, Tanzil/page-boundaries 134 units
-page 594: layout 134 units, Tanzil/page-boundaries 135 units
-page 595: layout 116 units, Tanzil/page-boundaries 128 units
-page 596: layout 116 units, Tanzil/page-boundaries 119 units
-page 597: layout 125 units, Tanzil/page-boundaries 137 units
-page 598: layout 122 units, Tanzil/page-boundaries 119 units
-page 599: layout 110 units, Tanzil/page-boundaries 106 units
-page 600: layout 117 units, Tanzil/page-boundaries 94 units
+page 120: layout 156 units vs 132 | Tanzil page 5:71 word#1 .. 5:76(end-marker) | layout page (aligned) 5:71 word#1 .. 5:77(end-marker) | same start, different length (word segmentation differs inside the page)
+page 121: layout 114 units vs 116 | Tanzil page 5:77 word#1 .. 5:82(end-marker) | layout page (aligned) 5:78 word#1 .. 5:83(end-marker) | page start differs from Tanzil page boundary
+page 122: layout 133 units vs 139 | Tanzil page 5:83 word#1 .. 5:89(end-marker) | layout page (aligned) 5:84 word#1 .. 5:90(end-marker) | page start differs from Tanzil page boundary
+page 123: layout 135 units vs 151 | Tanzil page 5:90 word#1 .. 5:95(end-marker) | layout page (aligned) 5:91 word#1 .. 5:95(end-marker) | page start differs from Tanzil page boundary
+page 144: layout 123 units vs 134 | Tanzil page 6:125 word#1 .. 6:131(end-marker) | layout page (aligned) 6:125 word#1 .. 6:130(end-marker) | same start, different length (word segmentation differs inside the page)
+page 145: layout 120 units vs 109 | Tanzil page 6:132 word#1 .. 6:137(end-marker) | layout page (aligned) 6:131 word#1 .. 6:137(end-marker) | page start differs from Tanzil page boundary
+page 451: layout 142 units vs 143 | Tanzil page 37:127 word#1 .. 37:153(end-marker) | layout page (aligned) 37:127 word#1 .. 37:153 word#4 | same start, different length (word segmentation differs inside the page)
+page 531: layout 122 units vs 112 | Tanzil page 54:50 word#1 .. 55:16(end-marker) | layout page (aligned) 54:50 word#1 .. 55:18(end-marker) | same start, different length (word segmentation differs inside the page)
+page 532: layout 148 units vs 151 | Tanzil page 55:17 word#1 .. 55:40(end-marker) | layout page (aligned) 55:19 word#1 .. 55:41(end-marker) | page start differs from Tanzil page boundary
+page 533: layout 147 units vs 144 | Tanzil page 55:41 word#1 .. 55:67(end-marker) | layout page (aligned) 55:42 word#1 .. 55:69(end-marker) | page start differs from Tanzil page boundary
+page 534: layout 116 units vs 126 | Tanzil page 55:68 word#1 .. 56:16(end-marker) | layout page (aligned) 55:70 word#1 .. 56:16(end-marker) | page start differs from Tanzil page boundary
+page 564: layout 142 units vs 138 | Tanzil page 67:27 word#1 .. 68:15(end-marker) | layout page (aligned) 67:27 word#1 .. 68:16(end-marker) | same start, different length (word segmentation differs inside the page)
+page 565: layout 174 units vs 178 | Tanzil page 68:16 word#1 .. 68:42(end-marker) | layout page (aligned) 68:17 word#1 .. 68:42(end-marker) | page start differs from Tanzil page boundary
+page 567: layout 170 units vs 164 | Tanzil page 69:9 word#1 .. 69:34(end-marker) | layout page (aligned) 69:9 word#1 .. 69:35(end-marker) | same start, different length (word segmentation differs inside the page)
+page 568: layout 143 units vs 149 | Tanzil page 69:35 word#1 .. 70:10(end-marker) | layout page (aligned) 69:36 word#1 .. 70:10(end-marker) | page start differs from Tanzil page boundary
+page 569: layout 171 units vs 163 | Tanzil page 70:11 word#1 .. 70:39(end-marker) | layout page (aligned) 70:11 word#1 .. 70:40(end-marker) | same start, different length (word segmentation differs inside the page)
+page 570: layout 134 units vs 142 | Tanzil page 70:40 word#1 .. 71:10(end-marker) | layout page (aligned) 70:41 word#1 .. 71:10(end-marker) | page start differs from Tanzil page boundary
+page 575: layout 151 units vs 147 | Tanzil page 73:20 word#1 .. 74:17(end-marker) | layout page (aligned) 73:20 word#1 .. 74:18(end-marker) | same start, different length (word segmentation differs inside the page)
+page 576: layout 184 units vs 188 | Tanzil page 74:18 word#1 .. 74:47(end-marker) | layout page (aligned) 74:19 word#1 .. 74:47(end-marker) | page start differs from Tanzil page boundary
+page 583: layout 145 units vs 138 | Tanzil page 78:31 word#1 .. 79:15(end-marker) | layout page (aligned) 78:31 word#1 .. 79:16(end-marker) | same start, different length (word segmentation differs inside the page)
+page 584: layout 158 units vs 165 | Tanzil page 79:16 word#1 .. 79:46(end-marker) | layout page (aligned) 79:17 word#1 .. 79:46(end-marker) | page start differs from Tanzil page boundary
+page 585: layout 167 units vs 175 | Tanzil page 80:1 word#1 .. 80:42(end-marker) | layout page (aligned) 80:1 word#1 .. 80:40(end-marker) | same start, different length (word segmentation differs inside the page)
+page 586: layout 141 units vs 133 | Tanzil page 81:1 word#1 .. 81:29(end-marker) | layout page (aligned) 80:41 word#1 .. 81:29(end-marker) | page start differs from Tanzil page boundary
+page 587: layout 121 units vs 130 | Tanzil page 82:1 word#1 .. 83:6(end-marker) | layout page (aligned) 82:1 word#1 .. 83:4(end-marker) | same start, different length (word segmentation differs inside the page)
+page 588: layout 165 units vs 163 | Tanzil page 83:7 word#1 .. 83:34(end-marker) | layout page (aligned) 83:5 word#1 .. 83:33(end-marker) | page start differs from Tanzil page boundary
+page 589: layout 140 units vs 143 | Tanzil page 83:35 word#1 .. 84:25(end-marker) | layout page (aligned) 83:34 word#1 .. 84:24(end-marker) | page start differs from Tanzil page boundary
+page 590: layout 141 units vs 131 | Tanzil page 85:1 word#1 .. 85:22(end-marker) | layout page (aligned) 84:25 word#1 .. 85:22(end-marker) | page start differs from Tanzil page boundary
+page 591: layout 125 units vs 150 | Tanzil page 86:1 word#1 .. 87:15(end-marker) | layout page (aligned) 86:1 word#1 .. 87:10(end-marker) | same start, different length (word segmentation differs inside the page)
+page 592: layout 143 units vs 137 | Tanzil page 87:16 word#1 .. 88:26(end-marker) | layout page (aligned) 87:11 word#1 .. 88:22(end-marker) | page start differs from Tanzil page boundary
+page 593: layout 143 units vs 134 | Tanzil page 89:1 word#1 .. 89:23(end-marker) | layout page (aligned) 88:23 word#1 .. 89:22(end-marker) | page start differs from Tanzil page boundary
+page 594: layout 134 units vs 135 | Tanzil page 89:24 word#1 .. 90:20(end-marker) | layout page (aligned) 89:23 word#1 .. 90:18(end-marker) | page start differs from Tanzil page boundary
+page 595: layout 116 units vs 128 | Tanzil page 91:1 word#1 .. 92:14(end-marker) | layout page (aligned) 90:19 word#1 .. 92:9(end-marker) | page start differs from Tanzil page boundary
+page 596: layout 116 units vs 119 | Tanzil page 92:15 word#1 .. 94:8(end-marker) | layout page (aligned) 92:10 word#1 .. 94:2(end-marker) | page start differs from Tanzil page boundary
+page 597: layout 125 units vs 137 | Tanzil page 95:1 word#1 .. 96:19(end-marker) | layout page (aligned) 94:3 word#1 .. 96:11(end-marker) | page start differs from Tanzil page boundary
+page 598: layout 122 units vs 119 | Tanzil page 97:1 word#1 .. 98:7(end-marker) | layout page (aligned) 96:12 word#1 .. 98:5 word#9 | page start differs from Tanzil page boundary
+page 599: layout 110 units vs 106 | Tanzil page 98:8 word#1 .. 100:9(end-marker) | layout page (aligned) 98:5 word#10 .. 100:3(end-marker) | page start differs from Tanzil page boundary
+page 600: layout 117 units vs 94 | Tanzil page 100:10 word#1 .. 102:8(end-marker) | layout page (aligned) 100:4 word#1 .. 102:7 word#3 | page start differs from Tanzil page boundary
 lines per accepted page: {8: 2, 15: 565}
 errors: 0
