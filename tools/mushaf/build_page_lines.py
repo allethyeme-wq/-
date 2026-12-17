@@ -54,6 +54,11 @@ def main(layout_path, tanzil_path, xml_path, out_path, report_path):
         pages[int(r['page_number'])].append(r)
     out = {}
     skipped = []
+    drift = 0  # layout id - Tanzil unit index, as measured on the last accepted page
+    def where(u):
+        u = max(1, min(total, u))
+        s_, a_, f_, e_, m_ = units[u]
+        return f'{s_}:{a_}' + ('(end-marker)' if m_ else f' word#{sum(1 for k in range(first_unit_of_ayah[(s_, a_)], u) if not units[k][4]) + 1}')
     for p in range(1, 605):
         lines = sorted(pages[p], key=lambda r: int(r['line_number']))
         ids = [(int(r['first_word_id']), int(r['last_word_id'])) for r in lines if r['first_word_id'] != '']
@@ -62,9 +67,12 @@ def main(layout_path, tanzil_path, xml_path, out_path, report_path):
         u1 = (first_unit_of_ayah[starts[p + 1]] - 1) if p < 604 else total
         ok = (hi - lo) == (u1 - u0) and units[u1][4] and units[u0 + (hi - lo)][4]
         if not ok:
-            skipped.append(f'page {p}: layout {hi - lo + 1} units, Tanzil/page-boundaries {u1 - u0 + 1} units')
+            ls, le = lo - drift, hi - drift  # layout range expressed in Tanzil unit space (using last known alignment)
+            kind = 'same start, different length (word segmentation differs inside the page)' if ls == u0 else 'page start differs from Tanzil page boundary'
+            skipped.append(f'page {p}: layout {hi - lo + 1} units vs {u1 - u0 + 1} | Tanzil page {where(u0)} .. {where(u1)} | layout page (aligned) {where(ls)} .. {where(le)} | {kind}')
             continue
         shift = u0 - lo
+        drift = lo - u0
         pl = []
         for r in lines:
             t = r['line_type']
