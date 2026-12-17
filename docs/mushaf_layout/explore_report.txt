@@ -1,44 +1,44 @@
-units built from Tanzil: 84117
+units built from Tanzil: 83677
 layout max word id: 83668
 pages 604; lines per page: {8: 2, 15: 602}
-errors: 762
-unit count 84117 != layout 83668
-page 3: layout starts at word 78, xml page start ayah (2, 6) is word 82
-page 4: layout starts at word 216, xml page start ayah (2, 17) is word 220
-page 5: layout starts at word 358, xml page start ayah (2, 25) is word 362
-page 6: layout starts at word 488, xml page start ayah (2, 30) is word 492
-page 7: layout starts at word 634, xml page start ayah (2, 38) is word 638
-page 8: layout starts at word 774, xml page start ayah (2, 49) is word 778
-page 9: layout starts at word 903, xml page start ayah (2, 58) is word 907
-page 10: layout starts at word 1032, xml page start ayah (2, 62) is word 1036
-page 11: layout starts at word 1174, xml page start ayah (2, 70) is word 1178
-page 12: layout starts at word 1322, xml page start ayah (2, 77) is word 1326
-page 13: layout starts at word 1448, xml page start ayah (2, 84) is word 1452
-page 14: layout starts at word 1568, xml page start ayah (2, 89) is word 1572
-page 15: layout starts at word 1694, xml page start ayah (2, 94) is word 1698
-page 16: layout starts at word 1825, xml page start ayah (2, 102) is word 1829
-page 17: layout starts at word 1952, xml page start ayah (2, 106) is word 1956
-page 18: layout starts at word 2098, xml page start ayah (2, 113) is word 2102
-page 19: layout starts at word 2237, xml page start ayah (2, 120) is word 2241
-page 20: layout starts at word 2390, xml page start ayah (2, 127) is word 2394
-page 21: layout starts at word 2530, xml page start ayah (2, 135) is word 2534
-page 22: layout starts at word 2671, xml page start ayah (2, 142) is word 2675
-page 23: layout starts at word 2807, xml page start ayah (2, 146) is word 2811
-page 24: layout starts at word 2936, xml page start ayah (2, 154) is word 2940
-page 25: layout starts at word 3076, xml page start ayah (2, 164) is word 3080
-page 26: layout starts at word 3218, xml page start ayah (2, 170) is word 3222
-page 27: layout starts at word 3358, xml page start ayah (2, 177) is word 3362
-page 28: layout starts at word 3489, xml page start ayah (2, 182) is word 3493
-page 29: layout starts at word 3617, xml page start ayah (2, 187) is word 3621
-page 30: layout starts at word 3743, xml page start ayah (2, 191) is word 3747
-page 31: layout starts at word 3904, xml page start ayah (2, 197) is word 3908
-page 32: layout starts at word 4023, xml page start ayah (2, 203) is word 4027
-page 33: layout starts at word 4154, xml page start ayah (2, 211) is word 4158
-page 34: layout starts at word 4300, xml page start ayah (2, 216) is word 4304
-page 35: layout starts at word 4428, xml page start ayah (2, 220) is word 4432
-page 36: layout starts at word 4555, xml page start ayah (2, 225) is word 4559
-page 37: layout starts at word 4711, xml page start ayah (2, 231) is word 4715
-page 38: layout starts at word 4856, xml page start ayah (2, 234) is word 4860
-page 39: layout starts at word 4992, xml page start ayah (2, 238) is word 4996
-page 40: layout starts at word 5116, xml page start ayah (2, 246) is word 5120
-page 41: layout starts at word 5246, xml page start ayah (2, 249) is word 5250
+errors: 162
+unit count 83677 != layout 83668
+page 121: layout starts at word 15997, xml page start ayah (5, 77) is word 15973
+page 122: layout starts at word 16111, xml page start ayah (5, 83) is word 16089
+page 123: layout starts at word 16244, xml page start ayah (5, 90) is word 16228
+page 145: layout starts at word 19382, xml page start ayah (6, 132) is word 19393
+page 452: layout starts at word 62084, xml page start ayah (37, 154) is word 62085
+page 453: layout starts at word 62234, xml page start ayah (38, 1) is word 62235
+page 454: layout starts at word 62388, xml page start ayah (38, 17) is word 62389
+page 455: layout starts at word 62543, xml page start ayah (38, 27) is word 62544
+page 456: layout starts at word 62697, xml page start ayah (38, 43) is word 62698
+page 457: layout starts at word 62849, xml page start ayah (38, 62) is word 62850
+page 458: layout starts at word 63020, xml page start ayah (38, 84) is word 63021
+page 459: layout starts at word 63148, xml page start ayah (39, 6) is word 63149
+page 460: layout starts at word 63299, xml page start ayah (39, 11) is word 63300
+page 461: layout starts at word 63460, xml page start ayah (39, 22) is word 63461
+page 462: layout starts at word 63607, xml page start ayah (39, 32) is word 63608
+page 463: layout starts at word 63739, xml page start ayah (39, 41) is word 63740
+page 464: layout starts at word 63875, xml page start ayah (39, 48) is word 63876
+page 465: layout starts at word 64021, xml page start ayah (39, 57) is word 64022
+page 466: layout starts at word 64152, xml page start ayah (39, 68) is word 64153
+page 467: layout starts at word 64284, xml page start ayah (39, 75) is word 64285
+page 468: layout starts at word 64401, xml page start ayah (40, 8) is word 64402
+page 469: layout starts at word 64534, xml page start ayah (40, 17) is word 64535
+page 470: layout starts at word 64667, xml page start ayah (40, 26) is word 64668
+page 471: layout starts at word 64817, xml page start ayah (40, 34) is word 64818
+page 472: layout starts at word 64951, xml page start ayah (40, 41) is word 64952
+page 473: layout starts at word 65085, xml page start ayah (40, 50) is word 65086
+page 474: layout starts at word 65203, xml page start ayah (40, 59) is word 65204
+page 475: layout starts at word 65329, xml page start ayah (40, 67) is word 65330
+page 476: layout starts at word 65470, xml page start ayah (40, 78) is word 65471
+page 477: layout starts at word 65606, xml page start ayah (41, 1) is word 65607
+page 478: layout starts at word 65731, xml page start ayah (41, 12) is word 65732
+page 479: layout starts at word 65874, xml page start ayah (41, 21) is word 65875
+page 480: layout starts at word 66017, xml page start ayah (41, 30) is word 66018
+page 481: layout starts at word 66148, xml page start ayah (41, 39) is word 66149
+page 482: layout starts at word 66302, xml page start ayah (41, 47) is word 66303
+page 483: layout starts at word 66454, xml page start ayah (42, 1) is word 66455
+page 484: layout starts at word 66589, xml page start ayah (42, 11) is word 66590
+page 485: layout starts at word 66728, xml page start ayah (42, 16) is word 66729
+page 486: layout starts at word 66863, xml page start ayah (42, 23) is word 66864
