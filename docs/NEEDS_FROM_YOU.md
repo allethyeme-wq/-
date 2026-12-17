@@ -7,7 +7,7 @@
 - حالياً: موثّق آلياً (نص قرآني مطابق لتنزيل) 6 فقط؛ الباقي مطابقة آلية أو معلّق.
 
 ## 2) Firebase (أندرويد)
-1. أنشئ مشروعاً في Firebase Console وأضف تطبيق Android بالاسم `com.mishkat.app` (أو المعرّف المستعمل في `android/app/build.gradle`).
+1. أنشئ مشروعاً في Firebase Console وأضف تطبيق Android بالمعرّف `app.mishkat.user` (من `apps/mishkat/platform/app_identity.json`).
 2. نزّل `google-services.json` ← حوّله base64 وضعه كـ GitHub Secret باسم `GOOGLE_SERVICES_JSON_B64` (لا ترفعه إلى المستودع).
 3. أنشئ Service Account (Firebase ← Project settings ← Service accounts) وضع ملفه في الخادم بمتغير `FCM_SERVICE_ACCOUNT_FILE` (خارج المستودع).
 4. بعد الخطوتين، أُعيد البناء وتُفعَّل خطوة `enable_firebase.py` تلقائياً؛ ثم تجربة حقيقية على جهاز (لم تُختبر بعد).
