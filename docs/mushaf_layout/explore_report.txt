@@ -1,0 +1,6 @@
+<class 'list'> 9046
+[{'page_number': 1, 'line_number': 1, 'line_type': 'surah_name', 'is_centered': 1, 'first_word_id': '', 'last_word_id': '', 'surah_number': 1}, {'page_number': 1, 'line_number': 2, 'line_type': 'ayah', 'is_centered': 1, 'first_word_id': 1, 'last_word_id': 5, 'surah_number': ''}, {'page_number': 1, 'line_number': 3, 'line_type': 'ayah', 'is_centered': 1, 'first_word_id': 6, 'last_word_id': 10, 'surah_number': ''}]
+[{'page_number': 604, 'line_number': 14, 'line_type': 'ayah', 'is_centered': 1, 'first_word_id': 83660, 'last_word_id': 83664, 'surah_number': ''}, {'page_number': 604, 'line_number': 15, 'line_type': 'ayah', 'is_centered': 1, 'first_word_id': 83665, 'last_word_id': 83668, 'surah_number': ''}]
+pages 604 lines/page dist Counter({15: 602, 8: 2})
+max word id 83668 types Counter({'ayah': 8820, 'surah_name': 114, 'basmallah': 112})
+tanzil ayat 6236 words 77881
