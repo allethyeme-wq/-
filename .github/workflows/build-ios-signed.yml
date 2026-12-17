@@ -1,0 +1,85 @@
+name: Build signed iOS IPA (optional, needs your Apple secrets)
+
+# Runs ONLY when you add these repository secrets (never commit them):
+#   IOS_CERT_P12_B64        base64 of your Apple Distribution/Development certificate (.p12)
+#   IOS_CERT_PASSWORD       the .p12 password
+#   IOS_PROVISION_PROFILE_B64  base64 of the .mobileprovision for the app id
+#   IOS_TEAM_ID             your Apple Team ID
+#   IOS_EXPORT_METHOD       development | ad-hoc | app-store   (default development)
+# Status: written but NOT yet tested (no Apple account available to the developer assistant).
+on:
+  workflow_dispatch:
+    inputs:
+      app:
+        required: true
+        default: mishkat
+        type: choice
+        options: [mishkat, admin]
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    outputs:
+      ready: ${{ steps.c.outputs.ready }}
+    steps:
+      - id: c
+        env:
+          A: ${{ secrets.IOS_CERT_P12_B64 }}
+          B: ${{ secrets.IOS_PROVISION_PROFILE_B64 }}
+          C: ${{ secrets.IOS_TEAM_ID }}
+        run: |
+          if [ -n "$A" ] && [ -n "$B" ] && [ -n "$C" ]; then echo ready=true >> $GITHUB_OUTPUT; else echo ready=false >> $GITHUB_OUTPUT; echo "Apple secrets missing - nothing to do (see docs/IOS_SIGNING_INSTALL.md)"; fi
+  ipa:
+    needs: check
+    if: needs.check.outputs.ready == 'true'
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+      - run: tools/bootstrap_platforms.sh apps/${{ inputs.app }}
+      - name: Import certificate and profile (kept only on the runner)
+        env:
+          P12: ${{ secrets.IOS_CERT_P12_B64 }}
+          PW: ${{ secrets.IOS_CERT_PASSWORD }}
+          PROF: ${{ secrets.IOS_PROVISION_PROFILE_B64 }}
+        run: |
+          KC=$RUNNER_TEMP/build.keychain
+          security create-keychain -p tmp "$KC"; security set-keychain-settings -lut 3600 "$KC"
+          security unlock-keychain -p tmp "$KC"
+          echo "$P12" | base64 --decode > $RUNNER_TEMP/c.p12
+          security import $RUNNER_TEMP/c.p12 -P "$PW" -A -t cert -f pkcs12 -k "$KC"
+          security set-key-partition-list -S apple-tool:,apple: -k tmp "$KC" >/dev/null
+          security list-keychain -d user -s "$KC"
+          mkdir -p ~/Library/MobileDevice/Provisioning\ Profiles
+          echo "$PROF" | base64 --decode > $RUNNER_TEMP/p.mobileprovision
+          UUID=$(grep -a -A1 UUID $RUNNER_TEMP/p.mobileprovision | grep -o '[0-9A-F-]\{36\}' | head -1)
+          cp $RUNNER_TEMP/p.mobileprovision ~/Library/MobileDevice/Provisioning\ Profiles/$UUID.mobileprovision
+          echo "PROFILE_UUID=$UUID" >> $GITHUB_ENV
+      - name: Build and export
+        working-directory: apps/${{ inputs.app }}
+        env:
+          TEAM: ${{ secrets.IOS_TEAM_ID }}
+          METHOD: ${{ secrets.IOS_EXPORT_METHOD }}
+        run: |
+          APPID=$(python3 -c "import json;print(json.load(open('platform/app_identity.json',encoding='utf-8'))['iosBundleId'])")
+          cat > $RUNNER_TEMP/export.plist <<EOF
+          <?xml version="1.0" encoding="UTF-8"?>
+          <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+          <plist version="1.0"><dict>
+          <key>method</key><string>${METHOD:-development}</string>
+          <key>teamID</key><string>$TEAM</string>
+          <key>provisioningProfiles</key><dict><key>$APPID</key><string>$PROFILE_UUID</string></dict>
+          </dict></plist>
+          EOF
+          flutter pub get
+          flutter build ipa --release --export-options-plist=$RUNNER_TEMP/export.plist
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ${{ inputs.app }}-signed-ipa
+          path: apps/${{ inputs.app }}/build/ios/ipa/*.ipa
