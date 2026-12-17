@@ -2,6 +2,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:mishkat_quran/mishkat_quran.dart';
 
 void main() {
+  licensedTests();
   test('Alafasy/Sudais have every ayah and correct everyayah URLs', () {
     expect(alafasy.ayahUrl(1, 1), 'https://everyayah.com/data/Alafasy_128kbps/001001.mp3');
     expect(sudais.ayahUrl(114, 6),
@@ -39,5 +40,39 @@ void main() {
       expect(c.url, isNot(contains('token')));
       expect(c.url, isNot(contains('expires')));
     }
+  });
+}
+
+void licensedTests() {
+  group('licensed reciters', () {
+    Map<String, Object?> ok() => {
+          'reciters': [
+            {
+              'id': 'x', 'nameAr': 'قارئ', 'urlTemplate': 'https://h.example/a/{sss}{aaa}.mp3',
+              'licenseName': 'CC BY 4.0', 'permissionUrl': 'https://h.example/license', 'enabled': true,
+            }
+          ]
+        };
+    test('complete entry accepted with correct URL', () {
+      final r = parseLicensedReciters(ok()).single;
+      expect(r.ayahUrl(2, 5), 'https://h.example/a/002005.mp3');
+      expect(r.licenseLine, 'قارئ — CC BY 4.0');
+      expect(r.hasAyah(114, 6), isTrue);
+    });
+    test('incomplete / disabled / insecure entries are ignored', () {
+      for (final k in ['licenseName', 'permissionUrl', 'nameAr', 'urlTemplate']) {
+        final m = ok();
+        ((m['reciters']! as List).first as Map).remove(k);
+        expect(parseLicensedReciters(m), isEmpty, reason: k);
+      }
+      final d = ok();
+      ((d['reciters']! as List).first as Map)['enabled'] = false;
+      expect(parseLicensedReciters(d), isEmpty);
+      final h = ok();
+      ((h['reciters']! as List).first as Map)['urlTemplate'] = 'http://h/{sss}{aaa}.mp3';
+      expect(parseLicensedReciters(h), isEmpty);
+      expect(parseLicensedReciters(null), isEmpty);
+      expect(parseLicensedReciters({'reciters': []}), isEmpty);
+    });
   });
 }

@@ -45,5 +45,6 @@ flutter:
     - assets/data/adhkar.json
     - assets/data/poems.json
     - assets/data/page-lines.json
+    - assets/data/licensed_reciters.json
     - assets/sounds/
     - assets/sounds/img/

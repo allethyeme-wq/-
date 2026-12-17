@@ -1,7 +1,7 @@
 /// Reciter catalog. Alafasy and Sudais use everyayah.com per-ayah files;
 /// Masad (exception) uses only the recordings published on nourelquran.com.
 /// No temporary/signed links are used anywhere.
-enum ReciterSource { everyayah, nourelquran }
+enum ReciterSource { everyayah, nourelquran, licensed }
 
 class AudioClip {
   const AudioClip({required this.url, required this.sura, required this.fromAya, required this.toAya, this.label});
@@ -23,6 +23,8 @@ class Reciter {
     this.everyAyahFolder,
     this.clips = const [],
     this.partialCoverage = false,
+    this.urlTemplate,
+    this.licenseLine,
   });
 
   final String id;
@@ -33,6 +35,12 @@ class Reciter {
   final String featureId;
   final String? everyAyahFolder;
   final List<AudioClip> clips;
+
+  /// For [ReciterSource.licensed]: https URL with {sss} and {aaa} placeholders.
+  final String? urlTemplate;
+
+  /// Credit/licence line shown with the reciter (required for licensed reciters).
+  final String? licenseLine;
 
   /// True when only some ayat are available (Masad).
   final bool partialCoverage;
@@ -58,6 +66,11 @@ class Reciter {
       final s = sura.toString().padLeft(3, '0');
       final a = aya.toString().padLeft(3, '0');
       return 'https://everyayah.com/data/$everyAyahFolder/$s$a.mp3';
+    }
+    if (source == ReciterSource.licensed) {
+      return urlTemplate!
+          .replaceAll('{sss}', sura.toString().padLeft(3, '0'))
+          .replaceAll('{aaa}', aya.toString().padLeft(3, '0'));
     }
     return clipFor(sura, aya)?.url;
   }
@@ -124,3 +137,35 @@ List<Reciter> recitersFor(int sura, int aya, {Set<String> disabledIds = const {}
 }
 
 const List<Reciter> allReciters = [alafasy, sudais, masad];
+
+/// Reciters whose rights holder (or a clear public licence) allows use in the
+/// app. Entries live in `assets/data/licensed_reciters.json`; the list ships
+/// EMPTY. An entry is accepted only when ALL of these hold: enabled == true,
+/// a name, an https urlTemplate with {sss} and {aaa}, a licenseName and a
+/// proof (permissionUrl or permissionNote). Anything else is ignored, so a
+/// half-filled entry can never reach users.
+List<Reciter> parseLicensedReciters(Object? json) {
+  final out = <Reciter>[];
+  if (json is! Map || json['reciters'] is! List) return out;
+  for (final e in json['reciters'] as List) {
+    if (e is! Map) continue;
+    String? str(String k) {
+      final v = e[k];
+      return v is String && v.trim().isNotEmpty ? v.trim() : null;
+    }
+
+    final id = str('id'), name = str('nameAr'), tpl = str('urlTemplate'), lic = str('licenseName');
+    final proof = str('permissionUrl') ?? str('permissionNote');
+    if (e['enabled'] != true || id == null || name == null || tpl == null || lic == null || proof == null) continue;
+    if (!tpl.startsWith('https://') || !tpl.contains('{sss}') || !tpl.contains('{aaa}')) continue;
+    out.add(Reciter(
+      id: id,
+      nameAr: name,
+      source: ReciterSource.licensed,
+      featureId: 'licensed:$id',
+      urlTemplate: tpl,
+      licenseLine: '$name — $lic',
+    ));
+  }
+  return out;
+}

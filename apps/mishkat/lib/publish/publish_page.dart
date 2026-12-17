@@ -96,7 +96,7 @@ Future<Uint8List> capturePng(GlobalKey key, {double pixelRatio = 3}) async {
 }
 
 class PublishPage extends StatefulWidget {
-  const PublishPage({super.key, required this.config, required this.sink, this.loader, this.encoderFactory, this.clipDurations, this.audioFetch});
+  const PublishPage({super.key, required this.config, required this.sink, this.loader, this.encoderFactory, this.clipDurations, this.audioFetch, this.licensedReciters = const <Reciter>[]});
   final RemoteConfig config;
   final PublishSink sink;
   final Future<(QuranData, Tafsir)> Function()? loader;
@@ -107,6 +107,7 @@ class PublishPage extends StatefulWidget {
 
   /// Fetches one recitation file (injected in tests; production downloads over HTTP).
   final Future<Uint8List> Function(String url)? audioFetch;
+  final List<Reciter> licensedReciters;
 
   @override
   State<PublishPage> createState() => _PublishPageState();
@@ -124,8 +125,11 @@ class _PublishPageState extends State<PublishPage> {
   Reciter? _reciter;
 
   /// Per-ayah reciters switched on by the dashboard (all are OFF by default).
-  List<Reciter> get _reciters =>
-      allReciters.where((r) => r.source == ReciterSource.everyayah && widget.config.featureEnabled(r.featureId)).toList();
+  /// plus rights-cleared reciters from assets/data/licensed_reciters.json (empty by default).
+  List<Reciter> get _reciters => <Reciter>[
+        ...allReciters.where((r) => r.source == ReciterSource.everyayah && widget.config.featureEnabled(r.featureId)),
+        ...widget.licensedReciters,
+      ];
 
   static Future<Uint8List> _httpFetch(String url) async {
     final r = await http.get(Uri.parse(url));
@@ -328,6 +332,8 @@ class _PublishPageState extends State<PublishPage> {
               LinearProgressIndicator(key: const ValueKey('pub-progress'), value: _progress),
               TextButton(key: const ValueKey('pub-cancel'), onPressed: () => _cancel = true, child: const Text('إلغاء')),
             ],
+            if (_reciter?.licenseLine != null)
+              Padding(padding: const EdgeInsets.only(top: 4), child: Text('التلاوة: ${_reciter!.licenseLine}', key: const ValueKey('pub-credit'))),
             if (_reciters.isNotEmpty)
               DropdownButton<String?>(
                 key: const ValueKey('pub-reciter'),

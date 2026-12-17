@@ -1,0 +1,4 @@
+{
+  "_comment": "قائمة فارغة عمداً. لا يُضاف مقرئ إلا بإذن أو ترخيص موثّق. الحقول المطلوبة: id, nameAr, urlTemplate (https مع {sss} و{aaa}), licenseName, permissionUrl أو permissionNote, enabled=true. انظر docs/RECITERS_RIGHTS_OPTIONS.md",
+  "reciters": []
+}

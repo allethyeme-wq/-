@@ -118,6 +118,28 @@ void main() {
     }
   });
 
+  testWidgets('a rights-cleared (licensed) reciter appears with its credit; none by default', (t) async {
+    final loaded = _load();
+    final lic = parseLicensedReciters({
+      'reciters': [
+        {
+          'id': 'x', 'nameAr': 'قارئ مرخّص', 'urlTemplate': 'https://h.example/{sss}{aaa}.mp3',
+          'licenseName': 'CC BY 4.0', 'permissionUrl': 'https://h.example/l', 'enabled': true,
+        }
+      ]
+    });
+    t.view.physicalSize = const Size(800, 2600);
+    t.view.devicePixelRatio = 1;
+    addTearDown(t.view.reset);
+    await t.pumpWidget(MaterialApp(
+        home: Directionality(
+            textDirection: TextDirection.rtl,
+            child: PublishPage(config: RemoteConfig.defaults(), sink: _NullSink(), loader: () async => loaded, encoderFactory: () => _Enc(), licensedReciters: lic))));
+    await t.pumpAndSettle();
+    expect(find.byKey(const ValueKey('pub-reciter'), skipOffstage: false), findsOneWidget);
+    expect(find.byKey(const ValueKey('pub-video-note'), skipOffstage: false), findsNothing);
+  });
+
   testWidgets('dashboard-enabled reciter appears and the video carries recitation; default has none', (t) async {
     final loaded = _load();
     Widget app(RemoteConfig c, _Enc e, Future<Uint8List> Function(String) f) => MaterialApp(

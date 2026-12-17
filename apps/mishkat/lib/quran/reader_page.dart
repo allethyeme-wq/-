@@ -128,7 +128,7 @@ class _ReaderPageState extends State<ReaderPage> {
     final sura = data.sura(first.sura);
     return Scaffold(
       appBar: AppBar(
-        title: Text('${sura.name} — الجزء ${arabicDigits(data.juzOf(first.sura, first.aya))}'),
+        title: FittedBox(fit: BoxFit.scaleDown, alignment: AlignmentDirectional.centerStart, child: Text('${sura.name} — الجزء ${arabicDigits(data.juzOf(first.sura, first.aya))}', maxLines: 1)),
         actions: <Widget>[
           IconButton(
             key: const ValueKey('quran-modes'),
@@ -331,13 +331,22 @@ class _MushafPageState extends State<_MushafPage> {
             ));
         }
       }
+      // Like the printed page: when the lines are fewer than the screen can hold
+      // (pages 1-2, sura openings) they are spread over the full height.
+      final minH = (box.maxHeight.isFinite ? box.maxHeight - 32 : 0.0).clamp(0.0, double.infinity).toDouble();
       return SingleChildScrollView(
         padding: const EdgeInsets.fromLTRB(14, 8, 14, 24),
-        child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: <Widget>[
-          ...children,
-          const SizedBox(height: 12),
-          Center(child: Text(arabicDigits(widget.number), key: const ValueKey('page-number'), style: TextStyle(fontSize: 16, color: cs.onSurfaceVariant))),
-        ]),
+        child: ConstrainedBox(
+          constraints: BoxConstraints(minHeight: minH),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+            children: <Widget>[
+              ...children,
+              Center(child: Text(arabicDigits(widget.number), key: const ValueKey('page-number'), style: TextStyle(fontSize: 16, color: cs.onSurfaceVariant))),
+            ],
+          ),
+        ),
       );
     });
   }

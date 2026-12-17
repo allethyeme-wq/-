@@ -1,7 +1,10 @@
 import 'dart:async';
 import 'dart:math' as math;
 
+import 'dart:convert';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart' show rootBundle;
+import 'package:mishkat_quran/mishkat_quran.dart' show Reciter, parseLicensedReciters;
 import 'package:mishkat_shared/mishkat_shared.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -101,7 +104,16 @@ class _HomePageState extends State<HomePage> {
       case 'tasbih':
         if (s != null) page = TasbihPage(store: s.tasbih, config: cfg);
       case 'publishQuran':
-        page = PublishPage(config: cfg, sink: SystemSink(), encoderFactory: NativeVideoEncoder.new);
+        page = FutureBuilder<List<Reciter>>(
+          future: _loadLicensedReciters(),
+          builder: (context, snap) => PublishPage(
+            key: ValueKey('publish-${snap.data?.length ?? 0}'),
+            config: cfg,
+            sink: SystemSink(),
+            encoderFactory: NativeVideoEncoder.new,
+            licensedReciters: snap.data ?? const <Reciter>[],
+          ),
+        );
       case 'learn':
         page = LearnPage(prefs: widget.prefs, config: cfg);
       case 'hifz':
@@ -462,5 +474,13 @@ class _NextPrayerCard extends StatelessWidget {
         ),
       ),
     );
+  }
+}
+
+Future<List<Reciter>> _loadLicensedReciters() async {
+  try {
+    return parseLicensedReciters(jsonDecode(await rootBundle.loadString('assets/data/licensed_reciters.json')));
+  } catch (_) {
+    return const <Reciter>[];
   }
 }
