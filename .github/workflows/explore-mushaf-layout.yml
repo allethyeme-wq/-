@@ -17,7 +17,7 @@ jobs:
           python3 - <<'PY' | tee /tmp/ml/report.txt
           import json,glob,collections
           f=glob.glob('/tmp/ml/**/qpc-v4-tajweed-pages.json',recursive=True)[0]
-          d=json.load(open(f,encoding='utf-8'))
+          d=json.load(open(f,encoding='utf-8-sig'))
           print(type(d),len(d)); print(d[:3]); print(d[-2:])
           pages=collections.Counter(int(r['page_number']) for r in d)
           print('pages',len(pages),'lines/page dist',collections.Counter(pages.values()))
