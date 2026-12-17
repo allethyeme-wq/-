@@ -1,3 +1,4 @@
+import 'page_lines.dart';
 import 'package:flutter/foundation.dart';
 import 'package:mishkat_quran/mishkat_quran.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -31,6 +32,9 @@ class QuranStore extends ChangeNotifier {
   }
 
   final QuranData data;
+
+  /// Printed 15-line layout when available (set once at start-up); null → flowing text everywhere.
+  PageLayout? layout;
   final Tafsir tafsir;
   final SharedPreferences _prefs;
 

@@ -2,6 +2,7 @@ import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:mishkat_shared/mishkat_shared.dart';
 import '../ui/mishkat_ui.dart';
+import 'page_lines.dart';
 import 'quran_modes.dart';
 import 'package:mishkat_quran/mishkat_quran.dart';
 
@@ -238,12 +239,117 @@ class _MushafPageState extends State<_MushafPage> {
     super.dispose();
   }
 
+  static final RegExp _letter = RegExp('[\u0621-\u063a\u0641-\u064a\u0671\u0679-\u06d3]');
+
+  /// Splits a run of Tanzil tokens into printed words: a sign-only token (waqf mark) stays with the word before it.
+  static List<String> _words(String run) {
+    final out = <String>[];
+    for (final t in run.split(' ')) {
+      if (t.isEmpty) continue;
+      if (out.isNotEmpty && !_letter.hasMatch(t)) {
+        out[out.length - 1] = '${out.last} $t';
+      } else {
+        out.add(t);
+      }
+    }
+    return out;
+  }
+
+  Widget _printedPage(BuildContext context, List<MushafLine> lines, ColorScheme cs) {
+    final data = widget.store.data;
+    // Pre-compute the words of every ayah line (exact Tanzil tokens + ayah-end markers).
+    final built = <List<(String, AyahRef, bool)>>[];
+    for (final l in lines) {
+      final ws = <(String, AyahRef, bool)>[];
+      if (l.kind == LineKind.ayah) {
+        for (final sgm in l.segments) {
+          final ref = AyahRef(sgm.sura, sgm.aya);
+          for (final w in _words(PageLayout.segmentText(data, sgm))) {
+            ws.add((w, ref, false));
+          }
+          if (sgm.endMarker) ws.add(('﴿${arabicDigits(sgm.aya)}﴾', ref, true));
+        }
+      }
+      built.add(ws);
+    }
+    return LayoutBuilder(builder: (context, box) {
+      final w = box.maxWidth - 28;
+      const ref = 32.0;
+      TextStyle st(double fs) => TextStyle(fontFamily: 'KFGQPCHafs', package: 'mishkat_quran', fontSize: fs, height: 1.0, color: cs.onSurface);
+      var maxNat = 0.0;
+      for (final ws in built) {
+        if (ws.isEmpty) continue;
+        final tp = TextPainter(
+          text: TextSpan(style: st(ref), children: <InlineSpan>[for (final x in ws) TextSpan(text: x.$3 ? ' ${x.$1}' : ' ${x.$1}')]),
+          textDirection: TextDirection.rtl,
+        )..layout();
+        if (tp.width > maxNat) maxNat = tp.width;
+      }
+      final fs = maxNat <= 0 ? ref : (ref * (w / maxNat)).clamp(14.0, ref).toDouble();
+      final children = <Widget>[];
+      for (var i = 0; i < lines.length; i++) {
+        final l = lines[i];
+        switch (l.kind) {
+          case LineKind.suraHeader:
+            children.add(_SuraHeader(info: data.sura(l.sura)));
+          case LineKind.basmala:
+            children.add(Center(
+              child: Padding(
+                padding: const EdgeInsets.symmetric(vertical: 4),
+                child: Text(PageLayout.basmalaText(data), key: const ValueKey('basmala-line'), textDirection: TextDirection.rtl, style: st(fs).copyWith(height: 1.9)),
+              ),
+            ));
+          case LineKind.ayah:
+            children.add(Padding(
+              key: ValueKey('line-${widget.number}-$i'),
+              padding: const EdgeInsets.symmetric(vertical: 1),
+              child: Directionality(
+                textDirection: TextDirection.rtl,
+                child: Row(
+                  mainAxisAlignment: l.centered ? MainAxisAlignment.center : MainAxisAlignment.spaceBetween,
+                  children: <Widget>[
+                    for (var k = 0; k < built[i].length; k++)
+                      Builder(builder: (context) {
+                        final (txt, aref, isMark) = built[i][k];
+                        final playing = widget.player.active && widget.player.current == aref;
+                        final marked = widget.store.isBookmarked(aref) || widget.store.isFavorite(aref);
+                        final hl = playing ? cs.primary.withValues(alpha: 0.25) : widget.selected == aref ? cs.primary.withValues(alpha: 0.15) : null;
+                        return GestureDetector(
+                          behavior: HitTestBehavior.opaque,
+                          onTap: () => widget.onTap(aref),
+                          child: Container(
+                            color: hl,
+                            padding: EdgeInsets.only(left: l.centered ? fs * 0.22 : 0),
+                            child: Text(isMark && marked ? '$txt•' : txt,
+                                style: isMark ? TextStyle(color: cs.primary, fontSize: fs * 0.85, height: 1.9) : st(fs).copyWith(height: 1.9)),
+                          ),
+                        );
+                      }),
+                  ],
+                ),
+              ),
+            ));
+        }
+      }
+      return SingleChildScrollView(
+        padding: const EdgeInsets.fromLTRB(14, 8, 14, 24),
+        child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: <Widget>[
+          ...children,
+          const SizedBox(height: 12),
+          Center(child: Text(arabicDigits(widget.number), key: const ValueKey('page-number'), style: TextStyle(fontSize: 16, color: cs.onSurfaceVariant))),
+        ]),
+      );
+    });
+  }
+
   @override
   Widget build(BuildContext context) {
     final cs = Theme.of(context).colorScheme;
+    final printed = widget.store.layout?.page(widget.number);
     return ListenableBuilder(
       listenable: Listenable.merge(<Listenable>[widget.store, widget.player]),
       builder: (context, _) {
+        if (printed != null) return _printedPage(context, printed, cs);
         final spans = <InlineSpan>[];
         final children = <Widget>[];
         void flush() {

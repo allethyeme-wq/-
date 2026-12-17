@@ -1,3 +1,5 @@
+import 'package:flutter/services.dart';
+import 'page_lines.dart';
 import 'dart:io';
 
 import 'package:flutter/material.dart';
@@ -49,6 +51,11 @@ class _QuranTabState extends State<QuranTab> {
   Future<_Ready> _init() async {
     final (data, tafsir) = await (widget.assetLoader ?? loadQuranAssets)();
     final store = QuranStore(data: data, tafsir: tafsir, prefs: widget.prefs);
+    try {
+      store.layout = PageLayout.parse(await rootBundle.loadString('assets/data/page-lines.json'));
+    } catch (_) {
+      store.layout = null; // flowing text still works
+    }
     AudioDownloads? dl;
     try {
       dl = await (widget.downloadsFactory ?? _defaultDownloads)();
