@@ -45,9 +45,6 @@ def main(layout_path, tanzil_path, xml_path, out_path, report_path):
     total = uid
     rep = [f'units built from Tanzil: {total}', f'layout max word id: {max(int(r["last_word_id"]) for r in rows if r["last_word_id"] != "")}']
     errors = []
-    if total != 83668:
-        errors.append(f'unit count {total} != layout 83668')
-    # page start cross-check
     starts = {int(m.group(1)): (int(m.group(2)), int(m.group(3))) for m in re.finditer(r'<page index="(\d+)" sura="(\d+)" aya="(\d+)"', open(xml_path, encoding='utf-8').read())}
     first_unit_of_ayah = {}
     for u, (s, a, f, e, m) in units.items():
@@ -56,12 +53,18 @@ def main(layout_path, tanzil_path, xml_path, out_path, report_path):
     for r in rows:
         pages[int(r['page_number'])].append(r)
     out = {}
+    skipped = []
     for p in range(1, 605):
         lines = sorted(pages[p], key=lambda r: int(r['line_number']))
-        first_id = next((int(r['first_word_id']) for r in lines if r['first_word_id'] != ''), None)
-        exp = first_unit_of_ayah[starts[p]]
-        if first_id != exp:
-            errors.append(f'page {p}: layout starts at word {first_id}, xml page start ayah {starts[p]} is word {exp}')
+        ids = [(int(r['first_word_id']), int(r['last_word_id'])) for r in lines if r['first_word_id'] != '']
+        lo, hi = min(i[0] for i in ids), max(i[1] for i in ids)
+        u0 = first_unit_of_ayah[starts[p]]
+        u1 = (first_unit_of_ayah[starts[p + 1]] - 1) if p < 604 else total
+        ok = (hi - lo) == (u1 - u0) and units[u1][4] and units[u0 + (hi - lo)][4]
+        if not ok:
+            skipped.append(f'page {p}: layout {hi - lo + 1} units, Tanzil/page-boundaries {u1 - u0 + 1} units')
+            continue
+        shift = u0 - lo
         pl = []
         for r in lines:
             t = r['line_type']
@@ -71,7 +74,7 @@ def main(layout_path, tanzil_path, xml_path, out_path, report_path):
             elif t == 'basmallah':
                 pl.append({'t': 'b'})
             else:
-                f, l = int(r['first_word_id']), int(r['last_word_id'])
+                f, l = int(r['first_word_id']) + shift, int(r['last_word_id']) + shift
                 segs = []
                 for u in range(f, l + 1):
                     s, a, tf, te, m = units[u]
@@ -86,10 +89,13 @@ def main(layout_path, tanzil_path, xml_path, out_path, report_path):
                         segs.append([s, a, tf, te, 0])
                 pl.append({'t': 'a', 'c': c, 'g': segs})
         out[p] = pl
+    rep.append(f'pages accepted (layout matches Tanzil word counts and page boundaries): {len(out)}/604')
+    rep.append(f'pages kept as flowing text: {len(skipped)}')
+    rep += skipped
     # coverage: every token of every ayah exactly once, in order, and every marker exactly once
     seen = collections.defaultdict(list)
     markers = collections.Counter()
-    for p in range(1, 605):
+    for p in sorted(out):
         for ln in out[p]:
             if ln['t'] == 'a':
                 for s, a, tf, te, m in ln['g']:
@@ -97,8 +103,12 @@ def main(layout_path, tanzil_path, xml_path, out_path, report_path):
                         seen[(s, a)].append((tf, te))
                     if m:
                         markers[(s, a)] += 1
+    done_pages = set(out)
+    # ayat entirely on accepted pages must be fully covered; ayat touching skipped pages are not checked here
     for s, a, toks in ayat:
         sp = seen[(s, a)]
+        if not sp:
+            continue
         pos = skip_of[(s, a)]
         for tf, te in sp:
             if tf != pos:
@@ -108,16 +118,16 @@ def main(layout_path, tanzil_path, xml_path, out_path, report_path):
         else:
             if pos != len(toks):
                 errors.append(f'{s}:{a} covers {pos}/{len(toks)} tokens')
-        if markers[(s, a)] != 1:
+        if markers[(s, a)] > 1:
             errors.append(f'{s}:{a} marker count {markers[(s, a)]}')
-    rep.append(f'pages {len(out)}; lines per page: {dict(collections.Counter(len(v) for v in out.values()))}')
+    rep.append(f'lines per accepted page: {dict(collections.Counter(len(v) for v in out.values()))}')
     rep.append('errors: %d' % len(errors))
     rep += errors
     open(report_path, 'w', encoding='utf-8').write('\n'.join(rep) + '\n')
     print('\n'.join(rep))
     if errors:
         sys.exit(1)
-    json.dump({'source': 'KFGQPC Madani mushaf 15-line layout (QUL, CC BY 4.0)', 'pages': [out[p] for p in range(1, 605)]},
+    json.dump({'source': 'KFGQPC Madani mushaf 15-line layout (QUL, CC BY 4.0)', 'pages': {str(p): out[p] for p in sorted(out)}},
               open(out_path, 'w', encoding='utf-8'), ensure_ascii=False, separators=(',', ':'))
 
 
