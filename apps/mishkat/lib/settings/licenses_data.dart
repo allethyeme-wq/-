@@ -25,4 +25,7 @@ const List<LicenseItem> kLicenseItems = <LicenseItem>[
       'بانتظار إذن كتابي — معطّل افتراضياً', 'https://everyayah.com'),
   LicenseItem('nourelquran.com', 'تلاوات عبدالرحمن مسعد المتاحة', 'جميع الحقوق محفوظة',
       'بانتظار إذن كتابي — معطّل افتراضياً', 'https://www.nourelquran.com/swars-143.html'),
+  LicenseItem('KFGQPC عبر QUL', 'توزيع أسطر صفحات المصحف (أرقام فقط، ٥٦٧ صفحة؛ الباقي نص منساب)',
+      'CC BY 4.0 وفق QUL — ينتظر تأكيد المالك لنسخة التنزيل', 'قيد التأكيد',
+      'https://qul.tarteel.ai'),
 ];
