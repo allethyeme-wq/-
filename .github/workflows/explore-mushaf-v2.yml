@@ -1,0 +1,30 @@
+name: Explore mushaf V2 pagination (analysis only, nothing is shipped)
+on: workflow_dispatch
+permissions:
+  contents: write
+jobs:
+  explore:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          python3 - <<'PY' | tee /tmp/v2.txt
+          import json, urllib.request, re
+          xml=open('packages/quran/assets/data/quran-data.xml',encoding='utf-8').read()
+          starts={int(m.group(1)):(int(m.group(2)),int(m.group(3))) for m in re.finditer(r'<page index="(\d+)" sura="(\d+)" aya="(\d+)"',xml)}
+          pages=[120,121,122,123,144,145,451,531,532,533,534,564,565,586,590,595,600,119,124]
+          for p in pages:
+              url=f'https://raw.githubusercontent.com/zonetecde/mushaf-layout/refs/heads/main/mushaf/page-{p:03d}.json'
+              try:
+                  req=urllib.request.Request(url,headers={'User-Agent':'mishkat-research (github.com/allethyeme-wq)'})
+                  d=json.load(urllib.request.urlopen(req,timeout=30))
+              except Exception as e:
+                  print(p,'ERR',e); continue
+              vr=[l.get('verseRange') for l in d['lines'] if l.get('verseRange')]
+              print(f'page {p}: tanzil start {starts[p]} | V2-dataset first {vr[0]} last {vr[-1]} | lines {len(d["lines"])}')
+          PY
+      - run: |
+          mkdir -p docs/mushaf_layout && cp /tmp/v2.txt docs/mushaf_layout/v2_pagination_probe.txt
+          git config user.name "github-actions[bot]"; git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add docs/mushaf_layout; git commit -qm "Mushaf V2 pagination probe" || true
+          git pull -q --rebase; git push -q
