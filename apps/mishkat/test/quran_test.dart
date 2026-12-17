@@ -282,6 +282,48 @@ void main() {
       expect(store.lastPage, 2);
     });
 
+    test('all 604 pages: non-empty, contiguous, cover each of the 6236 ayat exactly once', () {
+      final (data, _) = loadData();
+      var su = 1;
+      var ay = 1;
+      var total = 0;
+      for (var p = 1; p <= QuranData.pageCount; p++) {
+        final ayat = data.ayatOfPage(p);
+        expect(ayat, isNotEmpty, reason: 'page $p');
+        for (final a in ayat) {
+          expect((a.sura, a.aya), (su, ay), reason: 'page $p must continue where the previous ended');
+          total++;
+          if (ay == data.sura(su).ayas) {
+            su++;
+            ay = 1;
+          } else {
+            ay++;
+          }
+        }
+      }
+      expect(total, QuranData.ayahCount);
+      expect(data.ayatOfPage(1).first.sura, 1);
+      expect(data.ayatOfPage(604).last.sura, 114);
+      expect(data.ayatOfPage(604).last.aya, 6);
+    });
+
+    testWidgets('go-to-page dialog jumps, validates, and the slider shows the page', (t) async {
+      final (store, _, _) = await boot(t);
+      expect(find.byKey(const ValueKey('page-slider')), findsOneWidget);
+      await t.tap(find.byKey(const ValueKey('goto-page')));
+      await t.pumpAndSettle();
+      await t.enterText(find.byKey(const ValueKey('goto-field')), '700');
+      await t.tap(find.byKey(const ValueKey('goto-ok')));
+      await t.pumpAndSettle();
+      expect(find.textContaining('أدخل رقماً'), findsOneWidget);
+      await t.enterText(find.byKey(const ValueKey('goto-field')), '604');
+      await t.tap(find.byKey(const ValueKey('goto-ok')));
+      await t.pumpAndSettle();
+      expect(find.byKey(const ValueKey('page-604')), findsOneWidget);
+      expect(t.widget<Text>(find.byKey(const ValueKey('page-number'))).data, '604');
+      expect(store.lastPage, 604);
+    });
+
     testWidgets('first page shows the Fatiha header and 7 tappable ayat', (t) async {
       await boot(t);
       expect(find.byKey(const ValueKey('sura-header-1')), findsOneWidget);

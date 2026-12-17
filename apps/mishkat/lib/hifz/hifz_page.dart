@@ -503,9 +503,12 @@ class _SessionState extends State<_Session> {
                 child: CustomPaint(
                   foregroundPainter: MishkatMotion.of(context).decorative ? OrnamentPainter(spec.ornament, p.primary.withValues(alpha: 0.07)) : null,
                   child: Padding(
-                    padding: const EdgeInsets.fromLTRB(20, 26, 20, 26),
-                    child: AnimatedSwitcher(
+                    padding: EdgeInsets.fromLTRB(20, 26, 20, 26).copyWith(top: 0, bottom: 0),
+                    child: ConstrainedBox(
+                      constraints: BoxConstraints(minHeight: max(220, (box.maxHeight - 26) * 0.7)),
+                      child: Center(child: Padding(padding: const EdgeInsets.symmetric(vertical: 26), child: AnimatedSwitcher(
                       duration: const Duration(milliseconds: 240),
+                      layoutBuilder: (cur, prev) => Stack(alignment: Alignment.center, children: <Widget>[...prev, if (cur != null) cur]),
                       transitionBuilder: (c, anim) => FadeTransition(
                           opacity: anim, child: SlideTransition(position: Tween<Offset>(begin: const Offset(0.06, 0), end: Offset.zero).animate(anim), child: c)),
                       child: Wrap(
@@ -536,7 +539,7 @@ class _SessionState extends State<_Session> {
                               Text(words[w], key: ValueKey('word-$w'), style: TextStyle(fontFamily: 'KFGQPCHafs', package: 'mishkat_quran', fontSize: 31, height: 1.7, color: p.textPrimary)),
                         ],
                       ),
-                    ),
+                    )))),
                   ),
                 ),
               ),

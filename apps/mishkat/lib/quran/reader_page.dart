@@ -2,6 +2,7 @@ import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:mishkat_shared/mishkat_shared.dart';
 import '../ui/mishkat_ui.dart';
+import 'quran_modes.dart';
 import 'package:mishkat_quran/mishkat_quran.dart';
 
 import 'audio/audio_downloads.dart';
@@ -57,6 +58,46 @@ class _ReaderPageState extends State<ReaderPage> {
     _pages.jumpToPage(page - 1);
   }
 
+  Future<void> _askPage() async {
+    final c = TextEditingController(text: '$_page');
+    String? err;
+    final n = await showDialog<int>(
+      context: context,
+      builder: (ctx) => StatefulBuilder(
+        builder: (ctx, setD) => Directionality(
+          textDirection: TextDirection.rtl,
+          child: AlertDialog(
+            title: const Text('اذهب إلى صفحة'),
+            content: TextField(
+              key: const ValueKey('goto-field'),
+              controller: c,
+              autofocus: true,
+              keyboardType: TextInputType.number,
+              decoration: InputDecoration(hintText: '1 – ${QuranData.pageCount}', errorText: err),
+              onSubmitted: (_) {},
+            ),
+            actions: <Widget>[
+              TextButton(onPressed: () => Navigator.pop(ctx), child: const Text('إلغاء')),
+              FilledButton(
+                key: const ValueKey('goto-ok'),
+                onPressed: () {
+                  final v = int.tryParse(c.text.trim());
+                  if (v == null || v < 1 || v > QuranData.pageCount) {
+                    setD(() => err = 'أدخل رقماً من 1 إلى ${QuranData.pageCount}');
+                    return;
+                  }
+                  Navigator.pop(ctx, v);
+                },
+                child: const Text('اذهب'),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+    if (n != null && mounted) _goTo(n);
+  }
+
   Future<void> _openIndex() async {
     final page = await Navigator.of(context).push<int>(
       MaterialPageRoute<int>(builder: (_) => IndexPage(store: widget.store)),
@@ -89,6 +130,18 @@ class _ReaderPageState extends State<ReaderPage> {
         title: Text('${sura.name} — الجزء ${arabicDigits(data.juzOf(first.sura, first.aya))}'),
         actions: <Widget>[
           IconButton(
+            key: const ValueKey('quran-modes'),
+            tooltip: 'أوضاع القرآن',
+            icon: const Icon(Icons.school_outlined),
+            onPressed: () => Navigator.of(context).push<void>(MaterialPageRoute<void>(builder: (_) => Directionality(textDirection: TextDirection.rtl, child: QuranModesPage(store: widget.store)))),
+          ),
+          IconButton(
+            key: const ValueKey('goto-page'),
+            tooltip: 'اذهب إلى صفحة',
+            icon: const Icon(Icons.pin_outlined),
+            onPressed: _askPage,
+          ),
+          IconButton(
             key: const ValueKey('open-index'),
             tooltip: 'الفهرس',
             icon: const Icon(Icons.list_alt_outlined),
@@ -116,6 +169,25 @@ class _ReaderPageState extends State<ReaderPage> {
                 onTap: _onAyahTap,
               ),
             ),
+          ),
+          Padding(
+            padding: const EdgeInsets.fromLTRB(12, 0, 12, 2),
+            child: Row(children: <Widget>[
+              Text('${_page}', key: const ValueKey('page-number'), style: Theme.of(context).textTheme.labelLarge?.copyWith(fontWeight: FontWeight.w700)),
+              Expanded(
+                child: Slider(
+                  key: const ValueKey('page-slider'),
+                  min: 1,
+                  max: QuranData.pageCount.toDouble(),
+                  divisions: QuranData.pageCount - 1,
+                  label: '$_page',
+                  value: _page.toDouble(),
+                  onChanged: (v) => setState(() => _page = v.round()),
+                  onChangeEnd: (v) => _goTo(v.round()),
+                ),
+              ),
+              Text('${QuranData.pageCount}', style: Theme.of(context).textTheme.labelMedium),
+            ]),
           ),
           RecitationBar(player: widget.player, store: widget.store),
         ],
