@@ -1,6 +1,44 @@
-<class 'list'> 9046
-[{'page_number': 1, 'line_number': 1, 'line_type': 'surah_name', 'is_centered': 1, 'first_word_id': '', 'last_word_id': '', 'surah_number': 1}, {'page_number': 1, 'line_number': 2, 'line_type': 'ayah', 'is_centered': 1, 'first_word_id': 1, 'last_word_id': 5, 'surah_number': ''}, {'page_number': 1, 'line_number': 3, 'line_type': 'ayah', 'is_centered': 1, 'first_word_id': 6, 'last_word_id': 10, 'surah_number': ''}]
-[{'page_number': 604, 'line_number': 14, 'line_type': 'ayah', 'is_centered': 1, 'first_word_id': 83660, 'last_word_id': 83664, 'surah_number': ''}, {'page_number': 604, 'line_number': 15, 'line_type': 'ayah', 'is_centered': 1, 'first_word_id': 83665, 'last_word_id': 83668, 'surah_number': ''}]
-pages 604 lines/page dist Counter({15: 602, 8: 2})
-max word id 83668 types Counter({'ayah': 8820, 'surah_name': 114, 'basmallah': 112})
-tanzil ayat 6236 words 77881
+units built from Tanzil: 84117
+layout max word id: 83668
+pages 604; lines per page: {8: 2, 15: 602}
+errors: 762
+unit count 84117 != layout 83668
+page 3: layout starts at word 78, xml page start ayah (2, 6) is word 82
+page 4: layout starts at word 216, xml page start ayah (2, 17) is word 220
+page 5: layout starts at word 358, xml page start ayah (2, 25) is word 362
+page 6: layout starts at word 488, xml page start ayah (2, 30) is word 492
+page 7: layout starts at word 634, xml page start ayah (2, 38) is word 638
+page 8: layout starts at word 774, xml page start ayah (2, 49) is word 778
+page 9: layout starts at word 903, xml page start ayah (2, 58) is word 907
+page 10: layout starts at word 1032, xml page start ayah (2, 62) is word 1036
+page 11: layout starts at word 1174, xml page start ayah (2, 70) is word 1178
+page 12: layout starts at word 1322, xml page start ayah (2, 77) is word 1326
+page 13: layout starts at word 1448, xml page start ayah (2, 84) is word 1452
+page 14: layout starts at word 1568, xml page start ayah (2, 89) is word 1572
+page 15: layout starts at word 1694, xml page start ayah (2, 94) is word 1698
+page 16: layout starts at word 1825, xml page start ayah (2, 102) is word 1829
+page 17: layout starts at word 1952, xml page start ayah (2, 106) is word 1956
+page 18: layout starts at word 2098, xml page start ayah (2, 113) is word 2102
+page 19: layout starts at word 2237, xml page start ayah (2, 120) is word 2241
+page 20: layout starts at word 2390, xml page start ayah (2, 127) is word 2394
+page 21: layout starts at word 2530, xml page start ayah (2, 135) is word 2534
+page 22: layout starts at word 2671, xml page start ayah (2, 142) is word 2675
+page 23: layout starts at word 2807, xml page start ayah (2, 146) is word 2811
+page 24: layout starts at word 2936, xml page start ayah (2, 154) is word 2940
+page 25: layout starts at word 3076, xml page start ayah (2, 164) is word 3080
+page 26: layout starts at word 3218, xml page start ayah (2, 170) is word 3222
+page 27: layout starts at word 3358, xml page start ayah (2, 177) is word 3362
+page 28: layout starts at word 3489, xml page start ayah (2, 182) is word 3493
+page 29: layout starts at word 3617, xml page start ayah (2, 187) is word 3621
+page 30: layout starts at word 3743, xml page start ayah (2, 191) is word 3747
+page 31: layout starts at word 3904, xml page start ayah (2, 197) is word 3908
+page 32: layout starts at word 4023, xml page start ayah (2, 203) is word 4027
+page 33: layout starts at word 4154, xml page start ayah (2, 211) is word 4158
+page 34: layout starts at word 4300, xml page start ayah (2, 216) is word 4304
+page 35: layout starts at word 4428, xml page start ayah (2, 220) is word 4432
+page 36: layout starts at word 4555, xml page start ayah (2, 225) is word 4559
+page 37: layout starts at word 4711, xml page start ayah (2, 231) is word 4715
+page 38: layout starts at word 4856, xml page start ayah (2, 234) is word 4860
+page 39: layout starts at word 4992, xml page start ayah (2, 238) is word 4996
+page 40: layout starts at word 5116, xml page start ayah (2, 246) is word 5120
+page 41: layout starts at word 5246, xml page start ayah (2, 249) is word 5250
