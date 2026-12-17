@@ -14,26 +14,11 @@ jobs:
           git clone -q --depth 1 https://github.com/SakinaDevGroup/quran-data /tmp/ml/repo || true
           ls /tmp/ml/repo | head -30
       - run: |
-          python3 - <<'PY' | tee /tmp/ml/report.txt
-          import json,glob,collections
-          f=glob.glob('/tmp/ml/**/qpc-v4-tajweed-pages.json',recursive=True)[0]
-          d=json.load(open(f,encoding='utf-8-sig'))
-          print(type(d),len(d)); print(d[:3]); print(d[-2:])
-          pages=collections.Counter(int(r['page_number']) for r in d)
-          print('pages',len(pages),'lines/page dist',collections.Counter(pages.values()))
-          ids=[int(r['last_word_id']) for r in d if r['last_word_id']!='']
-          print('max word id',max(ids),'types',collections.Counter(r['line_type'] for r in d))
-          # tanzil word counts
-          T=open('packages/quran/assets/data/quran-uthmani.txt',encoding='utf-8').read().splitlines()
-          n=0;m=0
-          for l in T:
-              p=l.split('|')
-              if len(p)==3:
-                  m+=1;n+=len(p[2].split())
-          print('tanzil ayat',m,'words',n)
-          PY
+          F=$(find /tmp/ml -name qpc-v4-tajweed-pages.json | head -1)
+          python3 tools/mushaf/build_page_lines.py "$F" packages/quran/assets/data/quran-uthmani.txt packages/quran/assets/data/quran-data.xml /tmp/ml/page-lines.json /tmp/ml/report.txt || true
+          cp /tmp/ml/page-lines.json apps/mishkat/assets/data/page-lines.json 2>/dev/null || true
       - run: |
-          mkdir -p docs/mushaf_layout && cp /tmp/ml/report.txt docs/mushaf_layout/explore_report.txt
+          mkdir -p docs/mushaf_layout && cp /tmp/ml/report.txt docs/mushaf_layout/explore_report.txt; git add apps/mishkat/assets/data/page-lines.json 2>/dev/null || true
           git config user.name "github-actions[bot]"; git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add docs/mushaf_layout; git commit -qm "Mushaf layout exploration report" || true
           git pull -q --rebase; git push -q
