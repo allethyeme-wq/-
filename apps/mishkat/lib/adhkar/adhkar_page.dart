@@ -5,6 +5,7 @@ import '../ui/mishkat_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:mishkat_shared/mishkat_shared.dart';
 import 'package:share_plus/share_plus.dart';
+import '../publish/text_card.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 /// One dhikr. Only items marked `verified` (text, tashkeel, source and takhrij
@@ -160,6 +161,20 @@ class _AdhkarPageState extends State<AdhkarPage> {
             final tt = Theme.of(context).textTheme;
             final shown = _query.trim().isEmpty ? chapters : chapters.where((c) => c.title.contains(_query.trim())).toList();
             return ListView(padding: const EdgeInsets.all(16), children: <Widget>[
+              Container(
+                key: const ValueKey('adhkar-review-note'),
+                margin: const EdgeInsets.only(bottom: 12),
+                padding: const EdgeInsets.all(12),
+                decoration: BoxDecoration(color: pal.surface, borderRadius: BorderRadius.circular(16), border: Border.all(color: pal.outline)),
+                child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: <Widget>[
+                  Icon(Icons.info_outline, size: 18, color: pal.textSecondary),
+                  const SizedBox(width: 8),
+                  Expanded(
+                    child: Text('الأذكار قيد المراجعة الشرعية. ما تمّ تدقيقه يحمل علامة «موثّق»، والباقي يُعرض بمصدره ودرجته كما وردا في المصدر.',
+                        style: tt.bodySmall?.copyWith(color: pal.textSecondary, height: 1.6)),
+                  ),
+                ]),
+              ),
               if (chapters.length > 6)
                 Padding(
                   padding: const EdgeInsets.only(bottom: 12),
@@ -307,6 +322,9 @@ class _ChapterPageState extends State<_ChapterPage> {
               }),
               if (widget.config?.buttonVisible('adhkar.share') ?? true)
                 _action(Icons.ios_share, 'مشاركة', ValueKey('share-${d.id}'), () => widget.shareText('${d.text}\n\nالمصدر: ${d.source}')),
+              if (widget.config?.buttonVisible('adhkar.share') ?? true)
+                _action(Icons.image_outlined, 'بطاقة', ValueKey('card-${d.id}'),
+                    () => showTextCardSheet(context, lines: <String>[d.text], attribution: 'المصدر: ${d.source}', fileName: 'dhikr-${d.id}.png')),
               if (widget.config?.buttonVisible('adhkar.favorite') ?? true)
                 _action(fav.contains(d.id) ? Icons.favorite : Icons.favorite_border, 'مفضلة', ValueKey('favd-${d.id}'), () async {
                   await widget.store.toggleFavorite(d.id);

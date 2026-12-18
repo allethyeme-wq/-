@@ -57,3 +57,10 @@ const Map<String, String> kStatusLabels = <String, String>{
   'paused': 'متوقفة',
   'expired': 'منتهية',
 };
+
+/// Arabic names for the app texts the server can override (unknown keys fall back to the key).
+const Map<String, String> kTextLabels = <String, String>{
+  'developer.title': 'عنوان صفحة «عن المطوّر»',
+  'maintenance.title': 'عنوان شاشة الصيانة',
+  'update.title': 'عنوان شاشة التحديث',
+};

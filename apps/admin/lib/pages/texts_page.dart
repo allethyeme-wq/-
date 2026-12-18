@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../state/admin_controller.dart';
+import '../state/labels.dart';
 import 'common.dart';
 
 class TextsPage extends StatelessWidget {
@@ -35,7 +36,7 @@ class TextsPage extends StatelessWidget {
               for (final k in keys)
                 ListTile(
                   key: ValueKey('text-$k'),
-                  title: Text(k, textDirection: TextDirection.ltr, textAlign: TextAlign.start, style: const TextStyle(fontSize: 13)),
+                  title: Text(labelOf(kTextLabels, k), style: const TextStyle(fontWeight: FontWeight.w600)),
                   subtitle: Text(texts[k]!, maxLines: 3, overflow: TextOverflow.ellipsis),
                   onTap: readOnly ? null : () => _edit(context, key: k, value: texts[k]!),
                   trailing: readOnly

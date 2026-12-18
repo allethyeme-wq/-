@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:mishkat_shared/mishkat_shared.dart';
 import 'package:share_plus/share_plus.dart';
+import '../publish/text_card.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../ui/mishkat_ui.dart';
@@ -168,6 +169,16 @@ class _PoemViewState extends State<_PoemView> {
               }),
         if (c.buttonVisible('poetry.share'))
           IconButton(key: const Key('poem-share'), icon: const Icon(Icons.share), onPressed: () => widget.share(p.plain)),
+        if (c.buttonVisible('poetry.share'))
+          IconButton(
+              key: const Key('poem-card'),
+              tooltip: 'بطاقة',
+              icon: const Icon(Icons.image_outlined),
+              onPressed: () => showTextCardSheet(context,
+                  lines: <String>[for (final v in p.verses) '${v[0]}   ◆   ${v[1]}'],
+                  attribution: '${p.poet} — ${p.title}\nالمصدر: ${p.source}',
+                  fileName: 'poem-${p.id}.png',
+                  selectable: true)),
       ]),
       body: ListView(padding: const EdgeInsets.fromLTRB(16, 8, 16, 28), children: <Widget>[
         if (_msg != null) Padding(padding: const EdgeInsets.only(bottom: 8), child: StatusChip(_msg!, key: const Key('poem-msg'), icon: Icons.check_circle_outline, tone: ChipTone.good)),

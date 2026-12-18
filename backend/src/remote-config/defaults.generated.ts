@@ -12,7 +12,7 @@ export const REMOTE_DEFAULTS = {
       "enabled": true
     },
     "adhkar": {
-      "enabled": false
+      "enabled": true
     },
     "namesOfAllah": {
       "enabled": true
