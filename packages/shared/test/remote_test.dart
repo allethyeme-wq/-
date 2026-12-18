@@ -15,8 +15,8 @@ void main() {
   group('RemoteConfig', () {
     test('defaults enable everything and are stable through JSON', () {
       final c = RemoteConfig.defaults();
-      // Religious text sections stay OFF until their sources are verified and approved.
-      const pending = ['adhkar'];
+      // Adhkar is ON by default but ships with a visible "under shar'i review" notice; the server can turn it off.
+      const pending = <String>[];
       for (final s in kRemoteSections) {
         expect(c.sectionEnabled(s), pending.contains(s) ? isFalse : isTrue, reason: s);
       }
