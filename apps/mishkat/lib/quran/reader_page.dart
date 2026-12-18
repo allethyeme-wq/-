@@ -287,7 +287,7 @@ class _MushafPageState extends State<_MushafPage> {
         )..layout();
         if (tp.width > maxNat) maxNat = tp.width;
       }
-      final fs = maxNat <= 0 ? ref : (ref * (w / maxNat)).clamp(14.0, ref).toDouble();
+      final fs = maxNat <= 0 ? ref : (ref * (w * 0.95 / maxNat)).clamp(14.0, ref).toDouble();
       final children = <Widget>[];
       for (var i = 0; i < lines.length; i++) {
         final l = lines[i];
@@ -323,7 +323,7 @@ class _MushafPageState extends State<_MushafPage> {
                             color: hl,
                             padding: EdgeInsets.only(left: l.centered ? fs * 0.22 : 0),
                             child: Text(isMark && marked ? '$txt•' : txt,
-                                style: isMark ? TextStyle(color: cs.primary, fontSize: fs * 0.85, height: 1.9) : st(fs).copyWith(height: 1.9)),
+                                style: isMark ? st(fs * 0.85).copyWith(color: cs.primary, height: 1.9) : st(fs).copyWith(height: 1.9)),
                           ),
                         );
                       }),
