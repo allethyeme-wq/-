@@ -287,7 +287,7 @@ class _MushafPageState extends State<_MushafPage> {
         )..layout();
         if (tp.width > maxNat) maxNat = tp.width;
       }
-      final fs = maxNat <= 0 ? ref : (ref * (w * 0.95 / maxNat)).clamp(14.0, ref).toDouble();
+      final fs = maxNat <= 0 ? ref : (ref * (w * 0.95 / maxNat)).clamp(8.0, ref).toDouble();
       final children = <Widget>[];
       for (var i = 0; i < lines.length; i++) {
         final l = lines[i];
