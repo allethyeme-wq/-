@@ -311,7 +311,9 @@ class _ChapterPageState extends State<_ChapterPage> {
                   setState(() {});
                 },
               ),
-              const Spacer(),
+              const SizedBox(width: 4),
+              Flexible(
+                child: Wrap(alignment: WrapAlignment.end, children: <Widget>[
               _action(Icons.copy_outlined, 'نسخ', ValueKey('copy-${d.id}'), () {
                 Clipboard.setData(ClipboardData(text: '${d.text}\n\nالمصدر: ${d.source}'));
                 ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('تم النسخ')));
@@ -330,6 +332,8 @@ class _ChapterPageState extends State<_ChapterPage> {
                   await widget.store.toggleFavorite(d.id);
                   setState(() {});
                 }, active: fav.contains(d.id)),
+                ]),
+              ),
             ]),
           ]),
         ),
