@@ -1,3 +1,4 @@
+import 'dart:math' as math;
 import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:mishkat_shared/mishkat_shared.dart';
@@ -273,7 +274,8 @@ class _MushafPageState extends State<_MushafPage> {
       built.add(ws);
     }
     return LayoutBuilder(builder: (context, box) {
-      final w = box.maxWidth - 28;
+      // Wide screens (tablets): keep the printed-page proportions instead of stretching lines.
+      final w = math.min(box.maxWidth, 620.0) - 28;
       const ref = 32.0;
       TextStyle st(double fs) => TextStyle(fontFamily: 'KFGQPCHafs', package: 'mishkat_quran', fontSize: fs, height: 1.0, color: cs.onSurface);
       var maxNat = 0.0;
@@ -335,7 +337,7 @@ class _MushafPageState extends State<_MushafPage> {
       // (pages 1-2, sura openings) they are spread over the full height.
       final minH = (box.maxHeight.isFinite ? box.maxHeight - 32 : 0.0).clamp(0.0, double.infinity).toDouble();
       return SingleChildScrollView(
-        padding: const EdgeInsets.fromLTRB(14, 8, 14, 24),
+        padding: EdgeInsets.fromLTRB(14 + math.max(0.0, (box.maxWidth - 620) / 2), 8, 14 + math.max(0.0, (box.maxWidth - 620) / 2), 24),
         child: ConstrainedBox(
           constraints: BoxConstraints(minHeight: minH),
           child: Column(

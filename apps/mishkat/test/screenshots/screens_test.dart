@@ -188,7 +188,7 @@ void main() {
       await t.runAsync(() async {
         for (final k in <String>[
           'assets/data/names_99.json', 'assets/data/adhkar.json', 'assets/data/poems.json', 'assets/data/cities.json',
-          'assets/sounds/sounds.json', 'assets/sounds/img/images.json',
+          'assets/sounds/sounds.json', 'assets/sounds/img/images.json', 'assets/data/page-lines.json',
           'packages/mishkat_quran/assets/data/quran-uthmani.txt', 'packages/mishkat_quran/assets/data/quran-data.xml',
           'packages/mishkat_quran/assets/data/tafsir-muyassar.json',
         ]) {
