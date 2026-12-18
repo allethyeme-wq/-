@@ -60,6 +60,13 @@ ThemeData buildMishkatTheme(MishkatThemeSpec spec) {
           ? RoundedRectangleBorder(borderRadius: BorderRadius.circular(20), side: BorderSide(color: p.outline))
           : mishkatSurfaceShape(spec.button, borderColor: p.outline),
     ),
+    floatingActionButtonTheme: FloatingActionButtonThemeData(
+      backgroundColor: p.primary,
+      foregroundColor: buttonForeground(spec),
+      focusColor: Colors.transparent,
+      hoverColor: Colors.transparent,
+      shape: const CircleBorder(),
+    ),
     filledButtonTheme: FilledButtonThemeData(style: _filledStyle(spec, textTheme)),
     outlinedButtonTheme: OutlinedButtonThemeData(
       style: OutlinedButton.styleFrom(

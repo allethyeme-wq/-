@@ -26,7 +26,8 @@ class AdminPage extends StatelessWidget {
           children: <Widget>[
             if (controller.busy) const LinearProgressIndicator(minHeight: 2),
             if (controller.error != null) ErrorBanner(message: controller.error!),
-            Expanded(child: child),
+            // Keep the form width readable on tablets (switches were far from their labels).
+            Expanded(child: Align(alignment: Alignment.topCenter, child: ConstrainedBox(constraints: const BoxConstraints(maxWidth: 640), child: child))),
           ],
         ),
       ),
