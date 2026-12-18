@@ -124,6 +124,7 @@ Future<void> _open(WidgetTester tester, String title) async {
 }
 
 void main() {
+  contentRightsTests();
   testWidgets('no server address configured: clear message, nothing to press', (tester) async {
     await tester.pumpWidget(const MishkatAdminApp());
     await tester.pumpAndSettle();
@@ -371,5 +372,20 @@ void main() {
     await _open(tester, 'سجل العمليات');
     await tester.pumpAndSettle();
     expect(find.byKey(const ValueKey('login')), findsOneWidget);
+  });
+}
+
+void contentRightsTests() {
+  testWidgets('reciters/content page: reciters are off by default and a switch is saved', (tester) async {
+    final be = FakeBackend();
+    await _boot(tester, be, signedIn: true);
+    await _open(tester, 'القراء والمحتوى والتراخيص');
+    expect(tester.widget<SwitchListTile>(find.byKey(const ValueKey('reciter-reciterAlafasy'))).value, isFalse);
+    await tester.tap(find.byKey(const ValueKey('reciter-reciterAlafasy')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const ValueKey('save')));
+    await tester.pumpAndSettle();
+    expect(be.history.last.featureEnabled('reciterAlafasy'), isTrue);
+    expect(be.history.last.featureEnabled('reciterSudais'), isFalse);
   });
 }

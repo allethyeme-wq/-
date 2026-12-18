@@ -28,6 +28,11 @@ jobs:
         run: |
           flutter pub get
           flutter test test/screenshots --dart-define=SHOT_TAG=${{ inputs.tag }} --dart-define=SHOT_ONLY=${{ inputs.only }} --dart-define=SHOT_THEMES=${{ inputs.themes }}
+      - name: Admin screenshots
+        working-directory: apps/admin
+        run: |
+          flutter pub get
+          flutter test test/screenshots --dart-define=SHOT_TAG=${{ inputs.tag }}-admin
       - uses: actions/upload-artifact@v4
         with:
           name: screenshots-${{ inputs.tag }}
@@ -36,6 +41,8 @@ jobs:
         run: |
           mkdir -p docs/design_review/${{ inputs.tag }}
           cp -r apps/mishkat/build/screenshots/${{ inputs.tag }}/. docs/design_review/${{ inputs.tag }}/
+          mkdir -p docs/design_review/${{ inputs.tag }}-admin
+          cp -r apps/admin/build/screenshots/${{ inputs.tag }}-admin/. docs/design_review/${{ inputs.tag }}-admin/
           git config user.name "mishkat-bot"; git config user.email "bot@users.noreply.github.com"
           git add docs/design_review
           git commit -m "Design review screenshots: ${{ inputs.tag }}" || exit 0

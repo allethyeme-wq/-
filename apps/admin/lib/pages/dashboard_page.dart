@@ -3,6 +3,7 @@ import 'package:mishkat_shared/mishkat_shared.dart';
 
 import '../state/admin_controller.dart';
 import 'audit_page.dart';
+import 'content_rights_page.dart';
 import 'common.dart';
 import 'developer_page.dart';
 import 'features_page.dart';
@@ -16,12 +17,6 @@ class DashboardPage extends StatelessWidget {
   const DashboardPage({super.key, required this.controller});
   final AdminController controller;
 
-  static const List<(MishkatIconId, String, String)> later = <(MishkatIconId, String, String)>[
-    (MishkatIconId.quran, 'القراء والمصادر الصوتية', 'المرحلة 3'),
-    (MishkatIconId.adhkar, 'محتوى الأذكار والتعليم والشعر', 'المرحلة 4–5'),
-    (MishkatIconId.mediaLibrary, 'مكتبة الوسائط والتراخيص', 'المرحلة 6'),
-  ];
-
   void _open(BuildContext context, Widget page) => Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => page));
 
   @override
@@ -32,6 +27,7 @@ class DashboardPage extends StatelessWidget {
       (MishkatIconId.themes, 'الثيمات والحركة', 'الثيمات المتاحة ومدد الحركة', () => ThemesPage(controller: controller)),
       (MishkatIconId.info, 'النصوص', 'عناوين ونصوص التطبيق', () => TextsPage(controller: controller)),
       (MishkatIconId.settings, 'المطوّر والصيانة والتحديث', 'بيانات التواصل، وضع الصيانة، إصدارات التحديث', () => DeveloperPage(controller: controller)),
+      (MishkatIconId.quran, 'القراء والمحتوى والتراخيص', 'تفعيل القراء وحالة حقوق كل مصدر', () => ContentRightsPage(controller: controller)),
       (MishkatIconId.info, 'الرسائل والإعلانات', 'إنشاء وجدولة واستهداف الرسائل', () => MessagesPage(controller: controller)),
       (MishkatIconId.info, 'الإشعارات', 'إشعارات الدفع لأجهزة المستخدمين', () => NotificationsPage(controller: controller)),
       (MishkatIconId.info, 'النسخ والاسترجاع', 'سجل التغييرات والرجوع لنسخة سابقة', () => VersionsPage(controller: controller)),
@@ -75,22 +71,6 @@ class DashboardPage extends StatelessWidget {
                       ),
                     ),
                   ],
-                ),
-              ),
-            ),
-          const SectionTitle('قادمة في مراحل لاحقة'),
-          for (final (icon, title, phase) in later)
-            Padding(
-              padding: const EdgeInsets.only(bottom: 8),
-              child: Opacity(
-                opacity: 0.6,
-                child: MishkatCard(
-                  child: Row(children: <Widget>[
-                    MishkatIcon(icon, color: p.primary),
-                    const SizedBox(width: 12),
-                    Expanded(child: Text(title, style: TextStyle(color: p.textPrimary))),
-                    Text(phase, style: TextStyle(color: p.textSecondary, fontSize: 12)),
-                  ]),
                 ),
               ),
             ),
