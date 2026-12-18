@@ -281,13 +281,18 @@ class _MushafPageState extends State<_MushafPage> {
       var maxNat = 0.0;
       for (final ws in built) {
         if (ws.isEmpty) continue;
-        final tp = TextPainter(
-          text: TextSpan(style: st(ref), children: <InlineSpan>[for (final x in ws) TextSpan(text: x.$3 ? ' ${x.$1}' : ' ${x.$1}')]),
-          textDirection: TextDirection.rtl,
-        )..layout();
+        var total = 0.0;
+        for (final x in ws) {
+          final one = TextPainter(
+            text: TextSpan(text: ' ${x.$1}', style: x.$3 ? TextStyle(fontSize: ref * 0.85, height: 1.0) : st(ref)),
+            textDirection: TextDirection.rtl,
+          )..layout();
+          total += one.width;
+        }
+        final tp = (width: total);
         if (tp.width > maxNat) maxNat = tp.width;
       }
-      final fs = maxNat <= 0 ? ref : (ref * (w * 0.95 / maxNat)).clamp(8.0, ref).toDouble();
+      final fs = maxNat <= 0 ? ref : (ref * (w / maxNat)).clamp(8.0, ref).toDouble();
       final children = <Widget>[];
       for (var i = 0; i < lines.length; i++) {
         final l = lines[i];
@@ -323,7 +328,7 @@ class _MushafPageState extends State<_MushafPage> {
                             color: hl,
                             padding: EdgeInsets.only(left: l.centered ? fs * 0.22 : 0),
                             child: Text(isMark && marked ? '$txt•' : txt,
-                                style: isMark ? st(fs * 0.85).copyWith(color: cs.primary, height: 1.9) : st(fs).copyWith(height: 1.9)),
+                                style: isMark ? TextStyle(color: cs.primary, fontSize: fs * 0.85, height: 1.9) : st(fs).copyWith(height: 1.9)),
                           ),
                         );
                       }),
