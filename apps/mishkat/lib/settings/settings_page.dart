@@ -61,13 +61,32 @@ class SettingsPage extends StatelessWidget {
           ),
           ValueListenableBuilder<bool>(
             valueListenable: LiveBackgrounds.enabled,
-            builder: (context, on, _) => SwitchListTile(
-              key: const ValueKey('set-live'),
-              title: const Text('الخلفيات المتحركة'),
-              subtitle: const Text('أمواج، مطر، غيوم، نجوم… أوقفها لتوفير البطارية'),
-              value: on,
-              onChanged: (v) => LiveBackgrounds.save(prefs, v),
-            ),
+            builder: (context, on, _) {
+              final p = context.mishkat.palette;
+              return Padding(
+                padding: const EdgeInsets.only(bottom: 10),
+                child: Material(
+                  color: p.surface,
+                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20), side: BorderSide(color: p.outline)),
+                  clipBehavior: Clip.antiAlias,
+                  child: SwitchListTile(
+                    key: const ValueKey('set-live'),
+                    contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
+                    secondary: Container(
+                      width: 46,
+                      height: 46,
+                      decoration: BoxDecoration(color: p.primary.withValues(alpha: 0.10), borderRadius: BorderRadius.circular(14)),
+                      alignment: Alignment.center,
+                      child: Icon(Icons.water_outlined, color: p.primary, size: 24),
+                    ),
+                    title: const Text('الخلفيات المتحركة', style: TextStyle(fontWeight: FontWeight.w600)),
+                    subtitle: const Text('أمواج، مطر، غيوم، نجوم… أوقفها لتوفير البطارية'),
+                    value: on,
+                    onChanged: (v) => LiveBackgrounds.save(prefs, v),
+                  ),
+                ),
+              );
+            },
           ),
           const _GroupLabel('عن التطبيق'),
           if (config.buttonVisible('settings.contactDeveloper'))
