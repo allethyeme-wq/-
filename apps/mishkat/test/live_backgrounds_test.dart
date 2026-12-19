@@ -3,7 +3,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:mishkat_app/ui/live_backgrounds.dart';
 
 void main() {
-  motionTests();
+  group('motion', motionTests);
   testWidgets('LiveBackground renders a still frame without tickers under test', (t) async {
     await t.pumpWidget(const MaterialApp(home: SizedBox(width: 200, height: 300, child: LiveBackground(scene: LiveScene.rain))));
     await t.pumpAndSettle(); // would hang if a ticker were running
