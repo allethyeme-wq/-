@@ -281,7 +281,8 @@ class _LiveBackgroundState extends State<LiveBackground> with SingleTickerProvid
         WidgetsBinding.instance.addPostFrameCallback((_) {
           if (mounted) _sync(want);
         });
-        return RepaintBoundary(
+        return ClipRect(
+          child: RepaintBoundary(
           child: AnimatedSwitcher(
             duration: const Duration(milliseconds: 700),
             child: CustomPaint(
@@ -289,6 +290,7 @@ class _LiveBackgroundState extends State<LiveBackground> with SingleTickerProvid
               painter: _ScenePainter(widget.scene, _t),
               child: widget.child == null ? const SizedBox.expand() : SizedBox.expand(child: widget.child),
             ),
+          ),
           ),
         );
       },
