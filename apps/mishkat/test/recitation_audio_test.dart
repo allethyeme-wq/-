@@ -142,6 +142,9 @@ void main() {
 
   testWidgets('dashboard-enabled reciter appears and the video carries recitation; default has none', (t) async {
     final loaded = _load();
+    t.view.physicalSize = const Size(800, 3200);
+    t.view.devicePixelRatio = 1;
+    addTearDown(t.view.reset);
     Widget app(RemoteConfig c, _Enc e, Future<Uint8List> Function(String) f) => MaterialApp(
         home: Directionality(
             textDirection: TextDirection.rtl,

@@ -113,6 +113,8 @@ void main() {
     await t.pumpAndSettle();
     expect(find.byKey(const ValueKey('set-themes')), findsOneWidget);
     expect(find.byKey(const ValueKey('set-licenses')), findsOneWidget);
+    await t.scrollUntilVisible(find.byKey(const ValueKey('open-lab')), 200);
+    await t.pumpAndSettle();
     await t.tap(find.byKey(const ValueKey('open-lab')));
     await t.pumpAndSettle();
     expect(find.text('مِشكاة — مختبر التصميم'), findsOneWidget);
