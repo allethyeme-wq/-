@@ -58,34 +58,44 @@ const List<CardStyle> kCardStyles = <CardStyle>[
 ];
 
 class VerseCard extends StatelessWidget {
-  const VerseCard({super.key, required this.text, required this.reference, required this.style, this.fontSize = 28});
+  const VerseCard({super.key, required this.text, required this.reference, required this.style, this.fontSize = 28, this.scene});
   final String text;
   final String reference;
   final CardStyle style;
   final double fontSize;
 
+  /// Optional live scene behind the verse (still frame in the saved PNG; animated in the video).
+  final LiveScene? scene;
+
   @override
-  Widget build(BuildContext context) => Container(
-        width: 360,
-        padding: const EdgeInsets.all(28),
-        color: style.background,
-        child: Directionality(
-          textDirection: TextDirection.rtl,
-          child: Column(mainAxisSize: MainAxisSize.min, children: <Widget>[
-            Text(text,
-                key: const ValueKey('card-text'),
-                textAlign: TextAlign.center,
-                style: TextStyle(
-                    fontFamily: 'KFGQPCHafs', package: 'mishkat_quran', fontSize: fontSize, height: 2, color: style.foreground)),
-            const SizedBox(height: 16),
-            Text(reference,
-                key: const ValueKey('card-ref'),
-                style: TextStyle(color: style.foreground.withValues(alpha: 0.75), fontSize: 14)),
-            const SizedBox(height: 6),
-            Text('مِشكاة', style: TextStyle(color: style.foreground.withValues(alpha: 0.5), fontSize: 12)),
-          ]),
-        ),
-      );
+  Widget build(BuildContext context) {
+    final fg = scene == null ? style.foreground : const Color(0xFFFFFFFF);
+    final content = Padding(
+      padding: const EdgeInsets.all(28),
+      child: Directionality(
+        textDirection: TextDirection.rtl,
+        child: Column(mainAxisSize: MainAxisSize.min, children: <Widget>[
+          Text(text,
+              key: const ValueKey('card-text'),
+              textAlign: TextAlign.center,
+              style: TextStyle(fontFamily: 'KFGQPCHafs', package: 'mishkat_quran', fontSize: fontSize, height: 2, color: fg)),
+          const SizedBox(height: 16),
+          Text(reference, key: const ValueKey('card-ref'), style: TextStyle(color: fg.withValues(alpha: 0.75), fontSize: 14)),
+          const SizedBox(height: 6),
+          Text('مِشكاة', style: TextStyle(color: fg.withValues(alpha: 0.5), fontSize: 12)),
+        ]),
+      ),
+    );
+    if (scene == null) return Container(width: 360, color: style.background, child: content);
+    return SizedBox(
+      width: 360,
+      child: Stack(children: <Widget>[
+        Positioned.fill(child: LiveBackground(key: ValueKey('card-live-${scene!.name}'), scene: scene!)),
+        Positioned.fill(child: Container(color: const Color(0x61000000))),
+        content,
+      ]),
+    );
+  }
 }
 
 /// Renders the boundary to PNG bytes.
@@ -238,6 +248,7 @@ class _PublishPageState extends State<PublishPage> {
                             text: rangeText(data, _sura, _from, _to),
                             reference: rangeReference(data, _sura, _from, _to),
                             style: _style,
+                            scene: _scene,
                             fontSize: _size),
                       ),
                     ),
