@@ -1,10 +1,12 @@
 import 'dart:io';
 import 'dart:typed_data';
+import 'dart:ui' as ui;
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mishkat_app/publish/publish_page.dart';
 import 'package:mishkat_app/publish/video_render.dart';
+import 'package:mishkat_app/ui/live_backgrounds.dart';
 import 'package:mishkat_quran/mishkat_quran.dart';
 import 'package:mishkat_shared/mishkat_shared.dart';
 
@@ -237,5 +239,33 @@ void main() {
             child: PublishPage(config: cfg2, sink: _Sink(), loader: () async => loaded, encoderFactory: _FakeEncoder.new))));
     await t.pumpAndSettle();
     expect(find.byKey(const ValueKey('pub-video')), findsNothing);
+  });
+
+  test('live scene keeps frame count and audio identical to no scene', () async {
+    final plan = buildPlan(data, 112, 1, 2, clipDurations: <int, Duration>{
+      1: const Duration(seconds: 1), 2: const Duration(seconds: 1)});
+    final a = _FakeEncoder(), b = _FakeEncoder();
+    await renderVideo(plan: plan, encoder: a, path: 'a', style: kCardStyles.first, width: 64, height: 96, fps: 10);
+    await renderVideo(plan: plan, encoder: b, path: 'b', style: kCardStyles.first, width: 64, height: 96, fps: 10, scene: LiveScene.waves);
+    expect(b.frames, a.frames);
+    expect(b.audio, a.audio);
+    expect(b.badSize, 0);
+    expect(b.audioSilent, a.audioSilent);
+  });
+
+  test('every live scene paints deterministically and changes over time', () async {
+    Future<Uint8List> shot(LiveScene s, double t) async {
+      final rec = ui.PictureRecorder();
+      paintLiveScene(Canvas(rec), const Size(48, 64), s, t);
+      final img = await rec.endRecording().toImage(48, 64);
+      return (await img.toByteData(format: ui.ImageByteFormat.rawRgba))!.buffer.asUint8List();
+    }
+
+    for (final s in LiveScene.values) {
+      final a = await shot(s, 3.0), a2 = await shot(s, 3.0), b = await shot(s, 9.5);
+      expect(a, a2, reason: '${s.name} deterministic');
+      expect(a.any((v) => v != 0), isTrue, reason: '${s.name} paints');
+      expect(a, isNot(b), reason: '${s.name} moves');
+    }
   });
 }

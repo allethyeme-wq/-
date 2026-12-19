@@ -5,6 +5,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import '../design_lab/design_lab_page.dart';
 import '../design_lab/motion_tab.dart';
+import '../ui/live_backgrounds.dart';
 import '../design_lab/themes_tab.dart';
 import '../ui/mishkat_ui.dart';
 import 'licenses_data.dart';
@@ -56,6 +57,16 @@ class SettingsPage extends StatelessWidget {
             onTap: () => _push(
               context,
               Scaffold(appBar: AppBar(title: const Text('الحركة والاهتزاز')), body: MotionTab(settings: motion)),
+            ),
+          ),
+          ValueListenableBuilder<bool>(
+            valueListenable: LiveBackgrounds.enabled,
+            builder: (context, on, _) => SwitchListTile(
+              key: const ValueKey('set-live'),
+              title: const Text('الخلفيات المتحركة'),
+              subtitle: const Text('أمواج، مطر، غيوم، نجوم… أوقفها لتوفير البطارية'),
+              value: on,
+              onChanged: (v) => LiveBackgrounds.save(prefs, v),
             ),
           ),
           const _GroupLabel('عن التطبيق'),

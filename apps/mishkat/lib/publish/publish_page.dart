@@ -8,6 +8,7 @@ import 'package:mishkat_quran/mishkat_quran.dart';
 import 'package:mishkat_shared/mishkat_shared.dart';
 
 import '../quran/quran_loader.dart';
+import '../ui/live_backgrounds.dart';
 import '../ui/mishkat_ui.dart';
 import 'recitation_audio.dart';
 import 'video_render.dart';
@@ -118,6 +119,7 @@ class _PublishPageState extends State<PublishPage> {
   final GlobalKey _boundary = GlobalKey();
   int _sura = 1, _from = 1, _to = 1;
   CardStyle _style = kCardStyles.first;
+  LiveScene? _scene;
   double _size = 28;
   String? _msg;
   double? _progress;
@@ -169,6 +171,7 @@ class _PublishPageState extends State<PublishPage> {
           encoder: factory(),
           path: path,
           style: _style,
+          scene: _scene,
           audio: rec?.samples,
           onProgress: (p) => setState(() => _progress = rec == null ? p : 0.2 + p * 0.8),
           cancelled: () => _cancel);
@@ -289,6 +292,24 @@ class _PublishPageState extends State<PublishPage> {
                       label: Text(s.name),
                       selected: _style.id == s.id,
                       onSelected: (_) => setState(() => _style = s),
+                    ),
+                ]),
+                const SizedBox(height: 10),
+                const Text('خلفية متحركة للفيديو'),
+                const SizedBox(height: 6),
+                Wrap(spacing: 8, runSpacing: 8, children: <Widget>[
+                  ChoiceChip(
+                    key: const ValueKey('pub-scene-none'),
+                    label: const Text('بدون'),
+                    selected: _scene == null,
+                    onSelected: (_) => setState(() => _scene = null),
+                  ),
+                  for (final sc in LiveScene.values)
+                    ChoiceChip(
+                      key: ValueKey('pub-scene-${sc.name}'),
+                      label: Text(kLiveSceneNames[sc] ?? sc.name),
+                      selected: _scene == sc,
+                      onSelected: (_) => setState(() => _scene = sc),
                     ),
                 ]),
                 Row(children: <Widget>[

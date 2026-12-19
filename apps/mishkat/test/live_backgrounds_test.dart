@@ -1,0 +1,24 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:mishkat_app/ui/live_backgrounds.dart';
+
+void main() {
+  testWidgets('LiveBackground renders a still frame without tickers under test', (t) async {
+    await t.pumpWidget(const MaterialApp(home: SizedBox(width: 200, height: 300, child: LiveBackground(scene: LiveScene.rain))));
+    await t.pumpAndSettle(); // would hang if a ticker were running
+    expect(find.byType(LiveBackground), findsOneWidget);
+  });
+
+  testWidgets('animate:false stays still for every scene', (t) async {
+    for (final s in LiveScene.values) {
+      await t.pumpWidget(MaterialApp(home: SizedBox(width: 120, height: 160, child: LiveBackground(scene: s, animate: false))));
+      await t.pumpAndSettle();
+    }
+  });
+
+  test('every scene has an Arabic name', () {
+    for (final s in LiveScene.values) {
+      expect(kLiveSceneNames[s], isNotNull);
+    }
+  });
+}

@@ -4,6 +4,7 @@ import 'dart:math' as math;
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import '../ui/live_backgrounds.dart';
 import 'package:flutter/services.dart';
 import 'package:just_audio/just_audio.dart';
 import 'package:mishkat_shared/mishkat_shared.dart';
@@ -85,6 +86,23 @@ const Map<String, (IconData, List<Color>)> kSoundLook = <String, (IconData, List
   'كهوف': (Icons.terrain, <Color>[Color(0xFF6B5B4E), Color(0xFF2E2620)]),
   'حشرات': (Icons.bug_report, <Color>[Color(0xFF9AA64B), Color(0xFF55601F)]),
 };
+/// Which moving scene goes with each sound category.
+const Map<String, LiveScene> kSoundScene = <String, LiveScene>{
+  'بحر': LiveScene.waves,
+  'بحيرات': LiveScene.waves,
+  'أنهار': LiveScene.waves,
+  'شلالات': LiveScene.waves,
+  'مطر': LiveScene.rain,
+  'عواصف': LiveScene.rain,
+  'رياح': LiveScene.wind,
+  'غابات': LiveScene.wind,
+  'طيور': LiveScene.birds,
+  'ليل': LiveScene.stars,
+  'حشرات': LiveScene.stars,
+  'كهوف': LiveScene.clouds,
+  'نار': LiveScene.sunset,
+};
+
 (IconData, List<Color>) soundLook(String c) =>
     kSoundLook[c] ?? (Icons.graphic_eq, const <Color>[Color(0xFF607D8B), Color(0xFF263238)]);
 
@@ -175,9 +193,17 @@ class _SoundsPageState extends State<SoundsPage> {
       borderRadius: radius ?? BorderRadius.circular(18),
       child: Stack(children: <Widget>[
         Positioned.fill(child: DecoratedBox(decoration: BoxDecoration(gradient: LinearGradient(colors: look.$2)))),
-        if (img != null)
-          Positioned.fill(
-              child: Image.asset(img.file, key: Key('bg-$cat'), fit: BoxFit.cover, errorBuilder: (_, __, ___) => const SizedBox.shrink())),
+        // Moving scene when allowed; the licensed still photo (with its credit) when the user turned motion off.
+        Positioned.fill(
+          child: ValueListenableBuilder<bool>(
+            valueListenable: LiveBackgrounds.enabled,
+            builder: (context, live, _) => (live && kSoundScene[cat] != null)
+                ? LiveBackground(key: Key('live-$cat'), scene: kSoundScene[cat]!)
+                : (img == null
+                    ? const SizedBox.shrink()
+                    : Image.asset(img.file, key: Key('bg-$cat'), fit: BoxFit.cover, errorBuilder: (_, __, ___) => const SizedBox.shrink())),
+          ),
+        ),
         Positioned.fill(
             child: DecoratedBox(
                 decoration: BoxDecoration(

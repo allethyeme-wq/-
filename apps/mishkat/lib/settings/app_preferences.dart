@@ -1,10 +1,14 @@
 import 'package:mishkat_shared/mishkat_shared.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import '../ui/live_backgrounds.dart';
+
 /// Local, on-device user preferences (theme and motion). Server-controlled
 /// settings (enabled themes, remote texts) are added in Phase 2.
 class AppPreferences {
-  AppPreferences(this._prefs);
+  AppPreferences(this._prefs) {
+    LiveBackgrounds.load(_prefs);
+  }
 
   final SharedPreferences _prefs;
 

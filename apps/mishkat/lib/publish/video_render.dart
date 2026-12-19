@@ -4,6 +4,7 @@ import 'dart:ui' as ui;
 import 'package:flutter/material.dart';
 import 'package:mishkat_quran/mishkat_quran.dart';
 
+import '../ui/live_backgrounds.dart';
 import 'publish_page.dart';
 import 'recitation_audio.dart';
 
@@ -95,22 +96,26 @@ Future<String> renderVideo({
   void Function(double progress)? onProgress,
   bool Function()? cancelled,
   Int16List? audio,
+  LiveScene? scene,
 }) async {
   assert(kSampleRate % fps == 0, 'fps must divide the sample rate');
   final total = plan.frameCount(fps);
+  // With a live scene the text is white over a dark scrim; the scene is a pure function of frame time,
+  // so audio slicing and frame count are untouched.
+  final fg = scene == null ? style.foreground : const Color(0xFFFFFFFF);
   final painters = <VideoSegment, _SegPainter>{};
   for (final s in plan.segments) {
     final tp = TextPainter(
       text: TextSpan(
           text: s.text,
-          style: TextStyle(fontFamily: 'KFGQPCHafs', package: 'mishkat_quran', fontSize: 44, height: 2, color: style.foreground)),
+          style: TextStyle(fontFamily: 'KFGQPCHafs', package: 'mishkat_quran', fontSize: 44, height: 2, color: fg)),
       textDirection: TextDirection.rtl,
       textAlign: TextAlign.center,
     )..layout(maxWidth: width * 0.84);
     painters[s] = _SegPainter(tp);
   }
   final refPainter = TextPainter(
-    text: TextSpan(text: plan.reference, style: TextStyle(fontSize: 26, color: style.foreground.withValues(alpha: 0.75))),
+    text: TextSpan(text: plan.reference, style: TextStyle(fontSize: 26, color: fg.withValues(alpha: 0.75))),
     textDirection: TextDirection.rtl,
   )..layout(maxWidth: width * 0.84);
   final audioBytes = Uint8List((kSampleRate ~/ fps) * 2); // zeros = silence
@@ -121,6 +126,10 @@ Future<String> renderVideo({
     final rec = ui.PictureRecorder();
     final c = Canvas(rec);
     c.drawRect(Rect.fromLTWH(0, 0, width.toDouble(), height.toDouble()), Paint()..color = style.background);
+    if (scene != null) {
+      paintLiveScene(c, Size(width.toDouble(), height.toDouble()), scene, i / fps);
+      c.drawRect(Rect.fromLTWH(0, 0, width.toDouble(), height.toDouble()), Paint()..color = const Color(0x61000000));
+    }
     final seg = plan.at(t) ?? plan.segments.last;
     final tp = painters[seg]!.tp;
     final a = _alpha(t, seg);
