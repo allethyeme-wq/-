@@ -66,10 +66,8 @@ class SettingsPage extends StatelessWidget {
               final p = context.mishkat.palette;
               return Padding(
                 padding: const EdgeInsets.only(bottom: 10),
-                child: Material(
-                  color: p.surface,
-                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20), side: BorderSide(color: p.outline)),
-                  clipBehavior: Clip.antiAlias,
+                child: GlassSurface(
+                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20), side: BorderSide(color: glassEdge(p))),
                   child: SwitchListTile(
                     key: const ValueKey('set-live'),
                     contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
@@ -148,9 +146,8 @@ class _SettingTile extends StatelessWidget {
     final tt = Theme.of(context).textTheme;
     return Padding(
       padding: const EdgeInsets.only(bottom: 10),
-      child: Material(
-        color: p.surface,
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20), side: BorderSide(color: p.outline)),
+      child: GlassSurface(
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20), side: BorderSide(color: glassEdge(p))),
         child: InkWell(
           borderRadius: BorderRadius.circular(20),
           onTap: onTap,
