@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import '../ui/glass.dart';
 import 'package:mishkat_shared/mishkat_shared.dart';
 import 'package:timezone/timezone.dart' as tz;
 
@@ -77,6 +78,9 @@ class _PrayerPageState extends State<PrayerPage> {
     final c = widget.controller;
     return Scaffold(
       appBar: AppBar(
+        backgroundColor: Colors.transparent,
+        scrolledUnderElevation: 0,
+        flexibleSpace: const GlassBarBackground(),
         title: const Text('مواقيت الصلاة'),
         actions: <Widget>[
           IconButton(

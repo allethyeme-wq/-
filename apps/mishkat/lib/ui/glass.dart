@@ -40,7 +40,7 @@ class _BackdropPainter extends CustomPainter {
             ..shader = RadialGradient(colors: <Color>[col.withValues(alpha: a), col.withValues(alpha: 0)]).createShader(Rect.fromCircle(center: o, radius: r)));
     }
 
-    final k = dark ? 0.34 : 0.22;
+    final k = dark ? 0.40 : 0.30;
     blob(Offset(s.width * 0.9, s.height * 0.06), s.shortestSide * 0.95, primary, k);
     blob(Offset(s.width * 0.05, s.height * 0.42), s.shortestSide * 0.85, accent, k * 0.8);
     blob(Offset(s.width * 0.85, s.height * 0.86), s.shortestSide * 0.9, primary, k * 0.7);
@@ -52,7 +52,7 @@ class _BackdropPainter extends CustomPainter {
 
 /// Translucent blurred surface with a light edge. [shape] carries the theme's silhouette.
 class GlassSurface extends StatelessWidget {
-  const GlassSurface({super.key, required this.shape, required this.child, this.enabled = true, this.tint, this.sigma = 14});
+  const GlassSurface({super.key, required this.shape, required this.child, this.enabled = true, this.tint, this.sigma = 16});
   final ShapeBorder shape;
   final Widget child;
   final bool enabled;
@@ -65,7 +65,7 @@ class GlassSurface extends StatelessWidget {
     final p = context.mishkat.palette;
     final dark = isDarkPalette(p);
     final reduced = MishkatMotion.of(context).reduced;
-    final base = (tint ?? p.surface).withValues(alpha: dark ? 0.55 : 0.64);
+    final base = (tint ?? p.surface).withValues(alpha: dark ? 0.44 : 0.50);
     final baseDeco = ShapeDecoration(
       shape: shape,
       color: base,
@@ -73,13 +73,20 @@ class GlassSurface extends StatelessWidget {
     );
     final sheenDeco = ShapeDecoration(
       shape: shape,
+      // Diagonal reflection: bright upper corner, clear glass in the middle, faint rim light at the far corner.
       gradient: LinearGradient(
         begin: Alignment.topRight,
         end: Alignment.bottomLeft,
-        colors: <Color>[Colors.white.withValues(alpha: dark ? 0.10 : 0.50), Colors.white.withValues(alpha: dark ? 0.02 : 0.10)],
+        stops: const <double>[0, 0.42, 0.7, 1],
+        colors: <Color>[
+          Colors.white.withValues(alpha: dark ? 0.16 : 0.62),
+          Colors.white.withValues(alpha: dark ? 0.03 : 0.10),
+          Colors.white.withValues(alpha: dark ? 0.02 : 0.06),
+          Colors.white.withValues(alpha: dark ? 0.08 : 0.30),
+        ],
       ),
     );
-    final body = DecoratedBox(decoration: baseDeco, child: DecoratedBox(decoration: sheenDeco, child: Material(type: MaterialType.transparency, child: child)));
+    final body = DecoratedBox(decoration: baseDeco, child: DecoratedBox(decoration: sheenDeco, child: CustomPaint(foregroundPainter: _EdgeLight(shape, dark), child: Material(type: MaterialType.transparency, child: child))));
     return ClipPath(
       clipper: ShapeBorderClipper(shape: shape),
       child: reduced ? body : BackdropFilter(filter: ui.ImageFilter.blur(sigmaX: sigma, sigmaY: sigma), child: body),
@@ -120,6 +127,7 @@ class GlassNavBar extends StatelessWidget {
             child: Row(children: <Widget>[
               for (final it in items)
                 Expanded(
+                  flex: it.selected ? 2 : 1,
                   child: Semantics(
                     button: true,
                     selected: it.selected,
@@ -162,4 +170,62 @@ class GlassNavBar extends StatelessWidget {
       ),
     );
   }
+}
+
+/// Soft edge lighting: a hairline that is bright where light hits (top-right) and fades to near nothing.
+class _EdgeLight extends CustomPainter {
+  const _EdgeLight(this.shape, this.dark);
+  final ShapeBorder shape;
+  final bool dark;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final rect = Offset.zero & size;
+    final path = shape.getOuterPath(rect);
+    final paint = Paint()
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 1.2
+      ..shader = LinearGradient(begin: Alignment.topRight, end: Alignment.bottomLeft, stops: const <double>[0, 0.35, 0.75, 1], colors: <Color>[
+        Colors.white.withValues(alpha: dark ? 0.55 : 0.95),
+        Colors.white.withValues(alpha: dark ? 0.10 : 0.35),
+        Colors.white.withValues(alpha: dark ? 0.06 : 0.20),
+        Colors.white.withValues(alpha: dark ? 0.30 : 0.70),
+      ]).createShader(rect);
+    canvas.drawPath(path, paint);
+  }
+
+  @override
+  bool shouldRepaint(_EdgeLight o) => o.shape != shape || o.dark != dark;
+}
+
+/// Glass app-bar background (use as AppBar.flexibleSpace with transparent backgroundColor).
+class GlassBarBackground extends StatelessWidget {
+  const GlassBarBackground({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    final p = context.mishkat.palette;
+    final dark = isDarkPalette(p);
+    final reduced = MishkatMotion.of(context).reduced;
+    final fill = DecoratedBox(
+      decoration: BoxDecoration(
+        color: p.surface.withValues(alpha: dark ? 0.50 : 0.58),
+        border: Border(bottom: BorderSide(color: Colors.white.withValues(alpha: dark ? 0.14 : 0.8))),
+      ),
+    );
+    return ClipRect(child: reduced ? fill : BackdropFilter(filter: ui.ImageFilter.blur(sigmaX: 16, sigmaY: 16), child: fill));
+  }
+}
+
+/// Wraps a main page with the glass tab bar below it (page keeps the whole area above the bar).
+class MainNavShell extends StatelessWidget {
+  const MainNavShell({super.key, required this.items, required this.child});
+  final List<GlassNavItem> items;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) => Column(children: <Widget>[
+        Expanded(child: MediaQuery.removePadding(context: context, removeBottom: true, child: child)),
+        GlassNavBar(items: items),
+      ]);
 }

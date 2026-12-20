@@ -1,6 +1,7 @@
 import 'dart:math' as math;
 import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
+import '../ui/glass.dart';
 import 'package:mishkat_shared/mishkat_shared.dart';
 import '../ui/mishkat_ui.dart';
 import 'page_lines.dart';
@@ -129,6 +130,9 @@ class _ReaderPageState extends State<ReaderPage> {
     final sura = data.sura(first.sura);
     return Scaffold(
       appBar: AppBar(
+        backgroundColor: Colors.transparent,
+        scrolledUnderElevation: 0,
+        flexibleSpace: const GlassBarBackground(),
         title: FittedBox(fit: BoxFit.scaleDown, alignment: AlignmentDirectional.centerStart, child: Text('${sura.name} — الجزء ${arabicDigits(data.juzOf(first.sura, first.aya))}', maxLines: 1)),
         actions: <Widget>[
           IconButton(
@@ -173,8 +177,12 @@ class _ReaderPageState extends State<ReaderPage> {
             ),
           ),
           Padding(
-            padding: const EdgeInsets.fromLTRB(12, 0, 12, 2),
-            child: Row(children: <Widget>[
+            padding: const EdgeInsets.fromLTRB(12, 2, 12, 4),
+            child: GlassSurface(
+              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(22), side: BorderSide(color: glassEdge(context.mishkat.palette))),
+              child: Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 12),
+                child: Row(children: <Widget>[
               Text('${_page}', key: const ValueKey('page-indicator'), style: Theme.of(context).textTheme.labelLarge?.copyWith(fontWeight: FontWeight.w700)),
               Expanded(
                 child: Slider(
@@ -190,8 +198,16 @@ class _ReaderPageState extends State<ReaderPage> {
               ),
               Text('${QuranData.pageCount}', style: Theme.of(context).textTheme.labelMedium),
             ]),
+              ),
+            ),
           ),
-          RecitationBar(player: widget.player, store: widget.store),
+          Padding(
+            padding: const EdgeInsets.fromLTRB(12, 0, 12, 8),
+            child: GlassSurface(
+              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(22), side: BorderSide(color: glassEdge(context.mishkat.palette))),
+              child: RecitationBar(player: widget.player, store: widget.store),
+            ),
+          ),
         ],
       ),
     );
@@ -445,8 +461,11 @@ class _SuraHeader extends StatelessWidget {
     final clip = spec.isBase ? RoundedRectangleBorder(borderRadius: BorderRadius.circular(18)) : mishkatSurfaceShape(spec.button);
     return Container(
       margin: const EdgeInsets.symmetric(vertical: 10),
-      decoration: ShapeDecoration(shape: shape, color: Color.alphaBlend(p.primary.withValues(alpha: 0.08), p.surface)),
-      child: ClipPath(
+      child: GlassSurface(
+        shape: shape,
+        tint: Color.alphaBlend(p.primary.withValues(alpha: 0.08), p.surface),
+        sigma: 10,
+        child: ClipPath(
         clipper: ShapeBorderClipper(shape: clip),
         child: CustomPaint(
           foregroundPainter: OrnamentPainter(spec.ornament, p.primary.withValues(alpha: 0.10)),
@@ -463,6 +482,7 @@ class _SuraHeader extends StatelessWidget {
               Icon(Icons.star_border_rounded, size: 18, color: p.accent),
             ]),
           ),
+        ),
         ),
       ),
     );

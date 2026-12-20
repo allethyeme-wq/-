@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../ui/glass.dart';
 import 'package:flutter/services.dart';
 import 'package:mishkat_shared/mishkat_shared.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -33,7 +34,7 @@ class SettingsPage extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: const Text('الإعدادات')),
+      appBar: AppBar(title: const Text('الإعدادات'), backgroundColor: Colors.transparent, scrolledUnderElevation: 0, flexibleSpace: const GlassBarBackground()),
       body: ListView(
         padding: const EdgeInsets.fromLTRB(18, 8, 18, 28),
         children: <Widget>[

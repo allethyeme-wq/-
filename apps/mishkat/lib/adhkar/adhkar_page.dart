@@ -1,6 +1,7 @@
 import 'dart:convert';
 
 import 'package:flutter/material.dart';
+import '../ui/glass.dart';
 import '../ui/mishkat_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:mishkat_shared/mishkat_shared.dart';
@@ -126,7 +127,7 @@ class _AdhkarPageState extends State<AdhkarPage> {
 
   @override
   Widget build(BuildContext context) => Scaffold(
-        appBar: AppBar(title: const Text('الأذكار')),
+        appBar: AppBar(title: const Text('الأذكار'), backgroundColor: Colors.transparent, scrolledUnderElevation: 0, flexibleSpace: const GlassBarBackground()),
         body: FutureBuilder<List<AdhkarChapter>>(
           future: _f,
           builder: (context, snap) {

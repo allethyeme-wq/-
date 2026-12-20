@@ -91,7 +91,7 @@ class _HomePageState extends State<HomePage> {
     super.dispose();
   }
 
-  void _open(BuildContext context, String id) {
+  Widget? _pageFor(String id) {
     final s = _services;
     final cfg = widget.config;
     Widget? page;
@@ -128,10 +128,45 @@ class _HomePageState extends State<HomePage> {
       case 'namesOfAllah':
         page = NamesPage(prefs: widget.prefs);
     }
+    return page;
+  }
+
+  /// Main pages carry the glass tab bar; full-space screens (the Mushaf reader, tools) do not.
+  static const Set<String> _withNav = <String>{'adhkar', 'prayer', 'settings'};
+
+  Widget _settingsPage() => SettingsPage(theme: widget.theme, motion: widget.motion, prefs: widget.prefs, config: widget.config);
+
+  void _open(BuildContext context, String id, {bool replace = false}) {
+    final page = id == 'settings' ? _settingsPage() : _pageFor(id);
     if (page == null) return;
-    Navigator.of(context).push<void>(MaterialPageRoute<void>(
-      builder: (_) => Directionality(textDirection: TextDirection.rtl, child: page!),
-    ));
+    final wrapped = _withNav.contains(id) ? MainNavShell(items: _navItems(id), child: page) : page;
+    final route = MaterialPageRoute<void>(builder: (_) => Directionality(textDirection: TextDirection.rtl, child: wrapped));
+    final nav = Navigator.of(context);
+    replace ? nav.pushReplacement<void, void>(route) : nav.push<void>(route);
+  }
+
+  /// Tab bar items. [current] is 'home' on the home screen; on a main page it is that page's id.
+  List<GlassNavItem> _navItems(String current) {
+    final cfg = widget.config;
+    final home = current == 'home';
+    void go(String id) {
+      if (id == current) return;
+      if (id == 'home') {
+        Navigator.of(context).popUntil((r) => r.isFirst);
+      } else {
+        _open(context, id, replace: !home);
+      }
+    }
+
+    GlassNavItem item(String id, String label, Widget icon) =>
+        GlassNavItem(key: ValueKey('nav-$id'), icon: icon, label: label, selected: id == current, onTap: () => go(id));
+    return <GlassNavItem>[
+      item('home', 'الرئيسية', const Icon(Icons.grid_view_rounded)),
+      if (cfg.sectionEnabled('quran')) item('quran', 'المصحف', const MishkatIcon(MishkatIconId.quran)),
+      if (cfg.sectionEnabled('adhkar')) item('adhkar', 'الأذكار', const MishkatIcon(MishkatIconId.adhkar)),
+      if (cfg.sectionEnabled('prayer')) item('prayer', 'المواقيت', const MishkatIcon(MishkatIconId.prayer)),
+      if (cfg.sectionEnabled('settings')) item('settings', 'الإعدادات', const MishkatIcon(MishkatIconId.settings)),
+    ];
   }
 
   @override
@@ -156,26 +191,7 @@ class _HomePageState extends State<HomePage> {
       );
     }
 
-    final navItems = <GlassNavItem>[
-      GlassNavItem(key: const ValueKey('nav-home'), icon: const Icon(Icons.grid_view_rounded), label: 'الرئيسية', selected: true, onTap: () {}),
-      if (cfg.sectionEnabled('quran'))
-        GlassNavItem(key: const ValueKey('nav-quran'), icon: const MishkatIcon(MishkatIconId.quran), label: 'المصحف', onTap: () => _open(context, 'quran')),
-      if (cfg.sectionEnabled('adhkar'))
-        GlassNavItem(key: const ValueKey('nav-adhkar'), icon: const MishkatIcon(MishkatIconId.adhkar), label: 'الأذكار', onTap: () => _open(context, 'adhkar')),
-      if (cfg.sectionEnabled('prayer'))
-        GlassNavItem(key: const ValueKey('nav-prayer'), icon: const MishkatIcon(MishkatIconId.prayer), label: 'المواقيت', onTap: () => _open(context, 'prayer')),
-      if (cfg.sectionEnabled('settings'))
-        GlassNavItem(
-            key: const ValueKey('nav-settings'),
-            icon: const MishkatIcon(MishkatIconId.settings),
-            label: 'الإعدادات',
-            onTap: () => Navigator.of(context).push<void>(MaterialPageRoute<void>(
-                  builder: (_) => Directionality(
-                    textDirection: TextDirection.rtl,
-                    child: SettingsPage(theme: widget.theme, motion: widget.motion, prefs: widget.prefs, config: cfg),
-                  ),
-                ))),
-    ];
+    final navItems = _navItems('home');
     return Scaffold(
       extendBody: true,
       bottomNavigationBar: GlassNavBar(items: navItems),
@@ -198,12 +214,7 @@ class _HomePageState extends State<HomePage> {
                     key: const ValueKey('open-settings'),
                     tooltip: 'الإعدادات',
                     icon: const MishkatIcon(MishkatIconId.settings),
-                    onPressed: () => Navigator.of(context).push<void>(MaterialPageRoute<void>(
-                      builder: (_) => Directionality(
-                        textDirection: TextDirection.rtl,
-                        child: SettingsPage(theme: widget.theme, motion: widget.motion, prefs: widget.prefs, config: cfg),
-                      ),
-                    )),
+                    onPressed: () => _open(context, 'settings'),
                   ),
               ]),
               const SizedBox(height: 14),
