@@ -10,6 +10,7 @@ import 'push/push_registrar.dart';
 import 'remote/remote_controller.dart';
 import 'remote/remote_overlay.dart';
 import 'settings/app_preferences.dart';
+import 'ui/glass.dart';
 
 /// Root widget of the Mishkat user app.
 class MishkatApp extends StatefulWidget {
@@ -113,7 +114,17 @@ class _MishkatAppState extends State<MishkatApp> with WidgetsBindingObserver {
         return MaterialApp(
           title: 'مِشكاة',
           debugShowCheckedModeBanner: false,
-          theme: _theme.themeData,
+          theme: _theme.themeData.copyWith(
+            scaffoldBackgroundColor: Colors.transparent,
+            pageTransitionsTheme: const PageTransitionsTheme(builders: <TargetPlatform, PageTransitionsBuilder>{
+              TargetPlatform.android: _GlassPageTransitions(),
+              TargetPlatform.iOS: _GlassPageTransitions(),
+              TargetPlatform.macOS: _GlassPageTransitions(),
+              TargetPlatform.linux: _GlassPageTransitions(),
+              TargetPlatform.windows: _GlassPageTransitions(),
+              TargetPlatform.fuchsia: _GlassPageTransitions(),
+            }),
+          ),
           themeAnimationDuration: reduced ? Duration.zero : kDurationPage.defaultDuration,
           themeAnimationCurve: kCurveStandard,
           locale: const Locale('ar'),
@@ -126,7 +137,7 @@ class _MishkatAppState extends State<MishkatApp> with WidgetsBindingObserver {
           builder: (context, child) => MishkatMotionScope(
             settings: _motion,
             remoteOverridesMs: _remote?.motionOverrides ?? const <String, int>{},
-            child: _remote == null ? child! : RemoteOverlay(controller: _remote!, child: child!),
+            child: GlassBackdrop(child: _remote == null ? child! : RemoteOverlay(controller: _remote!, child: child!)),
           ),
           home: widget.startOnLab
               ? DesignLabPage(
@@ -144,6 +155,22 @@ class _MishkatAppState extends State<MishkatApp> with WidgetsBindingObserver {
                 ),
         );
       },
+    );
+  }
+}
+
+/// Page change: the new page fades in over its own opaque glass backdrop with a tiny settle (0.985 → 1).
+/// Cheap (one fade + one scale), so it costs almost no battery; instant under reduced motion.
+class _GlassPageTransitions extends PageTransitionsBuilder {
+  const _GlassPageTransitions();
+
+  @override
+  Widget buildTransitions<T>(PageRoute<T> route, BuildContext context, Animation<double> animation, Animation<double> secondaryAnimation, Widget child) {
+    if (MishkatMotion.of(context).reduced) return child;
+    final curved = CurvedAnimation(parent: animation, curve: Curves.easeOutCubic, reverseCurve: Curves.easeInCubic);
+    return FadeTransition(
+      opacity: curved,
+      child: ScaleTransition(scale: Tween<double>(begin: 0.985, end: 1).animate(curved), child: GlassBackdrop(child: child)),
     );
   }
 }

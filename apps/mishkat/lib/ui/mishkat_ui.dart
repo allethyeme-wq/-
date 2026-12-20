@@ -1,6 +1,7 @@
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
+import 'glass.dart';
 import 'package:mishkat_shared/mishkat_shared.dart';
 
 /// Decorative pattern for hero panels. Each occasion theme has its own ornament id (themes.json), so the same
@@ -145,9 +146,13 @@ class HeroPanel extends StatelessWidget {
       ),
       child: ClipPath(
         clipper: ShapeBorderClipper(shape: shape),
-        child: CustomPaint(
+        child: DecoratedBox(
+          decoration: BoxDecoration(
+              gradient: LinearGradient(begin: Alignment.topCenter, end: Alignment.center, colors: <Color>[Colors.white.withValues(alpha: 0.22), Colors.white.withValues(alpha: 0)])),
+          child: CustomPaint(
           foregroundPainter: decorative ? OrnamentPainter(spec.ornament, p.onPrimary.withValues(alpha: 0.13)) : null,
           child: ConstrainedBox(constraints: BoxConstraints(minHeight: minHeight), child: Padding(padding: padding, child: child)),
+        ),
         ),
       ),
     );
@@ -191,9 +196,10 @@ class SectionCard extends StatelessWidget {
     final spec = context.mishkat;
     final p = spec.palette;
     final tt = Theme.of(context).textTheme;
-    return Material(
-      color: accent ? p.accent.withValues(alpha: 0.12) : p.surface,
-      shape: _surface(spec, border: accent ? p.accent.withValues(alpha: 0.5) : p.outline),
+    final shape = _surface(spec, border: accent ? p.accent.withValues(alpha: 0.5) : glassEdge(p));
+    return GlassSurface(
+      shape: shape,
+      tint: accent ? Color.lerp(p.surface, p.accent, 0.18) : null,
       child: Padding(
         padding: padding,
         child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: <Widget>[
@@ -274,19 +280,22 @@ class _PressCardState extends State<PressCard> {
   Widget build(BuildContext context) {
     final spec = context.mishkat;
     final feel = mishkatPressFeel(spec.button);
-    final shape = _surface(spec, border: spec.palette.outline);
+    final shape = _surface(spec, border: glassEdge(spec.palette));
     return AnimatedScale(
       scale: _down ? feel.scale : 1,
       duration: feel.duration,
       curve: feel.curve,
-      child: Material(
-        color: widget.color ?? spec.palette.surface,
+      child: GlassSurface(
         shape: shape,
-        child: InkWell(
-          customBorder: shape,
-          onTap: widget.onTap,
-          onHighlightChanged: (v) => setState(() => _down = v),
-          child: widget.child,
+        tint: widget.color,
+        child: Material(
+          color: Colors.transparent,
+          child: InkWell(
+            customBorder: shape,
+            onTap: widget.onTap,
+            onHighlightChanged: (v) => setState(() => _down = v),
+            child: widget.child,
+          ),
         ),
       ),
     );

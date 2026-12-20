@@ -9,6 +9,7 @@ import 'package:mishkat_shared/mishkat_shared.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../hifz/hifz_page.dart';
+import '../ui/glass.dart';
 import '../learn/learn_page.dart';
 import '../poetry/poetry_page.dart';
 import '../prayer/prayer_engine.dart';
@@ -155,13 +156,35 @@ class _HomePageState extends State<HomePage> {
       );
     }
 
+    final navItems = <GlassNavItem>[
+      GlassNavItem(key: const ValueKey('nav-home'), icon: const Icon(Icons.grid_view_rounded), label: 'الرئيسية', selected: true, onTap: () {}),
+      if (cfg.sectionEnabled('quran'))
+        GlassNavItem(key: const ValueKey('nav-quran'), icon: const MishkatIcon(MishkatIconId.quran), label: 'المصحف', onTap: () => _open(context, 'quran')),
+      if (cfg.sectionEnabled('adhkar'))
+        GlassNavItem(key: const ValueKey('nav-adhkar'), icon: const MishkatIcon(MishkatIconId.adhkar), label: 'الأذكار', onTap: () => _open(context, 'adhkar')),
+      if (cfg.sectionEnabled('prayer'))
+        GlassNavItem(key: const ValueKey('nav-prayer'), icon: const MishkatIcon(MishkatIconId.prayer), label: 'المواقيت', onTap: () => _open(context, 'prayer')),
+      if (cfg.sectionEnabled('settings'))
+        GlassNavItem(
+            key: const ValueKey('nav-settings'),
+            icon: const MishkatIcon(MishkatIconId.settings),
+            label: 'الإعدادات',
+            onTap: () => Navigator.of(context).push<void>(MaterialPageRoute<void>(
+                  builder: (_) => Directionality(
+                    textDirection: TextDirection.rtl,
+                    child: SettingsPage(theme: widget.theme, motion: widget.motion, prefs: widget.prefs, config: cfg),
+                  ),
+                ))),
+    ];
     return Scaffold(
+      extendBody: true,
+      bottomNavigationBar: GlassNavBar(items: navItems),
       body: SafeArea(
         child: LayoutBuilder(builder: (context, box) {
           final wide = box.maxWidth >= 600;
           final cols = wide ? 3 : 2;
           return ListView(
-            padding: EdgeInsets.fromLTRB(wide ? 32 : 18, 8, wide ? 32 : 18, 28),
+            padding: EdgeInsets.fromLTRB(wide ? 32 : 18, 8, wide ? 32 : 18, 96),
             children: <Widget>[
               Row(children: <Widget>[
                 Expanded(
@@ -308,11 +331,18 @@ class _SectionTileState extends State<_SectionTile> {
             borderColor: feat ? Colors.transparent : borderColor, borderWidth: outlined ? 1.5 : 1);
     final feel = mishkatPressFeel(spec.button);
     final badgeShape = spec.isBase ? const CircleBorder() : mishkatIconBadgeShape(spec.button);
+    final glassShape = spec.isBase
+        ? RoundedRectangleBorder(borderRadius: _shapeFor(sec.id), side: BorderSide(color: glassEdge(p)))
+        : mishkatSurfaceShape(spec.button, borderColor: outlined ? p.primary.withValues(alpha: 0.7) : glassEdge(p), borderWidth: outlined ? 1.4 : 1);
     return AnimatedScale(
       scale: _down ? feel.scale : 1,
       duration: feel.duration,
       curve: feel.curve,
-      child: Material(
+      child: GlassSurface(
+        enabled: !feat,
+        shape: glassShape,
+        tint: outlined ? Colors.transparent : tint,
+        child: Material(
         key: ValueKey('section-${sec.id}'),
         color: Colors.transparent,
         child: Ink(
@@ -321,8 +351,7 @@ class _SectionTileState extends State<_SectionTile> {
             gradient: feat
                 ? LinearGradient(begin: Alignment.topRight, end: Alignment.bottomLeft, colors: <Color>[p.primary, p.primaryEnd])
                 : null,
-            color: feat ? null : tint,
-            shadows: <BoxShadow>[
+            shadows: !feat ? const <BoxShadow>[] : <BoxShadow>[
               BoxShadow(
                   color: p.primary.withValues(alpha: feat ? 0.22 : (outlined ? 0 : 0.07)),
                   blurRadius: feat ? 22 : 12,
@@ -360,6 +389,7 @@ class _SectionTileState extends State<_SectionTile> {
             ),
           ),
         ),
+      ),
       ),
     );
   }
