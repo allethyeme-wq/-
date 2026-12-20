@@ -66,17 +66,20 @@ class GlassSurface extends StatelessWidget {
     final dark = isDarkPalette(p);
     final reduced = MishkatMotion.of(context).reduced;
     final base = (tint ?? p.surface).withValues(alpha: dark ? 0.55 : 0.64);
-    final sheen = ShapeDecoration(
+    final baseDeco = ShapeDecoration(
       shape: shape,
       color: base,
+      shadows: <BoxShadow>[BoxShadow(color: p.primary.withValues(alpha: dark ? 0.0 : 0.07), blurRadius: 18, offset: const Offset(0, 8))],
+    );
+    final sheenDeco = ShapeDecoration(
+      shape: shape,
       gradient: LinearGradient(
         begin: Alignment.topRight,
         end: Alignment.bottomLeft,
         colors: <Color>[Colors.white.withValues(alpha: dark ? 0.10 : 0.50), Colors.white.withValues(alpha: dark ? 0.02 : 0.10)],
       ),
-      shadows: <BoxShadow>[BoxShadow(color: p.primary.withValues(alpha: dark ? 0.0 : 0.07), blurRadius: 18, offset: const Offset(0, 8))],
     );
-    final body = DecoratedBox(decoration: sheen, child: Material(type: MaterialType.transparency, child: child));
+    final body = DecoratedBox(decoration: baseDeco, child: DecoratedBox(decoration: sheenDeco, child: Material(type: MaterialType.transparency, child: child)));
     return ClipPath(
       clipper: ShapeBorderClipper(shape: shape),
       child: reduced ? body : BackdropFilter(filter: ui.ImageFilter.blur(sigmaX: sigma, sigmaY: sigma), child: body),
