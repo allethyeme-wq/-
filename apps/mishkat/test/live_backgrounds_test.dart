@@ -1,9 +1,11 @@
+import 'package:mishkat_app/publish/publish_page.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mishkat_app/ui/live_backgrounds.dart';
 
 void main() {
   group('motion', motionTests);
+  cardRatioTest();
   testWidgets('LiveBackground renders a still frame without tickers under test', (t) async {
     await t.pumpWidget(const MaterialApp(home: SizedBox(width: 200, height: 300, child: LiveBackground(scene: LiveScene.rain))));
     await t.pumpAndSettle(); // would hang if a ticker were running
@@ -61,5 +63,19 @@ void motionTests() {
     await t.pump();
     await t.pumpAndSettle();
     expect(t.binding.hasScheduledFrame, isFalse);
+  });
+}
+
+void cardRatioTest() {
+  testWidgets('scene verse card is 9:16 like the video', (t) async {
+    t.view.physicalSize = const Size(800, 2600);
+    t.view.devicePixelRatio = 1;
+    addTearDown(t.view.reset);
+    await t.pumpWidget(MaterialApp(
+        home: Scaffold(
+            body: SingleChildScrollView(
+                child: VerseCard(text: 'نص', reference: 'مرجع', style: kCardStyles.first, scene: LiveScene.rain)))));
+    final s = t.getSize(find.byKey(const ValueKey('card-live-rain')));
+    expect(s.width / s.height, closeTo(9 / 16, 0.001));
   });
 }

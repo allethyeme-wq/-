@@ -49,7 +49,7 @@ void main() {
         .readAsLinesSync()
         .firstWhere((l) => l.startsWith('112|3|'))
         .split('|')[2];
-    t.view.physicalSize = const Size(1500, 1000);
+    t.view.physicalSize = const Size(1470, 1300);
     t.view.devicePixelRatio = 1;
     addTearDown(t.view.reset);
     final key = GlobalKey();
@@ -63,7 +63,7 @@ void main() {
                       for (final s in LiveScene.values)
                         SizedBox(
                             width: 360,
-                            height: 240,
+                            height: 640,
                             child: FittedBox(
                                 child: VerseCard(text: verse, reference: 'الإخلاص ٣', style: kCardStyles.first, scene: s))),
                     ]))))));

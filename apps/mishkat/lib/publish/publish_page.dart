@@ -87,12 +87,14 @@ class VerseCard extends StatelessWidget {
       ),
     );
     if (scene == null) return Container(width: 360, color: style.background, child: content);
+    // 9:16 — the same ratio as the rendered video, so the preview is what the video shows.
     return SizedBox(
       width: 360,
+      height: 640,
       child: Stack(children: <Widget>[
         Positioned.fill(child: LiveBackground(key: ValueKey('card-live-${scene!.name}'), scene: scene!)),
         Positioned.fill(child: Container(color: const Color(0x61000000))),
-        content,
+        Positioned.fill(child: Center(child: FittedBox(fit: BoxFit.scaleDown, child: SizedBox(width: 360, child: content)))),
       ]),
     );
   }
@@ -239,7 +241,7 @@ class _PublishPageState extends State<PublishPage> {
                 curve: Curves.easeOutCubic,
                 child: Center(
                   child: ConstrainedBox(
-                    constraints: const BoxConstraints(maxHeight: 340),
+                    constraints: BoxConstraints(maxHeight: _scene == null ? 340 : 440),
                     child: FittedBox(
                       fit: BoxFit.scaleDown,
                       child: RepaintBoundary(

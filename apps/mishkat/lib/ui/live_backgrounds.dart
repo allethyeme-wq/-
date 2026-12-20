@@ -87,7 +87,8 @@ void paintLiveScene(Canvas c, Size size, LiveScene scene, double t) {
           ..strokeWidth = 1.0 + sp;
         c.drawLine(Offset(x, y), Offset(x - len * 0.12, y + len), p);
       }
-      c.drawRect(Rect.fromLTWH(0, h * 0.8, w, h * 0.2), grad(const <Color>[Color(0x00FFFFFF), Color(0x22FFFFFF)]));
+      // Soft ground mist: fades in smoothly from transparent (no hard horizon line).
+      c.drawRect(rect, grad(const <Color>[Color(0x00FFFFFF), Color(0x00FFFFFF), Color(0x14FFFFFF), Color(0x2EFFFFFF)], stops: const <double>[0, 0.5, 0.78, 1]));
       break;
     case LiveScene.clouds:
       c.drawRect(rect, grad(const <Color>[Color(0xFF3D7DC0), Color(0xFF8FBDE6), Color(0xFFD6E8F7)]));
