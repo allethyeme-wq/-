@@ -69,7 +69,6 @@ class GlassSurface extends StatelessWidget {
     final baseDeco = ShapeDecoration(
       shape: shape,
       color: base,
-      shadows: <BoxShadow>[BoxShadow(color: p.primary.withValues(alpha: dark ? 0.0 : 0.07), blurRadius: 18, offset: const Offset(0, 8))],
     );
     final sheenDeco = ShapeDecoration(
       shape: shape,

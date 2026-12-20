@@ -352,7 +352,7 @@ class _SectionTileState extends State<_SectionTile> {
       child: GlassSurface(
         enabled: !feat,
         shape: glassShape,
-        tint: outlined ? Colors.transparent : tint,
+        tint: outlined ? p.surface : tint,
         child: Material(
         key: ValueKey('section-${sec.id}'),
         color: Colors.transparent,
